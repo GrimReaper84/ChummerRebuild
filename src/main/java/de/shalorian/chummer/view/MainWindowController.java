@@ -91,6 +91,7 @@ public class MainWindowController {
 
   /** Einstellung: Status als fester Bereich statt als Slide-Panel (Einstellungsdialog). */
   private static final String STATUS_STATIC_KEY = "character.statusStatic";
+  private static final String COST_COLUMN_KEY = "display.costColumnShown";
   private static final String GROUP_THOUSANDS_KEY = "display.groupThousands";
   private static final String DECIMAL_COMMA_KEY = "display.decimalComma";
   /**
@@ -189,13 +190,15 @@ public class MainWindowController {
         items.add(item);
       }
     }
-    return new SettingsResult(numberStyle, preferences.getBoolean(STATUS_STATIC_KEY, false), items);
+    return new SettingsResult(numberStyle, preferences.getBoolean(STATUS_STATIC_KEY, false), items,
+        preferences.getBoolean(COST_COLUMN_KEY, true));
   }
 
   private void storeDisplaySettings(@NonNull SettingsResult settings) {
     preferences.putBoolean(GROUP_THOUSANDS_KEY, settings.numberStyle().groupThousands());
     preferences.putBoolean(DECIMAL_COMMA_KEY, settings.numberStyle().decimalComma());
     preferences.putBoolean(STATUS_STATIC_KEY, settings.statusStatic());
+    preferences.putBoolean(COST_COLUMN_KEY, settings.costColumnShown());
     for (CheatSheetItem item : CheatSheetItem.values()) {
       preferences.putBoolean(CHEAT_SHEET_KEY_PREFIX + item.name(), settings.cheatSheetItems().contains(item));
     }

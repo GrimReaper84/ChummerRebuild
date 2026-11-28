@@ -1,5 +1,8 @@
 package de.shalorian.chummer.view;
 
+import java.util.Arrays;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.prefs.BackingStoreException;
 import java.util.prefs.Preferences;
 import org.jspecify.annotations.NonNull;
@@ -51,6 +54,33 @@ public final class ViewPreferences {
   public void putDouble(@NonNull String key, double value) {
     try {
       node.putDouble(key, value);
+      node.flush();
+    } catch (BackingStoreException | IllegalStateException | SecurityException _) {
+      // nur Oberflächenzustand; ihn zu verlieren schadet nicht
+    }
+  }
+
+  /**
+   * Eine Menge von Texten, z.B. die Namen der zugeklappten Fertigkeitsgruppen. Gespeichert als ein Wert, die Einträge
+   * durch Zeilenumbrüche getrennt; leere Einträge zählen nicht. Ohne Eintrag oder bei defektem Backend leer.
+   */
+  public @NonNull Set<String> getStringSet(@NonNull String key) {
+    try {
+      String stored = node.get(key, "");
+      return Set.copyOf(Arrays.stream(stored.split("\n")).filter(s -> !s.isBlank()).toList());
+    } catch (IllegalStateException | SecurityException _) {
+      return Set.of();
+    }
+  }
+
+  /** Speichert die Menge (sortiert, durch Zeilenumbrüche getrennt); eine leere Menge löscht den Eintrag. */
+  public void putStringSet(@NonNull String key, @NonNull Set<String> values) {
+    try {
+      if (values.isEmpty()) {
+        node.remove(key);
+      } else {
+        node.put(key, String.join("\n", new TreeSet<>(values)));
+      }
       node.flush();
     } catch (BackingStoreException | IllegalStateException | SecurityException _) {
       // nur Oberflächenzustand; ihn zu verlieren schadet nicht

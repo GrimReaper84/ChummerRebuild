@@ -28,9 +28,28 @@ public final class IncrementWiring {
   private static final PseudoClass BLOCKED = PseudoClass.getPseudoClass("blocked");
 
   private final @NonNull CharacterTabHost host;
+  private boolean costColumnShown = true;
 
   public IncrementWiring(@NonNull CharacterTabHost host) {
     this.host = host;
+  }
+
+  /**
+   * Anzeige-Einstellung (ADR-072): ohne Kostenspalte bleibt das Kostenlabel jeder verdrahteten Zeile unsichtbar; die
+   * Grids mit {@code hidemode 3} geben die Spalte dann frei. Gilt für Zeilen, die danach verdrahtet werden. Die Kosten
+   * stehen weiter in der Bestätigung beim Kauf und in der Fußzeile.
+   */
+  public void setCostColumnShown(boolean shown) {
+    this.costColumnShown = shown;
+  }
+
+  /** Ob die Kostenspalte angezeigt wird, z.B. für deren Spaltenüberschrift. */
+  public boolean isCostColumnShown() {
+    return costColumnShown;
+  }
+
+  private void applyCostColumn(@NonNull RowControls controls) {
+    controls.costLabel().setVisible(costColumnShown);
   }
 
   /**
@@ -43,6 +62,7 @@ public final class IncrementWiring {
   public void wire(@NonNull List<Runnable> refresherList,
       @NonNull RowControls controls, boolean career, @NonNull RowModel model,
       @NonNull Character character, @NonNull LogCategory category) {
+    applyCostColumn(controls);
     if (character.isGmMode()) {
       wireGm(refresherList, controls, model);
     } else if (career) {
@@ -147,6 +167,7 @@ public final class IncrementWiring {
    */
   public void wireFree(@NonNull List<Runnable> refresherList,
       @NonNull RowControls controls, @NonNull RowModel model) {
+    applyCostColumn(controls);
     wireWithoutCost(refresherList, controls, model, "");
   }
 
@@ -193,6 +214,7 @@ public final class IncrementWiring {
    * mit Tooltip und zeigt beim Klick den Grund, − bleibt deaktiviert. Den Wert setzt der Aufrufer.
    */
   public void wireLocked(@NonNull RowControls controls, @NonNull String reason) {
+    applyCostColumn(controls);
     controls.minus().setDisable(true);
     block(controls.plus(), reason);
     controls.plus().setOnAction(_ -> warnIfBlocked(reason));

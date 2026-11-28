@@ -83,6 +83,8 @@ public class CharacterViewController implements CharacterTabHost {
   @FXML
   private ScrollPane skillsScroll;
   @FXML
+  private ScrollPane knowledgeScroll;
+  @FXML
   private VBox skillsContainer;
   @FXML
   private Button finalizeBtn;
@@ -221,8 +223,8 @@ public class CharacterViewController implements CharacterTabHost {
   @FXML
   public void initialize() {
     attributeTab = new AttributeTabBuilder(attributeGridHost, wiring, this);
-    skillTab = new SkillTabBuilder(skillsScroll, skillsContainer, knowledgeSkillsContainer, skillSortToggleGroup,
-        sortByAlphabetBtn, sortByCategoryBtn, this, wiring);
+    skillTab = new SkillTabBuilder(skillsScroll, knowledgeScroll, skillsContainer, knowledgeSkillsContainer,
+        skillSortToggleGroup, sortByAlphabetBtn, sortByCategoryBtn, this, wiring);
     qualityTab = new QualityTabBuilder(qualitiesContainer, this);
     contactTab = new ContactTabBuilder(contactsContainer, this, wiring);
     cheatSheetTab = new CheatSheetTabBuilder(cheatSheetContainer);
@@ -282,6 +284,11 @@ public class CharacterViewController implements CharacterTabHost {
   /** Inhalte des Bereichs „Cheat-Sheet“ (Anzeige-Einstellung, ADR-065); wirken beim nächsten Aufbau des Bereichs. */
   public void setCheatSheetItems(@NonNull Set<CheatSheetItem> cheatSheetItems) {
     cheatSheetTab.setItems(cheatSheetItems);
+  }
+
+  /** Kostenspalte der +/−-Zeilen ein- oder ausblenden; wirkt beim nächsten Neuaufbau der Tabs. */
+  public void setCostColumnShown(boolean shown) {
+    wiring.setCostColumnShown(shown);
   }
 
   public boolean isStatusStatic() {

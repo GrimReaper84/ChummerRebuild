@@ -33,11 +33,15 @@ import de.shalorian.chummer.view.grid.SkillSortMode;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -48,8 +52,8 @@ import javafx.scene.control.ToggleButton;
 import javafx.scene.control.ToggleGroup;
 import javafx.scene.control.Tooltip;
 import javafx.scene.layout.HBox;
-import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
+import net.miginfocom.layout.CC;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.kordamp.ikonli.fontawesome6.FontAwesomeSolid;
@@ -59,7 +63,8 @@ import org.tbee.javafx.scene.layout.MigPane;
 /**
  * Fertigkeiten-Tab: aktive Fertigkeiten (nach Kategorie oder alphabetisch, Gruppen mit Auskoppeln) und
  * Wissensfertigkeiten samt Muttersprache, jeweils mit Spezialisierungen. BP- bzw. Karma-Kosten über
- * {@link IncrementWiring}.
+ * {@link IncrementWiring}. Links stehen die aktiven Fertigkeiten, rechts die Wissensfertigkeiten (Aufteilung über
+ * {@code ContentWidthColumns}); die zugeklappten Fertigkeitsgruppen stehen in den {@link ViewPreferences} (ADR-072).
  */
 public final class SkillTabBuilder {
 
@@ -76,6 +81,7 @@ public final class SkillTabBuilder {
   private static final int EXOTIC_INDENT = 16;
 
   private final @NonNull ScrollPane skillsScroll;
+  private final @NonNull ScrollPane knowledgeScroll;
   private final @NonNull VBox skillsContainer;
   private final @NonNull ToggleGroup skillSortToggleGroup;
   private final @NonNull ToggleButton sortByAlphabetBtn;
@@ -85,17 +91,22 @@ public final class SkillTabBuilder {
   private final @NonNull List<Runnable> skillRefreshers = new ArrayList<>();
   /** Preferences-Schlüssel der Sortierung; Standard ist alphabetisch (Nutzerentscheidung 2026-11-19). */
   private static final String PREF_SORT_ALPHABETICAL = "display.skillsAlphabetical";
+  private static final String PREF_COLLAPSED_GROUPS = "display.skillGroupsCollapsed";
 
   private @NonNull SkillSortMode skillSortMode = SkillSortMode.ALPHABETICAL;
   private final @NonNull KnowledgeSkillSection knowledgeSection;
+  /** Zugeklappte Fertigkeitsgruppen der Ansicht nach Kategorie, global für alle Charaktere; leer heißt alles aufgeklappt. */
+  private final @NonNull Set<String> collapsedGroups = new HashSet<>();
   private @Nullable Character character;
 
-  public SkillTabBuilder(@NonNull ScrollPane skillsScroll, @NonNull VBox skillsContainer,
+  public SkillTabBuilder(@NonNull ScrollPane skillsScroll, @NonNull ScrollPane knowledgeScroll,
+      @NonNull VBox skillsContainer,
       @NonNull VBox knowledgeSkillsContainer,
       @NonNull ToggleGroup skillSortToggleGroup, @NonNull ToggleButton sortByAlphabetBtn,
       @NonNull ToggleButton sortByCategoryBtn, @NonNull CharacterTabHost host,
       @NonNull IncrementWiring wiring) {
     this.skillsScroll = skillsScroll;
+    this.knowledgeScroll = knowledgeScroll;
     this.skillsContainer = skillsContainer;
     this.skillSortToggleGroup = skillSortToggleGroup;
     this.sortByAlphabetBtn = sortByAlphabetBtn;
@@ -108,6 +119,7 @@ public final class SkillTabBuilder {
     skillSortToggleGroup.selectToggle(alphabetical ? sortByAlphabetBtn : sortByCategoryBtn);
     skillSortToggleGroup.selectedToggleProperty()
         .addListener((_, old, newVal) -> onSortToggled(old, newVal));
+    collapsedGroups.addAll(ViewPreferences.user().getStringSet(PREF_COLLAPSED_GROUPS));
   }
 
   /** Charakter, den dieser Tab anzeigt; vor dem ersten Aufbau zu setzen. */
@@ -120,17 +132,28 @@ public final class SkillTabBuilder {
   public void refresh() {
     skillRefreshers.forEach(Runnable::run);
     knowledgeSection.refresh();
+    relayoutColumns();
   }
 
   public void build() {
     buildActiveSkills();
     knowledgeSection.build();
+    relayoutColumns();
+  }
+
+  /**
+   * Lässt die beiden Spalten ihre Breite neu bemessen. Ändert sich nur die Breite des Inhalts (Kostenspalte, lange
+   * Spezialisierung), meldet die ScrollPane das sonst nicht weiter, weil ihr Viewport das Layout abfängt (ADR-072).
+   */
+  private void relayoutColumns() {
+    skillsScroll.requestLayout();
+    knowledgeScroll.requestLayout();
   }
 
   /**
    * Baut die aktive-Fertigkeiten-Sektion neu auf, je nach {@link #skillSortMode} entweder nach Kategorie ({@link #buildCategorySkillsSection}) oder
-   * als zwei parallele alphabetische Listen ({@link #buildAlphabeticalSkillsSection}). Betrifft ausschließlich {@link #skillsContainer} — die
-   * Wissensfertigkeiten-Sektion liegt seit der Layout-Trennung in einem eigenen Container und wird unabhängig über
+   * alphabetisch ({@link #buildAlphabeticalSkillsSection}). Betrifft ausschließlich {@link #skillsContainer} — die
+   * Wissensfertigkeiten-Sektion liegt rechts daneben in einem eigenen Container und wird unabhängig über
    * {@link KnowledgeSkillSection#build()} aufgebaut.
    */
   private void buildActiveSkills() {
@@ -141,14 +164,9 @@ public final class SkillTabBuilder {
 
     skillsContainer.getChildren().clear();
     skillRefreshers.clear();
-
-    // Alphabetisch scrollen die beiden Spalten jede für sich; die äußere Fläche füllt dann nur die Höhe aus.
-    boolean alphabetical = skillSortMode == SkillSortMode.ALPHABETICAL;
-    skillsScroll.setFitToHeight(alphabetical);
-    skillsScroll.setVbarPolicy(alphabetical ? ScrollPane.ScrollBarPolicy.NEVER : ScrollPane.ScrollBarPolicy.AS_NEEDED);
     skillsScroll.setVvalue(0);
     skillsContainer.getChildren().add(buildSkillsoftSection(ch));
-    if (alphabetical) {
+    if (skillSortMode == SkillSortMode.ALPHABETICAL) {
       buildAlphabeticalSkillsSection(ch);
     } else {
       buildCategorySkillsSection(ch);
@@ -164,10 +182,7 @@ public final class SkillTabBuilder {
         continue;
       }
 
-      Label catLabel = new Label(catEntry.getKey().getDisplayName());
-      catLabel.getStyleClass().add(STYLE_SECTION_TITLE);
-      VBox.setMargin(catLabel, new Insets(firstSection ? 0 : 20, 0, 4, 0));
-      skillsContainer.getChildren().add(catLabel);
+      skillsContainer.getChildren().add(sectionTitle(catEntry.getKey().getDisplayName(), !firstSection));
       firstSection = false;
 
       MigPane grid = buildSkillGrid();
@@ -181,16 +196,20 @@ public final class SkillTabBuilder {
   }
 
   /**
-   * Alphabet-Modus: zwei unabhängig sortierte Listen nebeneinander — links alle noch gekoppelten Fertigkeitsgruppen (nur Name + gemeinsame
-   * Rating-Steuerung, keine Mitgliedsnamen, siehe {@code docs/skills_sortierung_plan.md} Abschnitt 13), rechts alle Fertigkeiten,
-   * jeweils alphabetisch nach Name. Fertigkeiten einer noch gekoppelten Gruppe stehen rechts mit dem Gruppenwert, ihre
-   * Knöpfe sind gesperrt mit Grund, bis die Gruppe ausgekoppelt ist (Nutzerbefund 2026-11-19).
+   * Alphabet-Modus: zwei alphabetisch sortierte Listen untereinander — oben alle noch gekoppelten Fertigkeitsgruppen (nur Name + gemeinsame
+   * Rating-Steuerung, keine Mitgliedsnamen), darunter alle Fertigkeiten. Fertigkeiten einer noch gekoppelten Gruppe stehen mit dem
+   * Gruppenwert da, ihre Knöpfe sind gesperrt mit Grund, bis die Gruppe ausgekoppelt ist (ADR-069). Untereinander statt nebeneinander,
+   * damit neben den Wissensfertigkeiten keine zwei schmalen Spalten entstehen; ohne gekoppelte Gruppe entfällt der obere Block (ADR-072).
    */
   private void buildAlphabeticalSkillsSection(@NonNull Character character) {
-    MigPane groupGrid = buildGroupOnlyGrid();
-    int groupRow = 0;
-    for (String groupName : character.getCoupledGroupNames()) {
-      groupRow = addGroupHeaderRow(groupGrid, groupRow, groupName, true, GROUP_ONLY_BP_COLUMN, character);
+    List<String> coupledGroups = character.getCoupledGroupNames();
+    if (!coupledGroups.isEmpty()) {
+      MigPane groupGrid = buildGroupOnlyGrid();
+      int groupRow = 0;
+      for (String groupName : coupledGroups) {
+        groupRow = addGroupHeaderRow(groupGrid, groupRow, groupName, true, GROUP_ONLY_BP_COLUMN, character, null);
+      }
+      skillsContainer.getChildren().addAll(sectionTitle("Fertigkeitsgruppen", false), withRightFiller(groupGrid));
     }
     MigPane skillGrid = buildSkillGrid();
     int skillRow = 1;
@@ -200,32 +219,21 @@ public final class SkillTabBuilder {
       String group = skill.getGroupName();
       addSkillRow(skillGrid, skillRow++, skill, group != null && character.isGroupCoupled(group), character);
     }
-
-    VBox leftColumn = scrollingColumn("Fertigkeitsgruppen", groupGrid);
-    VBox rightColumn = scrollingColumn("Fertigkeiten", skillGrid);
-    HBox.setHgrow(rightColumn, Priority.ALWAYS);
-    HBox columns = new HBox(24, leftColumn, rightColumn);
-    VBox.setVgrow(columns, Priority.ALWAYS);
-    skillsContainer.getChildren().add(columns);
+    skillsContainer.getChildren().addAll(sectionTitle("Fertigkeiten", !coupledGroups.isEmpty()), withRightFiller(skillGrid));
   }
 
-  /** Eine Spalte des Alphabet-Modus: Titel fest oben, darunter die eigene, unabhängig scrollende Liste. */
-  private static @NonNull VBox scrollingColumn(@NonNull String title, @NonNull MigPane grid) {
+  /** Abschnittstitel der Fertigkeitenliste; ab dem zweiten Abschnitt mit Abstand nach oben. */
+  private static @NonNull Label sectionTitle(@NonNull String title, boolean spaced) {
     Label label = new Label(title);
     label.getStyleClass().add(STYLE_SECTION_TITLE);
-    VBox.setMargin(label, new Insets(0, 0, 4, 0));
-    ScrollPane scroll = new ScrollPane(withRightFiller(grid));
-    scroll.setFitToWidth(true);
-    scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
-    scroll.getStyleClass().add("attr-scroll");
-    VBox.setVgrow(scroll, Priority.ALWAYS);
-    return new VBox(label, scroll);
+    VBox.setMargin(label, new Insets(spaced ? 20 : 0, 0, 4, 0));
+    return label;
   }
 
   /**
    * Schmaleres Grid für die Gruppen-Liste im Alphabet-Modus — {@link #addGroupHeaderRow} befüllt die Spalten 0 (Name), 1 (Auskoppeln-Button, nur bei
    * gekoppelten Gruppen im Karrieremodus) und 2/3/4/5 (−/Wert/+/BP), nie Pool oder Spezialisierung. Die volle 9-Spalten-Spec
-   * aus {@link #buildSkillGrid()} würde daher in einem Nebeneinander-Layout unnötig Platz verschenken. Der Auskoppeln-Button steht bewusst in einer
+   * aus {@link #buildSkillGrid()} würde daher unnötig Platz verschenken. Der Auskoppeln-Button steht bewusst in einer
    * eigenen Spalte statt direkt am Namenstext dran, damit er über alle Zeilen hinweg untereinander ausgerichtet ist statt je nach Namenslänge zu
    * wandern.
    */
@@ -270,11 +278,56 @@ public final class SkillTabBuilder {
       return row;
     }
     boolean coupled = character.isGroupCoupled(groupName);
-    row = addGroupHeaderRow(grid, row, groupName, coupled, SKILL_GRID_GROUP_BP_COLUMN, character);
+    Button collapseBtn = new Button();
+    row = addGroupHeaderRow(grid, row, groupName, coupled, SKILL_GRID_GROUP_BP_COLUMN, character, collapseBtn);
+    List<Node> members = new ArrayList<>();
     for (Skill skill : skills) {
-      addSkillRow(grid, row++, skill, coupled, character);
+      members.addAll(addSkillRow(grid, row++, skill, coupled, character));
     }
+    wireCollapse(grid, collapseBtn, groupName, members);
     return row;
+  }
+
+  /**
+   * Klapp-Knopf einer Fertigkeitsgruppe (ADR-072): Zuklappen nimmt die Mitgliedszeilen aus dem Grid, Aufklappen fügt
+   * sie mit ihren alten Zellen wieder ein; die Kopfzeile mit Gruppenwert bleibt. Herausnehmen statt Ausblenden, weil
+   * die Zeilen-Refresher die Sichtbarkeit einzelner Knöpfe selbst steuern (−-Knopf in Karriere und Spielleiter-Modus);
+   * ohne Neuaufbau bleiben Scrollposition und Refresher erhalten. Der Zustand wird sofort gespeichert.
+   */
+  private void wireCollapse(@NonNull MigPane grid, @NonNull Button collapseBtn, @NonNull String groupName,
+      @NonNull List<Node> members) {
+    List<CC> constraints = members.stream().map(grid::getComponentConstraints).toList();
+    collapseBtn.getStyleClass().add("btn-collapse");
+    preventShrink(collapseBtn);
+    FontIcon icon = new FontIcon();
+    collapseBtn.setGraphic(icon);
+    Tooltip tooltip = new Tooltip();
+    collapseBtn.setTooltip(tooltip);
+    Runnable apply = () -> {
+      boolean collapsed = collapsedGroups.contains(groupName);
+      icon.setIconCode(collapsed ? FontAwesomeSolid.CHEVRON_RIGHT : FontAwesomeSolid.CHEVRON_DOWN);
+      tooltip.setText(collapsed ? "Mitglieder einblenden" : "Mitglieder ausblenden");
+      for (int i = 0; i < members.size(); i++) {
+        Node member = members.get(i);
+        boolean attached = grid.getChildren().contains(member);
+        if (collapsed && attached) {
+          grid.remove(member);
+        } else if (!collapsed && !attached) {
+          grid.add(member, constraints.get(i));
+        }
+      }
+    };
+    collapseBtn.setOnAction(_ -> {
+      if (collapsedGroups.contains(groupName)) {
+        collapsedGroups.remove(groupName);
+      } else {
+        collapsedGroups.add(groupName);
+      }
+      ViewPreferences.user().putStringSet(PREF_COLLAPSED_GROUPS, collapsedGroups);
+      apply.run();
+      relayoutColumns();
+    });
+    apply.run();
   }
 
   /**
@@ -297,14 +350,22 @@ public final class SkillTabBuilder {
   }
 
   /**
-   * Fügt eine Gruppen-Kopfzeile mit +/−-Buttons und Auskoppeln-Button ein.
+   * Fügt eine Gruppen-Kopfzeile mit +/−-Buttons und Auskoppeln-Button ein; {@code collapseBtn} steht, falls gesetzt, vor
+   * dem Namen (nur in der Ansicht nach Kategorie, siehe {@link #wireCollapse}).
    */
   private int addGroupHeaderRow(@NonNull MigPane grid, int row, @NonNull String groupName,
-      boolean coupled, int bpColumn, @NonNull Character character) {
+      boolean coupled, int bpColumn, @NonNull Character character, @Nullable Button collapseBtn) {
     Label groupLabel = new Label(groupName);
     groupLabel.getStyleClass().add(coupled ? "skill-group-header-coupled" : "skill-group-header");
     preventShrink(groupLabel);
-    grid.add(groupLabel, CELL_COL_0 + row);
+    if (collapseBtn == null) {
+      grid.add(groupLabel, CELL_COL_0 + row);
+    } else {
+      HBox nameCell = new HBox(2, collapseBtn, groupLabel);
+      nameCell.setAlignment(Pos.CENTER_LEFT);
+      preventShrink(nameCell);
+      grid.add(nameCell, CELL_COL_0 + row);
+    }
 
     // GRW S. 108: Fertigkeitsgruppen dürfen während der Erstellung nicht aufgelöst werden (außer mit Regel-Option bzw.
     // im Spielleiter-Modus). Eigene Spalte statt Anhängen an groupLabel, damit der Button unabhängig von der
@@ -422,11 +483,11 @@ public final class SkillTabBuilder {
     return decoupleBtn;
   }
 
-  private void addSkillRow(@NonNull MigPane grid, int row, @NonNull Skill skill, boolean coupled,
+  /** Fügt die Zeile einer Fertigkeit ein und liefert ihre Zellen (für das Zuklappen der Gruppe). */
+  private @NonNull List<Node> addSkillRow(@NonNull MigPane grid, int row, @NonNull Skill skill, boolean coupled,
       @NonNull Character character) {
     if (skill.isExoticTemplate()) {
-      addExoticTemplateRow(grid, row, skill, character);
-      return;
+      return addExoticTemplateRow(grid, row, skill, character);
     }
     Label skillNameLabel = new Label(skill.getName());
     Label attrLabel = new Label(AttributeType.abbreviationOf(skill.getLinkedAttribute()));
@@ -555,12 +616,17 @@ public final class SkillTabBuilder {
         host.onBpChanged();
         host.refreshRows();
       });
-      addRowCells(grid, row, skillNameLabel, attrLabel, minus, ratingLabel, plus, poolLabel, new Label(),
+      return addCells(grid, row, skillNameLabel, attrLabel, minus, ratingLabel, plus, poolLabel, new Label(),
           removeBtn, bpLabel);
-      return;
     }
-    addRowCells(grid, row, skillNameLabel, attrLabel, minus, ratingLabel, plus, poolLabel, specLabel,
+    return addCells(grid, row, skillNameLabel, attrLabel, minus, ratingLabel, plus, poolLabel, specLabel,
         specBtn, bpLabel);
+  }
+
+  /** {@code addRowCells} mit den eingefügten Zellen als Ergebnis. */
+  private static @NonNull List<Node> addCells(@NonNull MigPane grid, int row, @NonNull Node... cells) {
+    addRowCells(grid, row, cells);
+    return List.of(cells);
   }
 
   /**
@@ -617,7 +683,7 @@ public final class SkillTabBuilder {
    * Grundzeile einer Exotischen Fertigkeit: kein eigener Wert (gelernt wird je Waffe bzw. Fahrzeug, GRW S. 148, 155),
    * Pool für Waffen ohne gelernte Instanz und ein Knopf zum Anlegen einer Instanz.
    */
-  private void addExoticTemplateRow(@NonNull MigPane grid, int row, @NonNull Skill template,
+  private @NonNull List<Node> addExoticTemplateRow(@NonNull MigPane grid, int row, @NonNull Skill template,
       @NonNull Character character) {
     Label nameLabel = new Label(template.getName());
     nameLabel.getStyleClass().add(STYLE_ATTR_NAME);
@@ -630,7 +696,7 @@ public final class SkillTabBuilder {
     Button addBtn = iconTextButton("Hinzufügen", FontAwesomeSolid.PLUS, ExoticSkills.VEHICLE.equals(template.getName())
         ? "Exotische Fertigkeit für ein Fahrzeug lernen" : "Exotische Fertigkeit für eine Waffe lernen");
     addBtn.setOnAction(_ -> onAddExoticSkill(template, character));
-    addRowCells(grid, row, nameLabel, attrLabel, new Label(), new Label(), new Label(), poolLabel, new Label(),
+    return addCells(grid, row, nameLabel, attrLabel, new Label(), new Label(), new Label(), poolLabel, new Label(),
         addBtn, new Label());
   }
 
@@ -680,6 +746,7 @@ public final class SkillTabBuilder {
     }
     ViewPreferences.user().putBoolean(PREF_SORT_ALPHABETICAL, skillSortMode == SkillSortMode.ALPHABETICAL);
     buildActiveSkills();
+    relayoutColumns();
   }
 
   /**

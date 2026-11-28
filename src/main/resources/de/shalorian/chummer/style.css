@@ -670,6 +670,23 @@
     -fx-padding: 0 0 0 10;
 }
 
+/* Klapp-Knopf vor dem Namen einer Fertigkeitsgruppe (ADR-072): nur das Pfeil-Icon, ohne Knopffläche. Innenabstand
+   oben/unten wie .skill-group-header, damit Pfeil und Name auf einer Höhe stehen. */
+.btn-collapse {
+    -fx-background-color: transparent;
+    -fx-text-fill: -cr-muted;
+    -fx-padding: 8 4 2 0;
+    -fx-cursor: hand;
+}
+
+.btn-collapse .ikonli-font-icon {
+    -fx-icon-size: 12;
+}
+
+.btn-collapse:hover {
+    -fx-text-fill: -cr-text;
+}
+
 .btn-decouple {
     -fx-background-color: -cr-raised;
     -fx-text-fill: -cr-muted;

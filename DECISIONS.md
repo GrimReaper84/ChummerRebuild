@@ -451,6 +451,27 @@ Dateien: Anteil 0.
 **Warum:** Beta-Befunde Lauf 3 und Nutzerentscheidungen 2026-11-23/24 (E1–E9). Das C#-Original erlaubt das Aufrüsten
 faktisch über RK-Gruppen (nur das stärkste Gasventil zählt). `docs/plaene/archiv/beta_lauf3_befunde_plan.md`.
 
+### ADR-072: Fertigkeiten-Tab vertikal geteilt, Fertigkeitsgruppen klappbar (2026-11-28)
+- **Teilung:** links Sortierung und aktive Fertigkeiten, rechts Wissensfertigkeiten über die volle Höhe (vorher fest
+  220 px unten). Beide Spalten stehen linksbündig in Inhaltsbreite, freier Raum erst rechts daneben
+  (`view.grid.ContentWidthColumns`). Reicht die Breite nicht, teilen sie 2/3 zu 1/3, keine Spalte bekommt mehr als
+  ihren Bedarf oder weniger als ihre Mindestbreite. Kein verschiebbarer Trenner: Ein zuerst geplanter `SplitPane`
+  mit Start 2/3 hätte den freien Raum zwischen die Spalten gelegt.
+- **Gruppen klappen:** In der Ansicht nach Kategorie hat jede Fertigkeitsgruppe einen Pfeil vor dem Namen; zugeklappt
+  bleibt die Kopfzeile mit Gruppenwert, die Mitglieder verschwinden. Nur Gruppen, nicht Kategorien. Zugeklappte Gruppen
+  gelten global (`display.skillGroupsCollapsed`), Standard alles aufgeklappt. Die Mitgliedszeilen werden aus dem Grid
+  genommen statt ausgeblendet, weil die Zeilen-Refresher die Sichtbarkeit einzelner Knöpfe selbst steuern.
+- **Alphabet-Ansicht:** Gruppen und Fertigkeiten untereinander mit einer Bildlaufleiste statt zwei Spalten; ohne
+  gekoppelte Gruppe entfällt der Gruppenblock. Inhalt der Listen wie ADR-069.
+- **Kostenspalte optional:** Einstellungen → Anzeige, Standard an, global (`display.costColumnShown`). Gilt für alle
+  +/−-Zeilen (Attribute, Fertigkeiten, Gruppen, Wissensfertigkeiten, Kontakte, Komplexe Formen): `IncrementWiring`
+  blendet das Kostenlabel jeder verdrahteten Zeile aus, die Spalte fällt über `hidemode 3` weg, die Überschrift bleibt
+  leer. Die Kosten stehen weiter in der Kaufbestätigung und in der Fußzeile. Nicht betroffen sind Nuyen-Preise,
+  Gaben-BP und Kraftpunkte, weil sie keine +/−-Kosten je Stufe sind.
+
+**Warum:** Erstes Nutzerfeedback zu Chummer Reborn: Der Tab verschwendete Platz und wirkte auf kleinen Bildschirmen
+klobig. Nutzerentscheidungen 2026-11-28, `docs/plaene/archiv/fertigkeiten_layout_plan.md`.
+
 ## Architektur und Code
 
 ### ADR-010: Ein Top-Level-Typ pro Datei (2026-08-06)

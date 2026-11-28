@@ -131,7 +131,8 @@ public final class TechnomancerTabBuilder {
     grid.getStyleClass().add(STYLE_ATTR_GRID);
     VBox.setMargin(grid, new Insets(12, 0, 0, 0));
 
-    String[] headers = {"Komplexe Form", "Kategorie", "Fertigkeit", "", "Stufe", "", "Kosten", ""};
+    String costHeader = wiring.isCostColumnShown() ? "Kosten" : "";
+    String[] headers = {"Komplexe Form", "Kategorie", "Fertigkeit", "", "Stufe", "", costHeader, ""};
     addHeaderRow(grid, headers);
 
     return grid;

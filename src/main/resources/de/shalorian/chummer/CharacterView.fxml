@@ -15,6 +15,7 @@
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
+<?import de.shalorian.chummer.view.grid.ContentWidthColumns?>
 <?import org.kordamp.ikonli.javafx.FontIcon?>
 <BorderPane xmlns:fx="http://javafx.com/fxml/1" fx:id="rootPane"
   styleClass="character-view"
@@ -48,41 +49,37 @@
       </ScrollPane>
 
 
-      <VBox styleClass="attr-container" fx:id="skillsPage">
-        <fx:define>
-          <ToggleGroup fx:id="skillSortToggleGroup"/>
-        </fx:define>
-        <HBox alignment="CENTER_LEFT" spacing="8">
-          <ToggleButton fx:id="sortByCategoryBtn" text="Nach Kategorie"
-            styleClass="toggle-button" toggleGroup="$skillSortToggleGroup"/>
-          <ToggleButton fx:id="sortByAlphabetBtn" text="Nach Alphabet" selected="true"
-            styleClass="toggle-button" toggleGroup="$skillSortToggleGroup"/>
-          <padding>
-            <Insets bottom="8" left="36" right="36" top="12"/>
-          </padding>
-        </HBox>
-        <ScrollPane fitToWidth="true" styleClass="attr-scroll" VBox.vgrow="ALWAYS" fx:id="skillsScroll">
-          <VBox styleClass="attr-container" fx:id="skillsContainer">
+      <!-- Fertigkeiten links, Wissensfertigkeiten rechts, beide in Inhaltsbreite; zu schmal: 2/3 zu 1/3 (ADR-072) -->
+      <ContentWidthColumns fx:id="skillsPage">
+        <VBox styleClass="attr-container" minWidth="420">
+          <fx:define>
+            <ToggleGroup fx:id="skillSortToggleGroup"/>
+          </fx:define>
+          <HBox alignment="CENTER_LEFT" spacing="8">
+            <ToggleButton fx:id="sortByCategoryBtn" text="Nach Kategorie"
+              styleClass="toggle-button" toggleGroup="$skillSortToggleGroup"/>
+            <ToggleButton fx:id="sortByAlphabetBtn" text="Nach Alphabet" selected="true"
+              styleClass="toggle-button" toggleGroup="$skillSortToggleGroup"/>
             <padding>
-              <Insets bottom="20" left="36" right="36" top="8"/>
+              <Insets bottom="8" left="36" right="16" top="12"/>
             </padding>
-          </VBox>
-        </ScrollPane>
-        <!-- Trennlinie zwischen aktiven Fertigkeiten und Wissensfertigkeiten -->
-        <Separator>
-          <VBox.margin>
-            <Insets left="36" right="36"/>
-          </VBox.margin>
-        </Separator>
-        <ScrollPane fitToWidth="true" styleClass="attr-scroll"
-          prefHeight="220" minHeight="220" maxHeight="220">
+          </HBox>
+          <ScrollPane fitToWidth="true" styleClass="attr-scroll" VBox.vgrow="ALWAYS" fx:id="skillsScroll">
+            <VBox styleClass="attr-container" fx:id="skillsContainer">
+              <padding>
+                <Insets bottom="20" left="36" right="16" top="8"/>
+              </padding>
+            </VBox>
+          </ScrollPane>
+        </VBox>
+        <ScrollPane fitToWidth="true" styleClass="attr-scroll" minWidth="300" fx:id="knowledgeScroll">
           <VBox styleClass="attr-container" fx:id="knowledgeSkillsContainer">
             <padding>
-              <Insets bottom="12" left="36" right="36" top="12"/>
+              <Insets bottom="20" left="16" right="36" top="12"/>
             </padding>
           </VBox>
         </ScrollPane>
-      </VBox>
+      </ContentWidthColumns>
 
 
       <ScrollPane fitToWidth="true" styleClass="attr-scroll" fx:id="qualitiesPage">

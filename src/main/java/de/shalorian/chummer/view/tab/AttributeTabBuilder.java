@@ -86,8 +86,9 @@ public final class AttributeTabBuilder {
     MigPane grid = buildAttributeMigPane();
 
     boolean career = character.isCreated();
+    String costHeader = career ? "Karma" : "BP-Kosten";
     String[] headers = {"Attribut", "", "", "Wert", "", "(Aug)", "Bereich",
-        career ? "Karma" : "BP-Kosten"};
+        wiring.isCostColumnShown() ? costHeader : ""};
     addHeaderRow(grid, headers);
 
     int row = 1;

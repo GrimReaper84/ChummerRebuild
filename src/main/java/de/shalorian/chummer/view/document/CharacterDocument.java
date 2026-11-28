@@ -37,6 +37,7 @@ public final class CharacterDocument extends OpenDocument {
     CharacterViewController view = loader.getController();
     view.configureStatus(display.statusStatic(), statusButtonPosition);
     view.setCheatSheetItems(display.cheatSheetItems());
+    view.setCostColumnShown(display.costColumnShown());
     view.setCharacter(character);
     CharacterDocument document = new CharacterDocument(state, view, character);
     view.setOnCharacterReplaced(restored -> {
@@ -54,6 +55,7 @@ public final class CharacterDocument extends OpenDocument {
   /** Übernimmt geänderte Anzeige-Einstellungen; der Neuaufbau folgt über {@link #rebuild()}. */
   public void applyDisplay(@NonNull SettingsResult display) {
     view.setCheatSheetItems(display.cheatSheetItems());
+    view.setCostColumnShown(display.costColumnShown());
     if (view.isStatusStatic() != display.statusStatic()) {
       view.setStatusStatic(display.statusStatic());
     }
