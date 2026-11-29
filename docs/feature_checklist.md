@@ -79,6 +79,7 @@
 | Kampf-Aktionsfertigkeiten nach GRW                               | ✅      | **Korrigiert 2026-09-28** (GRW S. 147/148, am Bild geprüft): Gruppen Nahkampf (Klingenwaffen, Knüppel, Waffenloser Kampf) und Feuerwaffen (Gewehre, Pistolen, Schnellfeuerwaffen), dazu Ausweichen (REA), Exotische Fern-/Nahkampfwaffe, Projektilwaffen, Schwere Waffen, Wurfwaffen. Entfernt: Klingen, Automatikwaffen, Langwaffen, Schrotflinten (keine GRW-Fertigkeit), Bogenschießen, Gruppe "Schusswaffen". "Sprengstoff" → technische Fertigkeit "Sprengstoffe" (GRW S. 154). Alte Speicherdateien: Werte umbenannter Fertigkeiten werden beim Laden übersprungen |
 | Übrige Fertigkeitsbereiche nach GRW (Körperlich, Sozial, Technisch, Fahrzeug, Resonanz) | ✅ | **Korrigiert 2026-10-09** (GRW S. 146–154, Tabellen und Kategorien am Bild geprüft): `skills.xml` enthält jetzt exakt die 73 Aktionsfertigkeiten der GRW-Tabelle "Fertigkeiten und damit verbundene Attribute" mit den 13 GRW-Gruppen (Athletik, Beschwören, Biotech, Cracken, Einfluss, Elektronik, Feuerwaffen, Heimlichkeit, Hexerei, Mechanik, Nahkampf, Natur, Tasken). Fahrzeugfertigkeiten ohne Gruppe (GRW: "Fertigkeitsgruppe: Keine"; alte Gruppe "Pilotieren" entfernt), Geschütze GES statt LOG. Neue Kategorie Resonanz (Gruppe Tasken, nur Technomancer, GRW S. 151). Abgesichert durch `SkillDataLoaderTest.matchesGrwSkillTableExactly`. Alte Speicherdateien: Werte umbenannter Fertigkeiten werden beim Laden übersprungen |
 | Tab-Layout: vertikale Teilung zu den Wissensfertigkeiten, klappbare Fertigkeitsgruppen | ✅ | 2026-11-28 (ADR-072): beide Spalten in Inhaltsbreite, zu schmal 2/3 zu 1/3; zugeklappte Gruppen global gemerkt, Alphabet-Ansicht untereinander; Kostenspalte aller +/−-Zeilen in den Einstellungen ausblendbar |
+| Fertigkeitsfilter (QoL)                                          | ❌      | Idee 2026-11-28, später; Erkenntnisse unter „QoL-Ideen“ am Ende der Roadmap |
 
 ---
 
@@ -112,6 +113,9 @@
 | Vollständiger GRW-Katalog (32 Gaben, 23 Handicaps mit Stufen/Varianten, Seite + Kurzwirkung) | ✅ | **2026-11-12**, `qualities.xml` nach Tabelle S. 106 (Bild geprüft), Namen wie im GRW; Nicht-GRW-Gaben entfernt; alte Namen in Speicherdateien werden übersetzt (`QualityNameMigration`) |
 | Auswahl je Quality (Fertigkeit, Attribut, Text), Voraussetzungen, Ausschlüsse, Metatyp-Bedingungen, eine Stufe je Gruppe | ✅ | `Character.getQualityBlockReason`/`getQualityChoiceProblem`, Dialog zeigt Grund und Kurzwirkung, Tab zeigt Auswahl in Klammern |
 | Effekte: Außergewöhnliches Attribut, Glück, Talentiert (bis 7, letzter Schritt doppelt), Inkompetenz, Gruppensperren Ungebildet/Ungehobelt/Körperliche Schwäche, Abhängigkeit (Ausgebrannt) Essenz −1 | ✅ | 2026-11-12; seit dem Würfelpool-Feature auch Hohe/Niedrige Schmerztoleranz, Überlebenswille, Astralzugang (Zauberer). Situative Würfelpool- und Matrix-Wirkungen nur als Hinweis |
+| Runner-Kompendium Paket 1: allgemeine Gaben/Handicaps (RK S. 102–116) | ✅ | **2026-11-29** (ADR-073): Buch `RC`, 121 Einträge; Zahlenwirkungen über `QualityModifier` (Fertigkeits- und Wissensboni mit modifiziertem Maximum GRW S. 91, Pools, Analphabet, Blitzreflexe, Knallhart, Zweisprachig, Reiche Eltern, Verschuldet mit Zins, Treuhandfonds, Spezialausrüstung); Karma-Kosten am modifizierten Wert |
+| RK: Mafiasoldat, Feind, Vendetta | ❌ | Mit Paket 4 (Connections, Feinde) |
+| RK: Würfelmali auf Attributproben bzw. Probenarten (Geistige Behinderung, Manisch-depressiv, Computer-Analphabet …) | ❌ | Nur Kurzwirkung; bräuchte eine eigene Wirkungsart |
 
 ---
 
@@ -461,6 +465,17 @@ Regelwerk-Auswahl (ADR-061; Kandidaten: Waffenmodifikationen, Lebensstil-Ausbaus
   2. Straßenmagie (Traditionen, Mentorgeister, Metamagie, Geasa), 3. Arsenal 2070 (Waffen, Ausrüstung,
   Modifikationen), 4. Vernetzt (Matrix, Echos, Sprites; rückt vor, sobald jemand Hacker spielt), 5. Bodytech; danach
   Parazoologie (mehr Critter in der Vorlagenliste), Fronteinsatz, Parabotanik. Quellen sind die deutschen Ausgaben.
+- **Runner-Kompendium (Stand 2026-11-29, Paket 1 fertig, ADR-073):** Inventar in `docs/analysen/runners_kompendium_inventar.md` (lokal), Text per
+  eigener OCR in `docs/rulebooks/runners_kompendium*.txt`, PDF-Seite = Buchseite. Kürzel `RC`. Pakete in dieser
+  Reihenfolge: 1. `books.xml`-Eintrag + allgemeine Gaben/Handicaps, 2. Metavarianten mit metagenetischen
+  Gaben/Handicaps (holt ADR-047 für RK-Charaktere zurück), 3. Wechselbälger und Drakes, 4. Connections (Gruppen,
+  virtuelle Connections, Feinde), 5. erweiterter Lebensstil (je Charakter wählbar neben dem GRW-Lebensstil); die
+  Kleinausrüstung jederzeit. Die 35-GP-Grenze gilt für die RK-Sonderfälle nicht (Buchregel). Karma-Erschaffung erst
+  nach dem Release (siehe oben).
+  - **Zurückgestellt, nicht vergessen:** *Sonderrassen* (MMVV-Infizierte, intelligente Critter, Gestaltwandler, KIs,
+    Freie Geister; brauchen Straßenmagie, BodyTech bzw. Vernetzt), *Optionalregeln* (Prioritätensystem, Verhaltenskodex
+    S. 105, Infizierten-Varianten, Chromcritter, Gestaltwandler-Varianten, Connection-Kästen S. 134–141, Systeme
+    „frisieren“ S. 43/46) und *Gaben/Handicaps mit Bezug auf andere Bücher* (kommen mit dem jeweiligen Band).
 - **Vorher:** eine Übersicht aller vorhandenen Bücher, je Buch eingeordnet als „nur Katalog“, „ändert Regeln“ oder
   „nur Setting“, mit Umfang.
 - **Katalog-Rezept:** `catalog-extractor` um einen Ablauf „Neues Buch aufnehmen“ erweitern, geschrieben am ersten
@@ -470,6 +485,18 @@ Regelwerk-Auswahl (ADR-061; Kandidaten: Waffenmodifikationen, Lebensstil-Ausbaus
   englischer Name je Eintrag (nützt dem Chummer4-Konverter), Loader-Test je Quelle, fester Bericht.
 - **Chummer4-Konverter:** Entwickler-Tool `.chum` → `.json`, kein App-Feature; Grobplan
   `docs/plaene/chum_konverter_plan.md`, kurz vor dem Release.
+
+**QoL-Ideen (2026-11-28):**
+
+- **Fertigkeitsfilter im Fertigkeiten-Tab** (Vorbild C#: `cboSkillFilter`, `frmCreate.cs` Aufbau ab Z. 1088, Logik
+  ab Z. 14468, gleich in `frmCareer.cs`): ein Auswahlfeld, das nur die aktiven Fertigkeiten filtert (Gruppenliste und
+  Wissensfertigkeiten bleiben), in Erschaffung und Karriere; C# merkt sich die Wahl nicht. Kriterien dort: alle ·
+  eigener Wert > 0 · Gesamtwert > 0 (Würfelpool inkl. Improvisieren mit Attribut − 1, bei uns
+  `Character.getSkillDicePool`) · eigener Wert = 0 · je Kategorie (7) · je verknüpftem Attribut (KON, GES, REA, STR,
+  CHA, INT, LOG, WIL, MAG, RES) · je Fertigkeitsgruppe. Einordnung: Kategorie und Gruppe decken die Ansicht „Nach
+  Kategorie“ und die klappbaren Gruppen (ADR-072) weitgehend ab; neu wären vor allem „nur gelernte“, „nur mit Pool“
+  und der Attribut-Filter. Ein bewusst gewählter Filter widerspricht „deaktivieren statt verstecken“ nicht (wie das
+  Zuklappen). Beim Planen klären: welche Kriterien, ob der Filter gemerkt wird, Zusammenspiel mit beiden Ansichten.
 
 **Regelfragen (Ideen vom 2026-11-18):**
 

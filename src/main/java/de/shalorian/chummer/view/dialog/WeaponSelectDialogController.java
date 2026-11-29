@@ -173,7 +173,8 @@ public class WeaponSelectDialogController extends CatalogSelectDialogController<
     ammoLabel.setText(orDash(selected.ammo()));
     String availability = selected.availability().displayText(rating);
     if (!isAvailable(selected, rating)) {
-      availability += " (bei Erschaffung max. " + Availability.MAX_AVAILABILITY_AT_CREATION + ")";
+      availability += " (bei Erschaffung max. " + (character == null ? Availability.MAX_AVAILABILITY_AT_CREATION
+          : character.getEquipment().getCreationAvailabilityLimit()) + ")";
     }
     availabilityLabel.setText(availability);
     costLabel.setText(Numbers.nuyen(selected.costFor(rating)));

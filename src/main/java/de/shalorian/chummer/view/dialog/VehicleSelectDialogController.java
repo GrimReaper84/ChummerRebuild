@@ -119,7 +119,8 @@ public class VehicleSelectDialogController extends CatalogSelectDialogController
     noteLabel.setText(selected.note().isEmpty() ? Numbers.NO_VALUE : selected.note());
     String availability = selected.availability().displayText(0);
     if (!isAvailable(selected)) {
-      availability += " (bei Erschaffung max. " + Availability.MAX_AVAILABILITY_AT_CREATION + ")";
+      availability += " (bei Erschaffung max. " + (character == null ? Availability.MAX_AVAILABILITY_AT_CREATION
+          : character.getEquipment().getCreationAvailabilityLimit()) + ")";
     }
     availabilityLabel.setText(availability);
     costLabel.setText(Numbers.nuyen(selected.cost()));

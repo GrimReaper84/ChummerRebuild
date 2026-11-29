@@ -22,6 +22,9 @@ public record Availability(@NonNull String formula, @NonNull Legality legality) 
   /** Höchste bei der Charaktererschaffung zulässige Verfügbarkeit (GRW S. 111). */
   public static final int MAX_AVAILABILITY_AT_CREATION = 12;
 
+  /** Höchste Verfügbarkeit, die Spezialausrüstung bei der Erschaffung erlaubt (RK S. 107). */
+  public static final int MAX_AVAILABILITY_SPECIAL_GEAR = 20;
+
   /** Höchste bei der Charaktererschaffung zulässige Stufe eines Gegenstands (GRW S. 111). */
   public static final int MAX_RATING_AT_CREATION = 6;
 

@@ -572,7 +572,7 @@ public final class SkillTabBuilder {
 
             @Override
             public int karmaStepCost() {
-              return skill.getKarmaCost(character.isSkillCostDoubled(skill.getCategory()));
+              return character.getSkillKarmaCost(skill);
             }
 
             @Override
@@ -714,7 +714,7 @@ public final class SkillTabBuilder {
       ctrl.getResult().ifPresent(r -> {
         String name = ExoticSkills.instanceName(r.base(), r.target());
         if (character.isCreated()) {
-          int cost = template.getKarmaCost(character.isSkillCostDoubled(template.getCategory()));
+          int cost = character.getSkillKarmaCost(template);
           if (host.services().karmaChargeFailed(character, LogCategory.SKILL, name + " 0 → 1", cost)) {
             return;
           }

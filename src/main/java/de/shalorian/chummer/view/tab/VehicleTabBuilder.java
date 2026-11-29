@@ -458,7 +458,7 @@ public final class VehicleTabBuilder {
    */
   private boolean chargeModification(@NonNull Character character, @NonNull Vehicle vehicle,
       @NonNull VehicleModification mod) {
-    if (!character.getEquipment().isAvailableForPurchase(mod.availability(), 0)) {
+    if (!character.getEquipment().isAvailableForInstall(mod.availability(), 0)) {
       host.services().warn("Nicht verfügbar",
           mod.getDisplayName() + " ist bei der Erschaffung nicht verfügbar");
       return false;

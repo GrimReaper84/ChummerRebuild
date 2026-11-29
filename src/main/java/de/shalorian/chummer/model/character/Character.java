@@ -33,7 +33,12 @@ import de.shalorian.chummer.model.character.reputation.Reputation;
 import de.shalorian.chummer.model.character.reputation.ReputationScore;
 import de.shalorian.chummer.model.character.quality.CharacterQuality;
 import de.shalorian.chummer.model.character.quality.QualityBonusType;
+import de.shalorian.chummer.model.character.equipment.Availability;
+import de.shalorian.chummer.model.character.lifestyle.LifestyleLevel;
+import de.shalorian.chummer.model.character.lifestyle.MissedPaymentResult;
 import de.shalorian.chummer.model.character.quality.QualityData;
+import de.shalorian.chummer.model.character.quality.QualityModifier;
+import de.shalorian.chummer.model.character.quality.QualityModifierKind;
 import de.shalorian.chummer.model.character.quality.QualityDataLoader;
 import de.shalorian.chummer.model.character.quality.QualityRules;
 import de.shalorian.chummer.model.character.quality.QualitySelection;
@@ -168,6 +173,8 @@ public class Character {
   private @NonNull Tradition tradition = Tradition.HERMETIC;
   private boolean created = false;
   private int nuyenBP = 0;
+  /** Restschuld aus Verschuldet in ¥ nach dem Abschluss (RK S. 116), siehe {@link #getQualityDebt()}. */
+  private int qualityDebt;
   /** Eingetragener Schaden im Zustandsmonitor (Kästchen), siehe {@link #getPhysicalDamage()}. */
   private int physicalDamage = 0;
   /** Ausgegebene Edgepunkte seit dem letzten Auffrischen (GRW S. 98/99). */
@@ -328,7 +335,8 @@ public class Character {
 
   /**
    * Wirksamer Attributwert inkl. aller modellierten Modifikatoren: Adeptenkräfte Gesteigertes körperliches Attribut
-   * und Gesteigerte Reflexe (Reaktion, GRW S. 230) sowie Attributboni von Implantaten (S. 389, 393, 394), zusammen
+   * und Gesteigerte Reflexe (Reaktion, GRW S. 230), Attributboni von Implantaten (S. 389, 393, 394) und die Gabe
+   * Blitzreflexe ({@link #getUnaugmentedReactionBonus()}), zusammen
    * höchstens bis zum augmentierten Maximum (S. 91), danach die
    * Panzerungsbehinderung auf Geschicklichkeit und Reaktion (siehe {@link Equipment#getArmorEncumbrancePenalty()}).
    * Der investierte Wert ({@link CharacterAttribute#getValue()}) bleibt unverändert, BP-Kosten richten sich weiter
@@ -345,12 +353,43 @@ public class Character {
     int boost = adeptPowers.level(AdeptPowerEffect.IMPROVED_ATTRIBUTE, type.name())
         + (type == AttributeType.REA ? adeptPowers.level(AdeptPowerEffect.IMPROVED_REFLEXES) : 0)
         + implants.level(ImplantEffectType.ATTRIBUTE, type.name());
+    if (type == AttributeType.REA) {
+      boost += getUnaugmentedReactionBonus();
+    }
     int value = boost == 0 ? natural : Math.min(natural + boost, getAugmentedMaximum(type));
     if (type != AttributeType.AGI && type != AttributeType.REA) {
       return value;
     }
     int penalty = equipment.getArmorEncumbrancePenalty();
     return penalty == 0 ? value : Math.max(MIN_ENCUMBERED_ATTRIBUTE_VALUE, value + penalty);
+  }
+
+  /**
+   * Reaktionsbonus aus Gaben für unveränderte Charaktere (Blitzreflexe +2, RK S. 103). Er entfällt, sobald eine andere
+   * Reaktions- oder Initiativesteigerung wirkt, ob technisch oder magisch (Implantat, Gesteigerte Reflexe,
+   * Gesteigertes körperliches Attribut); Zauber und
+   * Drogen sind nicht modelliert.
+   */
+  public int getUnaugmentedReactionBonus() {
+    return getUnaugmentedReactionNote() == null ? qualityModifierSum(QualityModifierKind.REACTION_UNAUGMENTED) : 0;
+  }
+
+  /**
+   * Hinweis, warum ein Reaktionsbonus aus {@link #getUnaugmentedReactionBonus()} nicht wirkt, oder {@code null} (auch
+   * ohne solche Gabe).
+   */
+  public @Nullable String getUnaugmentedReactionNote() {
+    if (qualityModifierSum(QualityModifierKind.REACTION_UNAUGMENTED) == 0) {
+      return null;
+    }
+    boolean otherBoost = adeptPowers.level(AdeptPowerEffect.IMPROVED_REFLEXES) > 0
+        || adeptPowers.level(AdeptPowerEffect.IMPROVED_ATTRIBUTE, AttributeType.REA.name()) > 0
+        || implants.level(ImplantEffectType.ATTRIBUTE, AttributeType.REA.name()) > 0
+        || implants.level(ImplantEffectType.INITIATIVE_PASSES) > 0;
+    return otherBoost
+        ? String.join(", ", qualityModifierNames(QualityModifierKind.REACTION_UNAUGMENTED, List.of("")))
+            + " wirkungslos neben anderer Reaktions- oder Initiativesteigerung"
+        : null;
   }
 
   /**
@@ -1046,6 +1085,16 @@ public class Character {
     if (members.stream().anyMatch(s -> isSkillCostDoubled(s.getCategory()))) {
       return "Gruppen dieser Kategorie gesperrt (Ungebildet, Ungehobelt bzw. Körperliche Schwäche, GRW S. 120–122)";
     }
+    // Ein von einer Gabe begrenztes Mitglied (Analphabet: Computer höchstens 1) kann nicht mitsteigen, auch nicht im
+    // Spielleiter-Modus: der Wert darf das Maximum nicht überschreiten.
+    int rating = getGroupRating(groupName);
+    for (Skill member : members) {
+      int max = qualitySkillMaximum(member);
+      if (rating >= max) {
+        return "%s: höchstens %d (%s)".formatted(member.getName(), max,
+            String.join(", ", qualityModifierNames(QualityModifierKind.SKILL_MAX, skillTargets(member))));
+      }
+    }
     if (gmMode) {
       return null;
     }
@@ -1123,11 +1172,120 @@ public class Character {
   }
 
   public void setNuyenBP(int bp) {
-    if (bp < 0 || bp > MAX_NUYEN_BP) {
+    if (bp < 0 || bp > getMaxNuyenBp()) {
       throw new IllegalArgumentException(
-          "Nuyen-BP muss zwischen 0 und %d liegen".formatted(MAX_NUYEN_BP));
+          "Nuyen-BP muss zwischen 0 und %d liegen".formatted(getMaxNuyenBp()));
     }
     this.nuyenBP = bp;
+  }
+
+  /**
+   * Höchstens in Ressourcen fließende BP: {@value #MAX_NUYEN_BP} (GRW S. 110), mit Reiche Eltern 60 (RK S. 107).
+   */
+  public int getMaxNuyenBp() {
+    return maxNuyenBp(qualities);
+  }
+
+  private static int maxNuyenBp(@NonNull List<CharacterQuality> from) {
+    return MAX_NUYEN_BP + qualityModifierSum(from, QualityModifierKind.RESOURCE_BP_MAX, List.of(""));
+  }
+
+  // --- Schulden aus Verschuldet (RK S. 116) ---
+
+  /** Zusätzliches Startgeld aus Verschuldet: 5.000 ¥ je 5 GP, außerhalb der Ressourcen-Grenze (RK S. 116). */
+  public int getDebtStartingNuyen() {
+    return qualityModifierSum(QualityModifierKind.DEBT_NUYEN);
+  }
+
+  /**
+   * Restschuld aus Verschuldet: bei der Erschaffung die künftige Schuld (Startgeld plus 50 %, RK S. 116), danach der
+   * mit dem Abschluss festgeschriebene und seither verzinste bzw. getilgte Betrag.
+   */
+  public int getQualityDebt() {
+    return created ? qualityDebt : getDebtStartingNuyen() * 3 / 2;
+  }
+
+  /** Zins eines Monats auf die Restschuld: 10 %, kaufmännisch auf ganze ¥ gerundet (RK S. 116). */
+  public int getQualityDebtInterest() {
+    return (getQualityDebt() + 5) / 10;
+  }
+
+  /**
+   * Bezahlt im Karrieremodus einen Lebensstil-Monat (GRW S. 310). Wie jedes Lebensstil-Ereignis schlägt das den
+   * Monatszins auf eine Restschuld aus Verschuldet (RK S. 116, Nutzerentscheidung 2026-11-29). Gebucht wird beim
+   * Aufrufer.
+   */
+  public void payLifestyleMonth() {
+    equipment.getLifestyle().payMonth();
+    addQualityDebtInterest();
+  }
+
+  /** Wechselt im Karrieremodus die Lebensstilstufe (erster Monat bezahlt) und schlägt den Monatszins auf. */
+  public void changeLifestyleLevel(@NonNull LifestyleLevel level) {
+    equipment.getLifestyle().changeLevel(level);
+    addQualityDebtInterest();
+  }
+
+  /** Setzt einen Lebensstil-Monat aus (GRW S. 312) und schlägt den Monatszins auf. */
+  public @NonNull MissedPaymentResult skipLifestyleMonth(int roll) {
+    MissedPaymentResult result = equipment.getLifestyle().skipMonth(roll);
+    addQualityDebtInterest();
+    return result;
+  }
+
+  private void addQualityDebtInterest() {
+    qualityDebt += getQualityDebtInterest();
+  }
+
+  /**
+   * Tilgt einen Teil der Restschuld aus Verschuldet; gebucht wird beim Aufrufer.
+   *
+   * @throws IllegalArgumentException bei einem Betrag unter 1 oder über der Restschuld
+   */
+  public void payQualityDebt(int amount) {
+    if (amount < 1 || amount > qualityDebt) {
+      throw new IllegalArgumentException("Tilgung muss zwischen 1 und %d liegen".formatted(qualityDebt));
+    }
+    qualityDebt -= amount;
+  }
+
+  /** Stellt die Restschuld aus einer Speicherdatei wieder her (negative Werte werden zu 0). */
+  public void restoreQualityDebt(int debt) {
+    qualityDebt = Math.max(0, debt);
+  }
+
+  // --- Treuhandfonds (RK S. 107) ---
+
+  /** Stufe des vom Treuhandfonds dauerhaft bezahlten Lebensstils, sonst {@code null}. */
+  public @Nullable LifestyleLevel getTrustFundLevel() {
+    QualityModifier fund = trustFund();
+    return fund == null ? null : LifestyleLevel.fromDisplayName(fund.target());
+  }
+
+  /** Monatliches Taschengeld aus dem Treuhandfonds in ¥, sonst 0. */
+  public int getTrustFundAllowance() {
+    QualityModifier fund = trustFund();
+    return fund == null ? 0 : fund.value();
+  }
+
+  /** Die Wirkung des Treuhandfonds (Ziel: Stufe, beim Laden des Katalogs geprüft), sonst {@code null}. */
+  private @Nullable QualityModifier trustFund() {
+    return qualities.stream()
+        .flatMap(q -> q.data().modifiers().stream())
+        .filter(m -> m.kind() == QualityModifierKind.TRUST_FUND)
+        .findFirst().orElse(null);
+  }
+
+  // --- Spezialausrüstung (RK S. 107) ---
+
+  /**
+   * Wie viele Gegenstände über Verfügbarkeit {@value Availability#MAX_AVAILABILITY_AT_CREATION} (bis {@value
+   * Availability#MAX_AVAILABILITY_SPECIAL_GEAR}) bei der Erschaffung noch gekauft werden dürfen: Stufe der
+   * Spezialausrüstung minus solcher Gegenstände im Besitz.
+   */
+  public int getRemainingAvailabilityExceptions() {
+    return Math.max(0, qualityModifierSum(QualityModifierKind.AVAILABILITY_EXCEPTION)
+        - equipment.countAboveCreationAvailability());
   }
 
   // --- Qualities ---
@@ -1220,6 +1378,13 @@ public class Character {
         }
       }
     }
+    for (QualityModifier max : data.modifiers()) {
+      Skill capped = max.kind() == QualityModifierKind.SKILL_MAX ? getSkill(max.target()) : null;
+      if (capped != null && capped.getRating() > max.value()) {
+        return "%s hat bereits Stufe %d, erlaubt ist höchstens %d.".formatted(capped.getName(), capped.getRating(),
+            max.value());
+      }
+    }
     if (gmMode) {
       return null;
     }
@@ -1287,6 +1452,9 @@ public class Character {
         if (skill == null) {
           yield "Fertigkeit wählen";
         }
+        if (!data.selectGroup().isEmpty() && !data.selectGroup().equals(skill.getGroupName())) {
+          yield "Fertigkeit der Gruppe %s wählen".formatted(data.selectGroup());
+        }
         // Inkompetenz: die Fertigkeit darf nicht erworben sein (GRW S. 120).
         yield data.bonuses().contains(QualityBonusType.INCOMPETENT) && skill.getRating() > 0
             ? "Fertigkeit hat bereits einen Wert." : null;
@@ -1336,8 +1504,10 @@ public class Character {
 
   /**
    * Wendet die rechnerischen Wirkungen aller Qualities an: Magie/Resonanz freischalten, Maximum-Boni
-   * (Außergewöhnliches Attribut, Glück), Höchstwert 7 (Talentiert) und gesperrte Fertigkeiten (Inkompetenz, auf
-   * 0 gesetzt). Ohne Gabe Adept bzw. Magieradept fallen alle Adeptenkräfte weg.
+   * (Außergewöhnliches Attribut, Glück), Höchstwert 7 (Talentiert) bzw. ein Gaben-Maximum (Analphabet) und gesperrte
+   * Fertigkeiten (Inkompetenz, auf 0 gesetzt). Ohne Gabe Adept bzw. Magieradept fallen alle Adeptenkräfte weg. Aus dem
+   * Runner-Kompendium: ohne Zweisprachig fällt die zweite Muttersprache weg, Ressourcen-BP sinken auf die Grenze (Reiche
+   * Eltern), ein Treuhandfonds legt den Lebensstil fest und bezahlt ihn.
    */
   private void applyQualityEffects() {
     syncMagicOrResonance();
@@ -1351,6 +1521,15 @@ public class Character {
     for (Skill skill : skills.values()) {
       applyQualityLimits(skill);
     }
+    if (getMaxNativeLanguages() < 2) {
+      setSecondNativeLanguage(null);
+    }
+    nuyenBP = Math.min(nuyenBP, getMaxNuyenBp());
+    LifestyleLevel trustFund = getTrustFundLevel();
+    equipment.getLifestyle().setFunded(trustFund != null);
+    if (trustFund != null) {
+      equipment.getLifestyle().setLevel(trustFund);
+    }
   }
 
   /** Höchstwert durch Talentiert (S. 117) und Sperre durch Inkompetenz (S. 120) für eine Fertigkeit. */
@@ -1358,12 +1537,18 @@ public class Character {
     if (critter != null) {
       skill.setMaxRating(critter.getSkillMaximum(skill));
     } else {
-      skill.setMaxRating(hasQualityChoice(QualityBonusType.APTITUDE, skill.getName())
-          ? Skill.MAX_RATING + 1 : Skill.MAX_RATING);
+      int max = hasQualityChoice(QualityBonusType.APTITUDE, skill.getName()) ? Skill.MAX_RATING + 1 : Skill.MAX_RATING;
+      skill.setMaxRating(Math.min(max, qualitySkillMaximum(skill)));
     }
     if (hasQualityChoice(QualityBonusType.INCOMPETENT, skill.getName())) {
       resetLockedSkill(skill);
     }
+  }
+
+  /** Niedrigster Höchstwert, den Gaben-Wirkungen der Fertigkeit setzen (z.B. Analphabet: Computer 1, RK S. 109). */
+  private int qualitySkillMaximum(@NonNull Skill skill) {
+    return qualityModifiers(QualityModifierKind.SKILL_MAX, skillTargets(skill)).stream()
+        .mapToInt(QualityModifier::value).min().orElse(Integer.MAX_VALUE);
   }
 
   /** Ob eine Quality des Charakters diese Wirkung hat. */
@@ -1382,6 +1567,52 @@ public class Character {
   private static boolean hasQualityChoice(@NonNull List<CharacterQuality> from, @NonNull QualityBonusType bonus,
       @NonNull String choice) {
     return from.stream().anyMatch(q -> q.data().bonuses().contains(bonus) && q.choice().equals(choice));
+  }
+
+  /**
+   * Summe der Werte aller Gaben-Wirkungen dieser Art, deren Ziel einer von {@code targets} ist (Runner-Kompendium,
+   * {@link QualityModifier}). Das Ziel {@link QualityModifier#SELECT} steht für die Auswahl beim Kauf. Einzige Stelle,
+   * an der Wirkungen zusammengezählt werden.
+   */
+  public int qualityModifierSum(@NonNull QualityModifierKind kind, @NonNull Collection<String> targets) {
+    return qualityModifierSum(qualities, kind, targets);
+  }
+
+  private static int qualityModifierSum(@NonNull List<CharacterQuality> from, @NonNull QualityModifierKind kind,
+      @NonNull Collection<String> targets) {
+    return qualityModifiers(from, kind, targets).stream().mapToInt(QualityModifier::value).sum();
+  }
+
+  /** Wie {@link #qualityModifierSum(QualityModifierKind, Collection)} für Wirkungen ohne Ziel. */
+  public int qualityModifierSum(@NonNull QualityModifierKind kind) {
+    return qualityModifierSum(kind, List.of(""));
+  }
+
+  /** Namen der Qualities mit einer Wirkung dieser Art auf eines der Ziele, für Aufschlüsselung und Sperrgründe. */
+  public @NonNull List<String> qualityModifierNames(@NonNull QualityModifierKind kind,
+      @NonNull Collection<String> targets) {
+    return qualities.stream()
+        .filter(q -> q.data().modifiers().stream().anyMatch(m -> matches(q, m, kind, targets)))
+        .map(CharacterQuality::displayName)
+        .toList();
+  }
+
+  private @NonNull List<QualityModifier> qualityModifiers(@NonNull QualityModifierKind kind,
+      @NonNull Collection<String> targets) {
+    return qualityModifiers(qualities, kind, targets);
+  }
+
+  private static @NonNull List<QualityModifier> qualityModifiers(@NonNull List<CharacterQuality> from,
+      @NonNull QualityModifierKind kind, @NonNull Collection<String> targets) {
+    return from.stream()
+        .flatMap(q -> q.data().modifiers().stream().filter(m -> matches(q, m, kind, targets)))
+        .toList();
+  }
+
+  private static boolean matches(@NonNull CharacterQuality quality, @NonNull QualityModifier modifier,
+      @NonNull QualityModifierKind kind, @NonNull Collection<String> targets) {
+    String target = QualityModifier.SELECT.equals(modifier.target()) ? quality.choice() : modifier.target();
+    return modifier.kind() == kind && targets.contains(target);
   }
 
   @SuppressWarnings("ReferenceEquality") // Identität gewollt: genau dieser Eintrag
@@ -1416,6 +1647,14 @@ public class Character {
     List<CharacterQuality> remaining = qualities.stream().filter(q -> !containsSame(removed, q)).toList();
     List<String> lines = new ArrayList<>();
     removed.stream().filter(q -> q != quality).forEach(q -> lines.add(q.displayName() + " wird mit entfernt"));
+    int remainingMaxBp = maxNuyenBp(remaining);
+    if (nuyenBP > remainingMaxBp) {
+      lines.add("Ressourcen %d → %d BP".formatted(nuyenBP, remainingMaxBp));
+    }
+    KnowledgeSkill secondLanguage = getSecondNativeLanguage();
+    if (secondLanguage != null && maxNativeLanguages(remaining) < 2) {
+      lines.add("Zweite Muttersprache " + secondLanguage.getName() + " wird mit entfernt");
+    }
     if (!hasQualityBonus(remaining, QualityBonusType.ADEPT_POWERS)) {
       adeptPowers.getPowers().forEach(p -> lines.add("Adeptenkraft " + p.displayName() + " wird mit entfernt"));
     }
@@ -1561,12 +1800,50 @@ public class Character {
   }
 
   /**
-   * Setzt (bzw. ersetzt) die Muttersprache des Charakters. Anders als {@link
-   * #addKnowledgeSkill(String, KnowledgeSkillCategory)} kostet dies keine Wissensfertigkeitspunkte
-   * und es kann immer nur eine Muttersprache geben — ein vorheriger Eintrag wird ersetzt.
+   * Setzt (bzw. ersetzt) die (erste) Muttersprache des Charakters. Anders als {@link
+   * #addKnowledgeSkill(String, KnowledgeSkillCategory)} kostet dies keine Wissensfertigkeitspunkte; ein vorheriger
+   * Eintrag wird ersetzt, eine zweite Muttersprache ({@link #setSecondNativeLanguage}) bleibt.
    */
   public void setNativeLanguage(@NonNull String name) {
-    knowledgeSkills.removeIf(KnowledgeSkill::isNativeLanguage);
+    KnowledgeSkill language = new KnowledgeSkill(name, KnowledgeSkillCategory.LANGUAGE, true);
+    KnowledgeSkill current = getNativeLanguage();
+    if (current == null) {
+      knowledgeSkills.add(language);
+    } else {
+      knowledgeSkills.set(knowledgeSkills.indexOf(current), language);
+    }
+  }
+
+  /** Wie viele Muttersprachen der Charakter haben darf: eine, mit Zweisprachig zwei (RK S. 108). */
+  public int getMaxNativeLanguages() {
+    return maxNativeLanguages(qualities);
+  }
+
+  private static int maxNativeLanguages(@NonNull List<CharacterQuality> from) {
+    return 1 + qualityModifierSum(from, QualityModifierKind.NATIVE_LANGUAGES, List.of(""));
+  }
+
+  /** Die zweite Muttersprache (Zweisprachig, RK S. 108), sonst {@code null}. */
+  public @Nullable KnowledgeSkill getSecondNativeLanguage() {
+    return knowledgeSkills.stream().filter(KnowledgeSkill::isNativeLanguage).skip(1).findFirst().orElse(null);
+  }
+
+  /**
+   * Setzt bzw. ersetzt die zweite Muttersprache, kostenlos wie die erste; {@code null} entfernt sie.
+   *
+   * @throws IllegalStateException ohne erste Muttersprache oder ohne Gabe, die eine zweite erlaubt
+   */
+  public void setSecondNativeLanguage(@Nullable String name) {
+    KnowledgeSkill current = getSecondNativeLanguage();
+    if (current != null) {
+      knowledgeSkills.remove(current);
+    }
+    if (name == null) {
+      return;
+    }
+    if (getNativeLanguage() == null || getMaxNativeLanguages() < 2) {
+      throw new IllegalStateException("Keine zweite Muttersprache erlaubt");
+    }
     knowledgeSkills.add(new KnowledgeSkill(name, KnowledgeSkillCategory.LANGUAGE, true));
   }
 
@@ -1747,7 +2024,7 @@ public class Character {
   /**
    * Karrieremodus-Kosten, um eine Spezialisierung (aktive Fertigkeit oder Wissensfertigkeit) neu
    * zu setzen oder zu ändern. SR4-Grundregelwerk S. 312: 2 Karma je Spezialisierung — gilt identisch für beide Fertigkeitsarten. Bewusst unabhängig von
-   * Uneducated/Uncouth/Infirm und daher **nicht** über {@link Skill#getKarmaCost(boolean)} bzw.
+   * Uneducated/Uncouth/Infirm und daher **nicht** über {@link Skill#getKarmaCost(boolean, int)} bzw.
    * {@link #getKnowledgeSkillKarmaCost(KnowledgeSkill)} zu berechnen — jene Methoden verdoppeln bei
    * Rating-Steigerungen, das GRW nennt für Spezialisierungen aber keine solche Sonderregel.
    */
@@ -1764,7 +2041,7 @@ public class Character {
     int rating = skill.getRating();
     int cost = rating == 0
         ? KNOWLEDGE_SKILL_KARMA_NEW
-        : (rating + 1) * KNOWLEDGE_SKILL_KARMA_PER_RATING;
+        : (rating + 1 + cappedKnowledgeQualityBonus(skill, rating + 1)) * KNOWLEDGE_SKILL_KARMA_PER_RATING;
     return isKnowledgeSkillCostDoubled(skill.getCategory()) ? cost * 2 : cost;
   }
 
@@ -1788,11 +2065,13 @@ public class Character {
     int attribute = linkedAttributeValue(skill.getLinkedAttribute());
     int powers = adeptPowerDice(skill);
     int implantDice = implantDice(skill);
+    int giftDice = qualityModifierSum(QualityModifierKind.SKILL_DICE, skillTargets(skill));
     int shield = shieldPenalty(isPhysicalAttribute(skill.getLinkedAttribute()));
     String bonusText = (powers == 0 ? "" : " + Adeptenkräfte " + powers)
         + (implantDice == 0 ? "" : " + Implantate " + implantDice)
+        + giftDiceText(skill, giftDice)
         + shieldText(shield);
-    int bonus = powers + implantDice + shield;
+    int bonus = powers + implantDice + giftDice + shield;
     int rating = getEffectiveSkillRating(skill);
     if (rating > 0) {
       return Optional.of(dicePool(rating + attribute + bonus,
@@ -1819,6 +2098,18 @@ public class Character {
       dice += implants.level(ImplantEffectType.PHYSICAL_SKILL_DICE);
     }
     return dice + implants.selectedSkillDice(skill);
+  }
+
+  /**
+   * „ + Gaben 2 (Aufmerksamkeit 2)“ bzw. „ − Gaben 4 (Analphabet)“ für Würfel aus Gaben-Wirkungen (z.B. Aufmerksamkeit,
+   * Wasserratte, RK S. 103/108); leer ohne.
+   */
+  private @NonNull String giftDiceText(@NonNull Skill skill, int dice) {
+    if (dice == 0) {
+      return "";
+    }
+    String names = String.join(", ", qualityModifierNames(QualityModifierKind.SKILL_DICE, skillTargets(skill)));
+    return " %s Gaben %d (%s)".formatted(dice > 0 ? "+" : "−", Math.abs(dice), names);
   }
 
   private static boolean isPhysicalAttribute(@NonNull String abbreviation) {
@@ -1855,12 +2146,15 @@ public class Character {
     String bonusText = implantDice == 0 ? "" : " + Implantate " + implantDice;
     int rating = getEffectiveKnowledgeSkillRating(knowledgeSkill);
     if (rating > 0) {
-      boolean bySoft = rating > knowledgeSkill.getRating();
+      boolean bySoft = rating > knowledgeSkill.getRating() + getKnowledgeSkillQualityBonus(knowledgeSkill);
       String name = !bySoft ? knowledgeSkill.getName()
           : category == KnowledgeSkillCategory.LANGUAGE ? LINGUASOFT : KNOWSOFT;
+      int giftBonus = getKnowledgeSkillQualityBonus(knowledgeSkill);
+      String giftText = bySoft || giftBonus == 0 ? ""
+          : qualityRatingText(QualityModifierKind.KNOWLEDGE_RATING, List.of(category.name()), giftBonus);
       return Optional.of(dicePool(rating + attribute + implantDice,
           ratingBreakdown(name, rating, type.getDisplayName(), attribute) + bonusText
-              + (bySoft ? SKILLSOFT_NO_EDGE : "")));
+              + (bySoft ? SKILLSOFT_NO_EDGE : giftText)));
     }
     if (category == KnowledgeSkillCategory.LANGUAGE || isKnowledgeSkillCostDoubled(category)) {
       return Optional.empty();
@@ -2138,27 +2432,94 @@ public class Character {
   }
 
   /**
-   * Wirksamer Wert einer aktiven Fertigkeit: der eigene Wert oder, wenn höher, die Stufe einer wirksamen Aktionssoft
-   * (S. 377). Einzige Stelle für diese Regel; Pools und Anzeige nutzen sie.
+   * Wirksamer Wert einer aktiven Fertigkeit: der modifizierte Wert (eigener Wert plus Gaben-Bonus, {@link
+   * #getSkillQualityBonus}) oder, wenn höher, die Stufe einer wirksamen Aktionssoft (S. 377). Einzige Stelle für
+   * diese Regel; Pools und Anzeige nutzen sie.
    */
   public int getEffectiveSkillRating(@NonNull Skill skill) {
-    return Math.max(skill.getRating(), activesoftRating(skill));
+    return Math.max(modifiedSkillRating(skill), activesoftRating(skill));
   }
 
-  /** Wie {@link #getEffectiveSkillRating} für Wissens- und Sprachfertigkeiten mit Wissens- bzw. Linguasoft. */
+  /**
+   * Gaben-Bonus auf den Wert einer aktiven Fertigkeit (z.B. Katzenhaft, RK S. 106), begrenzt durch das modifizierte
+   * Maximum: der modifizierte Wert ist höchstens das 1,5-Fache des natürlichen Werts, abgerundet (GRW S. 91). Ohne
+   * natürlichen Wert also kein Bonus, bei Wert 1 ebenfalls nicht.
+   */
+  public int getSkillQualityBonus(@NonNull Skill skill) {
+    return cappedSkillQualityBonus(skill, skill.getRating());
+  }
+
+  private int cappedSkillQualityBonus(@NonNull Skill skill, int naturalRating) {
+    int bonus = qualityModifierSum(QualityModifierKind.SKILL_RATING, skillTargets(skill));
+    return Math.max(0, Math.min(bonus, naturalRating * 3 / 2 - naturalRating));
+  }
+
+  private int modifiedSkillRating(@NonNull Skill skill) {
+    return skill.getRating() + getSkillQualityBonus(skill);
+  }
+
+  /** Ziele, unter denen Gaben-Wirkungen eine aktive Fertigkeit treffen: ihr Name und ihre Gruppe. */
+  private static @NonNull List<String> skillTargets(@NonNull Skill skill) {
+    String group = skill.getGroupName();
+    return group == null ? List.of(skill.getName()) : List.of(skill.getName(), QualityModifier.GROUP_PREFIX + group);
+  }
+
+  /**
+   * Karma für den nächsten Steigerungsschritt einer aktiven Fertigkeit im Karrieremodus. Grundlage ist der neue
+   * modifizierte Wert, also natürlicher Wert + 1 plus Gaben-Bonus (GRW S. 91); Aktionssofts zählen nicht mit.
+   */
+  public int getSkillKarmaCost(@NonNull Skill skill) {
+    return skill.getKarmaCost(isSkillCostDoubled(skill.getCategory()),
+        cappedSkillQualityBonus(skill, skill.getRating() + 1));
+  }
+
+  /**
+   * Wie {@link #getEffectiveSkillRating} für Wissens- und Sprachfertigkeiten: eigener Wert plus Gaben-Bonus der
+   * Kategorie ({@link #getKnowledgeSkillQualityBonus}) oder eine höhere Wissens- bzw. Linguasoft.
+   */
   public int getEffectiveKnowledgeSkillRating(@NonNull KnowledgeSkill skill) {
-    return Math.max(skill.getRating(),
+    return Math.max(skill.getRating() + getKnowledgeSkillQualityBonus(skill),
         knowledgesoftRating(skill.getName(), skill.getCategory() == KnowledgeSkillCategory.LANGUAGE));
+  }
+
+  /**
+   * Gaben-Bonus auf eine Wissensfertigkeit ihrer Kategorie (z.B. College-Abschluss, Sprachtalent, RK S. 103/107): nur
+   * für Fertigkeiten mit eigenem Wert, der modifizierte Wert höchstens 6.
+   */
+  public int getKnowledgeSkillQualityBonus(@NonNull KnowledgeSkill skill) {
+    return cappedKnowledgeQualityBonus(skill, skill.getRating());
+  }
+
+  private int cappedKnowledgeQualityBonus(@NonNull KnowledgeSkill skill, int naturalRating) {
+    if (naturalRating == 0 || skill.isNativeLanguage()) {
+      return 0;
+    }
+    int bonus = qualityModifierSum(QualityModifierKind.KNOWLEDGE_RATING, List.of(skill.getCategory().name()));
+    return Math.max(0, Math.min(bonus, Skill.MAX_RATING - naturalRating));
   }
 
   /** Bezeichnung des wirksamen Werts für die Aufschlüsselung: die Fertigkeit oder „Aktionssoft“. */
   private @NonNull String ratingName(@NonNull Skill skill) {
-    return activesoftRating(skill) > skill.getRating() ? ACTIVESOFT : skill.getName();
+    return activesoftRating(skill) > modifiedSkillRating(skill) ? ACTIVESOFT : skill.getName();
   }
 
-  /** Hinweis „kein Edge“, wenn die Aktionssoft den Wert stellt (S. 377). */
+  /**
+   * Zusatz der Aufschlüsselung: „kein Edge“, wenn die Aktionssoft den Wert stellt (S. 377), sonst die Gaben, die den
+   * Wert erhöhen.
+   */
   private @NonNull String softSuffix(@NonNull Skill skill) {
-    return activesoftRating(skill) > skill.getRating() ? SKILLSOFT_NO_EDGE : "";
+    if (activesoftRating(skill) > modifiedSkillRating(skill)) {
+      return SKILLSOFT_NO_EDGE;
+    }
+    int bonus = getSkillQualityBonus(skill);
+    return bonus == 0 ? "" : qualityRatingText(QualityModifierKind.SKILL_RATING, skillTargets(skill), bonus);
+  }
+
+  /** „ (Wert mit Katzenhaft +1)“ für die Aufschlüsselung eines durch Gaben erhöhten Werts. */
+  private @NonNull String qualityRatingText(@NonNull QualityModifierKind kind, @NonNull List<String> targets,
+      int bonus) {
+    return " (Wert mit %s %s)".formatted(String.join(", ", qualityModifierNames(kind, targets)),
+        Numbers.signed(bonus));
   }
 
   /** Höchste wirksame Stufe einer Aktionssoft für diese Fertigkeit, 0 ohne. */
@@ -2294,11 +2655,11 @@ public class Character {
 
   /**
    * Kästchen der Körperlichen Spalte: 8 plus halbe verstärkte Konstitution, aufgerundet (S. 94), plus 1 je
-   * angeschlossener Cybergliedmaße (S. 390).
+   * angeschlossener Cybergliedmaße (S. 390) und je Stufe Knallhart (RK S. 106).
    */
   public int getPhysicalBoxes() {
     return CONDITION_MONITOR_BASE + (getAugmentedAttributeValue(AttributeType.BOD) + 1) / 2
-        + implants.getAttachedLimbs().size();
+        + implants.getAttachedLimbs().size() + qualityModifierSum(QualityModifierKind.PHYSICAL_BOXES);
   }
 
   /** Kästchen der Geistigen Spalte: 8 plus halbe verstärkte Willenskraft, aufgerundet (S. 94). */
@@ -2634,10 +2995,11 @@ public class Character {
 
   /**
    * Ressourcengeld für Ausrüstungskäufe bei der Erschaffung: Ressourcen-BP × {@value #NUYEN_PER_BP}
-   * ¥. SR4-Grundregelwerk S. 110: 5.000 ¥ Ausrüstung je GP, höchstens 50 GP (250.000 ¥).
+   * ¥. SR4-Grundregelwerk S. 110: 5.000 ¥ Ausrüstung je GP, höchstens 50 GP (250.000 ¥). Dazu das geliehene
+   * Startgeld aus Verschuldet ({@link #getDebtStartingNuyen()}).
    */
   public int getResourceNuyen() {
-    return nuyenBP * NUYEN_PER_BP;
+    return nuyenBP * NUYEN_PER_BP + (created ? 0 : getDebtStartingNuyen());
   }
 
   /**
@@ -2704,6 +3066,7 @@ public class Character {
     nuyenLog.add(new LogEntry(
         "Startkapital (Lebensstil " + equipment.getLifestyle().getLevel().getDisplayName() + ")",
         startingCapital, date, LogCategory.START));
+    qualityDebt = getQualityDebt();
     nuyenBP = 0;
     created = true;
     return startingCapital;

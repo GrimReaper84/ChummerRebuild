@@ -10,4 +10,8 @@
         <name>Grundregelwerk</name>
         <core/>
     </book>
+    <book>
+        <code>RC</code>
+        <name>Runner-Kompendium</name>
+    </book>
 </books>

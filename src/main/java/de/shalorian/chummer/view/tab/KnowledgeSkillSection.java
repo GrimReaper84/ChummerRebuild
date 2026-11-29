@@ -18,6 +18,7 @@ import de.shalorian.chummer.model.character.LogCategory;
 import de.shalorian.chummer.model.character.skill.KnowledgeSkill;
 import de.shalorian.chummer.model.character.skill.KnowledgeSkillCategory;
 import de.shalorian.chummer.model.character.skill.KnowledgeSuggestionLoader;
+import de.shalorian.chummer.utils.Numbers;
 import de.shalorian.chummer.view.dialog.DialogButtons;
 import de.shalorian.chummer.view.dialog.DialogHandle;
 import de.shalorian.chummer.view.dialog.KnowledgeSkillAddDialogController;
@@ -29,6 +30,7 @@ import java.util.List;
 import java.util.Optional;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ComboBox;
@@ -158,9 +160,43 @@ final class KnowledgeSkillSection {
     });
 
     HBox row = new HBox(8, label, editBtn);
+    if (ch.getMaxNativeLanguages() > 1) {
+      row.getChildren().addAll(buildSecondNativeLanguageControls(ch));
+    }
     row.setAlignment(Pos.CENTER_LEFT);
     VBox.setMargin(row, new Insets(0, 0, 8, 0));
     return row;
+  }
+
+  /**
+   * Anzeige und Knopf für die zweite Muttersprache (Zweisprachig, RK S. 108). Der Bereich wird bei Änderungen der
+   * Gaben neu gebaut, deshalb genügt die Prüfung beim Aufbau.
+   */
+  private @NonNull List<Node> buildSecondNativeLanguageControls(@NonNull Character ch) {
+    Label label = new Label();
+    label.getStyleClass().add(STYLE_ATTR_NAME);
+    Button editBtn = iconTextButton("Ändern", FontAwesomeSolid.EDIT, "Zweite Muttersprache ändern");
+    Runnable refresh = () -> {
+      KnowledgeSkill second = ch.getSecondNativeLanguage();
+      label.setText("Zweite Muttersprache: " + (second != null ? second.getName() + " (M)" : Numbers.NO_VALUE));
+    };
+    knowledgeSkillRefreshers.add(refresh);
+    refresh.run();
+    editBtn.setOnAction(_ -> {
+      if (ch.getNativeLanguage() == null) {
+        host.services().warn("Zweite Muttersprache", "Zuerst die Muttersprache festlegen.");
+        return;
+      }
+      KnowledgeSkill current = ch.getSecondNativeLanguage();
+      suggestionDialog("Zweite Muttersprache", "Zweite Muttersprache des Charakters", "Sprache:",
+          current != null ? current.getName() : "", KnowledgeSuggestionLoader.names(KnowledgeSkillCategory.LANGUAGE))
+          .map(String::trim)
+          .ifPresent(name -> {
+            ch.setSecondNativeLanguage(name.isEmpty() ? null : name);
+            host.refreshRows();
+          });
+    });
+    return List.of(label, editBtn);
   }
 
   private @NonNull MigPane buildKnowledgeSkillGrid() {

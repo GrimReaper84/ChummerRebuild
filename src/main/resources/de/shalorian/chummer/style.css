@@ -592,6 +592,13 @@
     -fx-border-color: -cr-accent;
 }
 
+/* Gesperrter Knopf mit Grund (z.B. Lebensstil mit Treuhandfonds): wie deaktiviert, Tooltip und Klick-Hinweis bleiben. */
+.btn-secondary:blocked,
+.btn-secondary:blocked:hover {
+    -fx-opacity: 0.45;
+    -fx-cursor: default;
+}
+
 /* Gesperrt mit Grund (IncrementWiring): sieht deaktiviert aus, bleibt aber für Tooltip und Hinweis bedienbar. */
 .attr-btn:blocked,
 .attr-btn:blocked:hover {

@@ -101,7 +101,7 @@ class ArmorDataLoaderTest {
 
     assertEquals("14E", gkp.availabilityText());
     assertEquals(Legality.RESTRICTED, gkp.availability().legality());
-    assertFalse(gkp.isAllowedAtCreation());
+    assertFalse(gkp.availability().isAllowedAtCreation(0));
   }
 
   @Test

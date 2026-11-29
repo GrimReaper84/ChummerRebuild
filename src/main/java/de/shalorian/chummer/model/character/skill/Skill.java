@@ -144,9 +144,13 @@ public class Skill {
     return doubled ? cost * 2 : cost;
   }
 
-  /** Karma-Kosten des nächsten Schritts; über {@value #MAX_RATING} doppelt (Talentiert, GRW S. 117). */
-  public int getKarmaCost(boolean doubled) {
-    int cost = rating == 0 ? 4 : (rating + 1) * 2;
+  /**
+   * Karma-Kosten des nächsten Schritts: neue Stufe × 2, eine neue Fertigkeit 4 (GRW S. 313). Grundlage ist der
+   * modifizierte Wert (GRW S. 91), deshalb zählt {@code qualityBonus} (Gaben-Bonus auf die neue Stufe) mit. Über
+   * {@value #MAX_RATING} doppelt (Talentiert, GRW S. 117).
+   */
+  public int getKarmaCost(boolean doubled, int qualityBonus) {
+    int cost = rating == 0 ? 4 : (rating + 1 + qualityBonus) * 2;
     if (rating + 1 > MAX_RATING) {
       cost *= 2;
     }

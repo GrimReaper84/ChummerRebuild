@@ -34,7 +34,7 @@ class ExoticSkillTest {
     assertEquals(before, c.getSpentBP());
     whip.setRating(2);
     assertEquals(before + 8, c.getSpentBP()); // 4 GP je Stufe wie jede Einzelfertigkeit
-    assertEquals(4, new Skill(Objects.requireNonNull(c.getSkill(ExoticSkills.VEHICLE)), "Jetpack").getKarmaCost(false));
+    assertEquals(4, new Skill(Objects.requireNonNull(c.getSkill(ExoticSkills.VEHICLE)), "Jetpack").getKarmaCost(false, 0));
     assertEquals("Für „monofilamentpeitsche“ schon vorhanden",
         c.getExoticSkillProblem(ExoticSkills.MELEE, "monofilamentpeitsche"));
     assertThrows(IllegalArgumentException.class, () -> c.addExoticSkill(ExoticSkills.MELEE, " "));

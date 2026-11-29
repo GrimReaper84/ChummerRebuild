@@ -1,8 +1,11 @@
 package de.shalorian.chummer.model.character.lifestyle;
 
+import java.util.Arrays;
+
 import java.util.List;
 import java.util.random.RandomGenerator;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Die sechs Lebensstil-Stufen des SR4-Grundregelwerks mit Monatskosten (Tabelle <i>Kosten von
@@ -21,6 +24,11 @@ public enum LifestyleLevel {
   private static final int NUYEN_PER_BONUS_POINT = 100;
   private static final int BONUS_CAP_PER_DIE = 3;
   private static final int DIE_SIDES = 6;
+
+  /** Stufe zum Anzeigenamen (z.B. „Mittelschicht“, Katalogziel des Treuhandfonds), oder {@code null}. */
+  public static @Nullable LifestyleLevel fromDisplayName(@NonNull String name) {
+    return Arrays.stream(values()).filter(l -> l.displayName.equals(name)).findFirst().orElse(null);
+  }
 
   private final @NonNull String displayName;
   private final int monthlyCost;

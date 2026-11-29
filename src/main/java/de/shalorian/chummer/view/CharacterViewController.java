@@ -527,6 +527,9 @@ public class CharacterViewController implements CharacterTabHost {
     buildQualitiesTab();
     attributeTab.build();
     skillTab.build();
+    if (character != null) {
+      streetGear.build(character); // Treuhandfonds legt den Lebensstil fest (RK S. 107)
+    }
     cyberwareTab.build();
     adeptTabBuilder.build();
     refreshRows();
@@ -609,7 +612,7 @@ public class CharacterViewController implements CharacterTabHost {
     int bp = character.getNuyenBP();
     nuyenBpValueLabel.setText(bp + " BP (" + Numbers.nuyen(character.getResourceNuyen()) + ")");
     nuyenBpMinusBtn.setDisable(bp <= 0);
-    nuyenBpPlusBtn.setDisable(bp >= Character.MAX_NUYEN_BP || (character.getRemainingBP() <= 0 && !character.isGmMode()));
+    nuyenBpPlusBtn.setDisable(bp >= character.getMaxNuyenBp() || (character.getRemainingBP() <= 0 && !character.isGmMode()));
   }
 
   @FXML

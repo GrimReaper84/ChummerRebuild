@@ -30,6 +30,7 @@ import java.util.List;
 import javafx.geometry.Insets;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.Tooltip;
 import javafx.scene.layout.VBox;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
@@ -330,6 +331,8 @@ public final class AttributeTabBuilder {
     if (augmentedType != null) {
       Runnable refreshAugmented = () -> {
         augLabel.setText(augmentedAttributeText(character, augmentedType));
+        String note = augmentedType == AttributeType.REA ? character.getUnaugmentedReactionNote() : null;
+        augLabel.setTooltip(note == null ? null : new Tooltip(note));
         // Verstärkte Werte (Implantate, Adeptenkräfte) im Akzent; Abzüge durch Behinderung bleiben neutral.
         augLabel.getStyleClass().remove(STYLE_ATTR_AUG_BOOSTED);
         if (character.getAugmentedAttributeValue(augmentedType)

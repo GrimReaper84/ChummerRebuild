@@ -1,10 +1,12 @@
 package de.shalorian.chummer.model.character.rulebook;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import de.shalorian.chummer.model.character.DataPaths;
+import de.shalorian.chummer.model.character.option.RuleOptions;
 import java.io.IOException;
 import java.io.InputStream;
 import java.lang.reflect.Field;
@@ -29,6 +31,16 @@ class RulebookDataLoaderTest {
     assertEquals("Grundregelwerk", core.name());
     assertTrue(core.core());
     assertEquals(1, RulebookDataLoader.getAll().stream().filter(RulebookData::core).count());
+  }
+
+  /** Das Runner-Kompendium ist ein Zusatzband: abschaltbar und für neue Charaktere aus. */
+  @Test
+  void runnerCompendiumIsOptionalAndOffByDefault() {
+    RulebookData rc = RulebookDataLoader.getAll().stream().filter(b -> b.code().equals("RC")).findFirst()
+        .orElseThrow();
+    assertEquals("Runner-Kompendium", rc.name());
+    assertFalse(rc.core());
+    assertFalse(new RuleOptions().isBookEnabled("RC"));
   }
 
   /** Jedes Quellkürzel der Kataloge muss bekannt sein, sonst verschwände der Eintrag durch einen Tippfehler. */

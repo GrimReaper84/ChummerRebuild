@@ -4,6 +4,7 @@ import static de.shalorian.chummer.utils.XmlUtils.childText;
 import static de.shalorian.chummer.utils.XmlUtils.firstChild;
 
 import de.shalorian.chummer.model.character.DataPaths;
+import de.shalorian.chummer.model.character.lifestyle.LifestyleLevel;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -77,10 +78,12 @@ public class QualityDataLoader {
 
     QualitySelection selection = QualitySelection.NONE;
     String selectLabel = "";
+    String selectGroup = "";
     Element select = firstChild(el, "select");
     if (select != null) {
       selection = QualitySelection.valueOf(select.getTextContent().trim().toUpperCase(Locale.ROOT));
       selectLabel = select.getAttribute("label");
+      selectGroup = select.getAttribute("group");
     }
 
     String group = childText(el, "group");
@@ -98,7 +101,8 @@ public class QualityDataLoader {
     int notoriety = notorietyText.isEmpty() ? 0 : Integer.parseInt(notorietyText);
 
     return new QualityData(name, bp, type, Collections.unmodifiableSet(parseBonuses(el)), page,
-        childText(el, "source"), childText(el, "note"), selection, selectLabel, rules, level, notoriety);
+        childText(el, "source"), childText(el, "note"), selection, selectLabel, selectGroup, rules, level, notoriety,
+        parseModifiers(el));
   }
 
   /** Texte aller Kind-Elemente des Listen-Elements {@code tag}, leer ohne Liste. */
@@ -136,6 +140,34 @@ public class QualityDataLoader {
       Map.entry("astralaccess", QualityBonusType.ASTRAL_ACCESS),
       Map.entry("adeptpowers", QualityBonusType.ADEPT_POWERS));
 
+  private static final String MODIFIER_TAG = "modifier";
+
+  /** Die {@code <modifier>}-Einträge in {@code <bonus>}; eine unbekannte Art bricht das Laden ab wie ein Bonus-Tag. */
+  private static @NonNull List<QualityModifier> parseModifiers(@NonNull Element el) {
+    Element bonusEl = firstChild(el, "bonus");
+    if (bonusEl == null) {
+      return List.of();
+    }
+    List<QualityModifier> modifiers = new ArrayList<>();
+    NodeList children = bonusEl.getChildNodes();
+    for (int i = 0; i < children.getLength(); i++) {
+      if (children.item(i) instanceof Element child && MODIFIER_TAG.equals(child.getTagName())) {
+        QualityModifierKind kind = QualityModifierKind.fromXml(child.getAttribute("kind"));
+        if (kind == null) {
+          throw new IllegalStateException("Unbekannte Wirkung kind=\"%s\" bei %s".formatted(child.getAttribute("kind"),
+              childText(el, "name")));
+        }
+        String target = child.getAttribute("target");
+        if (kind == QualityModifierKind.TRUST_FUND && LifestyleLevel.fromDisplayName(target) == null) {
+          throw new IllegalStateException("Unbekannte Lebensstilstufe \"%s\" bei %s".formatted(target,
+              childText(el, "name")));
+        }
+        modifiers.add(new QualityModifier(kind, target, Integer.parseInt(child.getAttribute("value"))));
+      }
+    }
+    return List.copyOf(modifiers);
+  }
+
   private static @NonNull Set<QualityBonusType> parseBonuses(@NonNull Element el) {
     Set<QualityBonusType> bonuses = EnumSet.noneOf(QualityBonusType.class);
     Element bonusEl = firstChild(el, "bonus");
@@ -145,6 +177,9 @@ public class QualityDataLoader {
     NodeList children = bonusEl.getChildNodes();
     for (int i = 0; i < children.getLength(); i++) {
       if (children.item(i) instanceof Element child) {
+        if (MODIFIER_TAG.equals(child.getTagName())) {
+          continue;
+        }
         QualityBonusType bonus = BONUS_TAGS.get(child.getTagName());
         if (bonus == null) {
           throw new IllegalStateException("Unbekannter Bonus-Tag <%s> bei %s".formatted(child.getTagName(),

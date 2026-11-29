@@ -28,6 +28,7 @@ import de.shalorian.chummer.model.character.weapon.Weapon;
 import de.shalorian.chummer.model.character.weapon.WeaponCategory;
 import de.shalorian.chummer.model.character.weapon.WeaponData;
 import de.shalorian.chummer.model.character.weapon.WeaponDataLoader;
+import de.shalorian.chummer.model.character.quality.QualityModifierKind;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -173,15 +174,52 @@ public class Equipment {
    * Ob ein Gegenstand mit dieser Verfügbarkeit in dieser Stufe aktuell gekauft werden darf: bei der
    * Charaktererschaffung nur bis Stufe {@value Availability#MAX_RATING_AT_CREATION} und
    * Verfügbarkeit {@value Availability#MAX_AVAILABILITY_AT_CREATION} (SR4-Grundregelwerk S. 111), im
-   * Karrieremodus und im Spielleiter-Modus immer. Gilt für alle
+   * Karrieremodus und im Spielleiter-Modus immer. Mit Spezialausrüstung (RK S. 107) darf je Stufe ein Gegenstand
+   * bis Verfügbarkeit {@value Availability#MAX_AVAILABILITY_SPECIAL_GEAR} dazukommen ({@link
+   * Character#getRemainingAvailabilityExceptions()}). Gilt für alle
    * Kaufkategorien mit Stufe; Gegenstände ohne Stufe übergeben {@code 0}. Wie bei {@link
    * #isCyberwareGradeAvailable(CyberwareGrade)} prüft die UI diese Regel, nicht {@code add…()}, damit
    * der Persistenz-Pfad unverändert laden kann.
    */
   public boolean isAvailableForPurchase(@NonNull Availability availability, int rating) {
     return owner.isCreated() || owner.isGmMode()
-        || (rating <= Availability.MAX_RATING_AT_CREATION
-            && availability.isAllowedAtCreation(rating));
+        || (rating <= Availability.MAX_RATING_AT_CREATION && isAllowedAtCreation(availability.evaluate(rating)));
+  }
+
+  /**
+   * Verfügbarkeitsgrenze der Erschaffung für Hinweise in Kaufdialogen: „12“, mit Spezialausrüstung (RK S. 107)
+   * „12, mit Spezialausrüstung 20 (noch n frei)“.
+   */
+  public @NonNull String getCreationAvailabilityLimit() {
+    String limit = String.valueOf(Availability.MAX_AVAILABILITY_AT_CREATION);
+    if (owner.qualityModifierSum(QualityModifierKind.AVAILABILITY_EXCEPTION) == 0) {
+      return limit;
+    }
+    return "%s, mit Spezialausrüstung %d (noch %d frei)".formatted(limit, Availability.MAX_AVAILABILITY_SPECIAL_GEAR,
+        owner.getRemainingAvailabilityExceptions());
+  }
+
+  /** Ob ein Gegenstand mit diesem Verfügbarkeitswert bei der Erschaffung gekauft werden darf (GRW S. 111, RK S. 107). */
+  private boolean isAllowedAtCreation(int value) {
+    return value <= Availability.MAX_AVAILABILITY_AT_CREATION
+        || (value <= Availability.MAX_AVAILABILITY_SPECIAL_GEAR && owner.getRemainingAvailabilityExceptions() > 0);
+  }
+
+  /**
+   * Anzahl gekaufter Gegenstände (Implantate, Rüstung, Waffen, Ausrüstung, Fahrzeuge; ohne Einbauten) mit Verfügbarkeit
+   * über {@value Availability#MAX_AVAILABILITY_AT_CREATION}; bei der Erschaffung belegt jeder eine Ausnahme der
+   * Spezialausrüstung.
+   */
+  public int countAboveCreationAvailability() {
+    return (int) Stream.of(
+            cyberware.stream().map(c -> c.getAvailability().evaluate(c.getRating())),
+            armor.stream().map(a -> a.getData().availability().evaluate(0)),
+            weapons.stream().map(w -> w.getData().availability().evaluate(w.getRating())),
+            gear.stream().map(g -> g.getData().availability().evaluate(g.getRating())),
+            vehicles.stream().map(v -> v.getData().availability().evaluate(0)))
+        .flatMap(s -> s)
+        .filter(value -> value > Availability.MAX_AVAILABILITY_AT_CREATION)
+        .count();
   }
 
   /**
@@ -194,12 +232,22 @@ public class Equipment {
   public boolean isAvailableForInstall(@NonNull Gear device, @NonNull GearData child, int rating) {
     Availability availability = child.availabilitySurcharge()
         ? device.availabilityWith(child, rating) : child.availability();
-    return isAvailableForPurchase(availability, rating);
+    return isAvailableForInstall(availability, rating);
+  }
+
+  /**
+   * Wie {@link #isAvailableForPurchase(Availability, int)} für Einbauten (Zubehör, Fahrzeug-Modifikationen, Geräte in
+   * Geräten): bei der Erschaffung streng bis Verfügbarkeit {@value Availability#MAX_AVAILABILITY_AT_CREATION}, weil
+   * Spezialausrüstung (RK S. 107) nur ganze Gegenstände betrifft und Einbauten keine Ausnahme belegen.
+   */
+  public boolean isAvailableForInstall(@NonNull Availability availability, int rating) {
+    return owner.isCreated() || owner.isGmMode()
+        || (rating <= Availability.MAX_RATING_AT_CREATION && availability.isAllowedAtCreation(rating));
   }
 
   /** Wie {@link #isAvailableForPurchase(Availability, int)} für Rüstung, die keine Stufe hat. */
   public boolean isAvailableForPurchase(@NonNull ArmorData armorData) {
-    return owner.isCreated() || owner.isGmMode() || armorData.isAllowedAtCreation();
+    return owner.isCreated() || owner.isGmMode() || isAllowedAtCreation(armorData.availability().evaluate(0));
   }
 
   /**

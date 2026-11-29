@@ -19,6 +19,8 @@ public class CharacterData {
   public @NonNull Map<String, Integer> critterSkills = new HashMap<>();
   public boolean created = false;
   public int nuyenBP = 0;
+  /** Restschuld aus der Gabe Verschuldet nach dem Abschluss (RK S. 116). */
+  public int qualityDebt = 0;
   /** Eingetragener Schaden im Zustandsmonitor (Kästchen); fehlt in Dateien vor 2026-11-12. */
   public int physicalDamage = 0;
   public int stunDamage = 0;

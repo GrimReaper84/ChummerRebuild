@@ -414,7 +414,8 @@ public class CyberwareSelectDialogController extends CatalogSelectDialogControll
     Availability availability = part == null ? data.availability() : limbPreview(data, part).getAvailability();
     String text = availability.displayText(rating);
     if (character != null && !character.getEquipment().isAvailableForPurchase(availability, rating)) {
-      text += " (bei Erschaffung max. " + Availability.MAX_AVAILABILITY_AT_CREATION + ")";
+      text += " (bei Erschaffung max. " + (character == null ? Availability.MAX_AVAILABILITY_AT_CREATION
+          : character.getEquipment().getCreationAvailabilityLimit()) + ")";
     }
     return text;
   }

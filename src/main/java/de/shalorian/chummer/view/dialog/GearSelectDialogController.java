@@ -345,7 +345,8 @@ public class GearSelectDialogController extends CatalogSelectDialogController<Ge
     }
     if (!isAvailable(selected, rating)) {
       availability += " (bei Erschaffung max. Stufe " + Availability.MAX_RATING_AT_CREATION
-          + ", Verf. " + Availability.MAX_AVAILABILITY_AT_CREATION + ")";
+          + ", Verf. " + (character == null ? Availability.MAX_AVAILABILITY_AT_CREATION
+          : character.getEquipment().getCreationAvailabilityLimit()) + ")";
     }
     availabilityLabel.setText(availability);
     // Preis nur für einen gültigen Gegenstand; Gear rechnet und prüft selbst.

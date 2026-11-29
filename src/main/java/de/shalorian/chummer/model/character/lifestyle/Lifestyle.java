@@ -20,6 +20,8 @@ public class Lifestyle {
   private int months;
   private int missedMonths;
   private int debt;
+  /** Vom Treuhandfonds bezahlt (RK S. 107): keine Kosten, Stufe fest; folgt der Gabe, wird nicht gespeichert. */
+  private boolean funded;
 
   public Lifestyle() {
     this(LifestyleLevel.STREET, MIN_MONTHS);
@@ -60,9 +62,19 @@ public class Lifestyle {
     this.months = months;
   }
 
-  /** Gesamtkosten in Nuyen: Monatskosten × Monate. */
+  /** Gesamtkosten in Nuyen: Monatskosten × Monate; 0, wenn ein Treuhandfonds zahlt. */
   public int getNuyenCost() {
-    return level.getMonthlyCost() * months;
+    return funded ? 0 : level.getMonthlyCost() * months;
+  }
+
+  /** Ob ein Treuhandfonds den Lebensstil dauerhaft bezahlt (RK S. 107). */
+  public boolean isFunded() {
+    return funded;
+  }
+
+  /** Setzt, ob ein Treuhandfonds zahlt; nur aus den Gaben des Charakters abgeleitet. */
+  public void setFunded(boolean funded) {
+    this.funded = funded;
   }
 
   /**

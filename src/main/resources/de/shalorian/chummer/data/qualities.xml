@@ -5,10 +5,13 @@
     Handicaps haben negative GP. Höchstens 35 GP für Gaben und 35 GP aus Handicaps (S. 114, 118).
 
     Tags: <page> gedruckte Seite; <group> nur ein Eintrag je Gruppe (Stufen, Varianten); <select> verlangt beim Kauf
-    eine Fertigkeit, ein Attribut oder einen Text; <multiple/> mehrfach wählbar (mit verschiedener Auswahl);
+    eine Fertigkeit (mit group="…" nur aus dieser Gruppe), ein Attribut oder einen Text; <multiple/> mehrfach wählbar (mit verschiedener Auswahl);
     <requires> mindestens eine der Gaben; <excludes> nicht zusammen mit diesen Gaben; <metatypes> nur für diese
     Metatypen (Varianten zählen zu ihrem Grundmetatyp); <metatype/> nur durch den Metatyp, nicht wählbar;
     <notoriety> Beitrag zum Schlechten Ruf, +1 je Handicap bzw. −1 je Gabe der Liste S. 308.
+    <modifier kind=".." target=".." value=".."/> in <bonus>: Wirkung mit Ziel und Zahl (QualityModifierKind), Ziel
+    "select" = Auswahl beim Kauf, "group:<Gruppe>" = alle Fertigkeiten der Gruppe.
+    Runner-Kompendium (RC): Seiten des RK, Einträge am Seitenbild S. 102-116 und der Übersicht S. 129 geprüft.
 -->
 <qualities>
 
@@ -849,6 +852,1231 @@
         <page>122</page>
         <notoriety>1</notoriety>
         <note>Bei jedem Edge-Einsatz kehrt sich der Effekt bei einer 1 auf 1W6 ins Gegenteil.</note>
+        <bonus/>
+    </quality>
+
+    <!-- ── Runner-Kompendium: Gaben (RK S. 102-108) und Handicaps (S. 108-116), am Seitenbild geprüft ── -->
+    <quality>
+        <name>Abschluss einer Berufsfachschule</name>
+        <bp>5</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>102</page>
+        <note>Alle Berufswissen-Fertigkeiten +1 (höchstens 6).</note>
+        <bonus><modifier kind="knowledge_rating" target="PROFESSIONAL" value="1"/></bonus>
+    </quality>
+    <quality>
+        <name>Adlerauge</name>
+        <bp>5</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>102</page>
+        <note>Scharfe natürliche Sicht: +1 auf Wahrnehmung in die Ferne, Reichweitenmodifikator eine Stufe günstiger; nicht mit Sichtverbesserung aus Cyber- oder Bioware.</note>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Adrenalinschub</name>
+        <bp>15</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>102</page>
+        <note>Handelt im ersten Initiativedurchgang eines Kampfes zuerst; kein Edge dafür und nicht mit Edge auf Initiative kombinierbar.</note>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Analytischer Geist</name>
+        <bp>5</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>102</page>
+        <note>+2 auf Datensuche und Software; +2 auf Logikproben beim Erkennen von Mustern, Spuren und Rätseln.</note>
+        <bonus><modifier kind="skill_dice" target="Datensuche" value="2"/><modifier kind="skill_dice" target="Software" value="2"/></bonus>
+    </quality>
+    <quality>
+        <name>Angesehener Familienname</name>
+        <bp>5</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>102</page>
+        <note>Einflussreiche Familie: bei kleinen Vergehen oft Nachsicht, Einheimische zögern (−2 Würfel gegen ihn); macht ihn aber leichter erkennbar.</note>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Aufmerksamkeit 1</name>
+        <bp>5</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>103</page>
+        <level>1</level>
+        <note>+1 auf alle Wahrnehmungsproben, auch astral und in der Matrix; nicht auf Sichtmodifikatoren im Kampf.</note>
+        <group>Aufmerksamkeit</group>
+        <bonus><modifier kind="skill_dice" target="Wahrnehmung" value="1"/></bonus>
+    </quality>
+    <quality>
+        <name>Aufmerksamkeit 2</name>
+        <bp>10</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>103</page>
+        <level>2</level>
+        <note>+2 auf alle Wahrnehmungsproben, auch astral und in der Matrix; nicht auf Sichtmodifikatoren im Kampf.</note>
+        <group>Aufmerksamkeit</group>
+        <bonus><modifier kind="skill_dice" target="Wahrnehmung" value="2"/></bonus>
+    </quality>
+    <quality>
+        <name>Berühmt (lokal)</name>
+        <bp>5</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>103</page>
+        <note>Im Sprawl bekannt: +2 auf passende soziale Proben; Einkommen aus Fester Job ×3; leicht zu erkennen.</note>
+        <group>Berühmt</group>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Berühmt (national)</name>
+        <bp>10</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>103</page>
+        <note>Landesweit bekannt: +4 auf passende soziale Proben; Einkommen aus Fester Job ×5; sofort erkannt.</note>
+        <group>Berühmt</group>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Berühmt (global)</name>
+        <bp>15</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>103</page>
+        <note>Weltweit bekannt: +6 auf passende soziale Proben; Einkommen aus Fester Job ×10; von Fans belagert.</note>
+        <group>Berühmt</group>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Blitzreflexe</name>
+        <bp>15</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>103</page>
+        <note>Reaktion +2 für unveränderte Charaktere; nicht mit anderen Reaktions- oder Initiativesteigerungen kombinierbar.</note>
+        <bonus><modifier kind="reaction_unaugmented" value="2"/></bonus>
+    </quality>
+    <quality>
+        <name>College-Abschluss</name>
+        <bp>5</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>103</page>
+        <note>Alle akademischen Wissensfertigkeiten +1 (höchstens 6).</note>
+        <bonus><modifier kind="knowledge_rating" target="ACADEMIC" value="1"/></bonus>
+    </quality>
+    <quality>
+        <name>Die Harte Schule des Lebens</name>
+        <bp>5</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>103</page>
+        <note>Alle Straßenwissen-Fertigkeiten +1 (höchstens 6).</note>
+        <bonus><modifier kind="knowledge_rating" target="STREET" value="1"/></bonus>
+    </quality>
+    <quality>
+        <name>Digitaler Doppelgänger</name>
+        <bp>10</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>103</page>
+        <note>Die Datenspur ist mit einer fremden Identität verwechselt: Nachforschungen über ihn haben Mindestwurf +2.</note>
+        <requires><quality>SIN-Mensch (normale SIN)</quality><quality>SIN-Mensch (kriminelle SIN)</quality></requires>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Entflohener Klon</name>
+        <bp>5</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>103</page>
+        <note>Geklont und entkommen; wird die Herkunft bekannt, −1 auf soziale Proben bei Eingeweihten und Verfolger.</note>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Fahrtalent (ein Fahrzeug)</name>
+        <bp>5</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>104</page>
+        <note>Bei manueller Steuerung eines bestimmten Fahrzeugs: Beschleunigung +20 % oder Handling +1 für eine Szene, +2 auf schwierige Manöver.</note>
+        <group>Fahrtalent</group>
+        <select label="Fahrzeug">text</select>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Fahrtalent (Fahrzeugtyp)</name>
+        <bp>10</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>104</page>
+        <note>Wie Fahrtalent für ein Fahrzeug, aber für alle Fahrzeuge eines Typs (z.B. Motorräder).</note>
+        <group>Fahrtalent</group>
+        <select label="Fahrzeugtyp">text</select>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Geheime Identität (5 GP)</name>
+        <bp>5</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>104</page>
+        <note>Wahre Persönlichkeit durch Konditionierung verborgen, ein Auslöser weckt sie; selbst Geistessonde findet sie nicht.</note>
+        <group>Geheime Identität</group>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Geheime Identität (10 GP)</name>
+        <bp>10</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>104</page>
+        <note>Wie 5 GP, aber er kennt beide Auslöser und steuert den Wechsel selbst.</note>
+        <group>Geheime Identität</group>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Gesunder Menschenverstand</name>
+        <bp>5</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>104</page>
+        <note>Die Spielleitung warnt vor offensichtlich dummen Ideen.</note>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Glaubwürdigkeit (eine Fertigkeit)</name>
+        <bp>5</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>104</page>
+        <note>Eine Fertigkeit der Gruppe Einfluss +1 (modifiziertes Maximum, GRW S. 91).</note>
+        <group>Glaubwürdigkeit</group>
+        <select label="Fertigkeit" group="Einfluss">skill</select>
+        <bonus><modifier kind="skill_rating" target="select" value="1"/></bonus>
+    </quality>
+    <quality>
+        <name>Glaubwürdigkeit (alle)</name>
+        <bp>20</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>104</page>
+        <note>Alle Fertigkeiten der Gruppe Einfluss +1 (modifiziertes Maximum, GRW S. 91).</note>
+        <group>Glaubwürdigkeit</group>
+        <bonus><modifier kind="skill_rating" target="group:Einfluss" value="1"/></bonus>
+    </quality>
+    <quality>
+        <name>Innere Uhr</name>
+        <bp>5</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>104</page>
+        <note>Kennt die Uhrzeit immer auf die Minute; Drogen oder Bewusstlosigkeit bringen sie nur kurz aus dem Takt.</note>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Inspiriert</name>
+        <bp>5</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>104</page>
+        <note>Handwerk +2; Straßenruf 2 unter Künstlern, die sein Talent kennen.</note>
+        <bonus><modifier kind="skill_rating" target="Handwerk" value="2"/></bonus>
+    </quality>
+    <quality>
+        <name>Katzenhaft</name>
+        <bp>10</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>106</page>
+        <note>Infiltration und Beschatten +1 (modifiziertes Maximum, wirkt also erst ab Stufe 2).</note>
+        <bonus><modifier kind="skill_rating" target="Infiltration" value="1"/><modifier kind="skill_rating" target="Beschatten" value="1"/></bonus>
+    </quality>
+    <quality>
+        <name>Knallhart 1</name>
+        <bp>10</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>106</page>
+        <level>1</level>
+        <note>1 zusätzliches Kästchen im körperlichen Zustandsmonitor.</note>
+        <group>Knallhart</group>
+        <bonus><modifier kind="physical_boxes" value="1"/></bonus>
+    </quality>
+    <quality>
+        <name>Knallhart 2</name>
+        <bp>20</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>106</page>
+        <level>2</level>
+        <note>2 zusätzliche Kästchen im körperlichen Zustandsmonitor.</note>
+        <group>Knallhart</group>
+        <bonus><modifier kind="physical_boxes" value="2"/></bonus>
+    </quality>
+    <quality>
+        <name>Knallhart 3</name>
+        <bp>30</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>106</page>
+        <level>3</level>
+        <note>3 zusätzliche Kästchen im körperlichen Zustandsmonitor.</note>
+        <group>Knallhart</group>
+        <bonus><modifier kind="physical_boxes" value="3"/></bonus>
+    </quality>
+    <quality>
+        <name>Nachtsicht</name>
+        <bp>5</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>106</page>
+        <note>Restlichtverstärkung ohne Implantat; nicht mit anderer Sichtverbesserung, Cyber- oder Bioware der Augen kombinierbar.</note>
+        <excludes><quality>Nachtblindheit</quality></excludes>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Natürlicher Athlet</name>
+        <bp>10</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>106</page>
+        <note>Laufen und Akrobatik +1 (modifiziertes Maximum, GRW S. 91).</note>
+        <bonus><modifier kind="skill_rating" target="Laufen" value="1"/><modifier kind="skill_rating" target="Akrobatik" value="1"/></bonus>
+    </quality>
+    <quality>
+        <name>Naturmensch</name>
+        <bp>10</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>107</page>
+        <note>Alle Fertigkeiten der Gruppe Natur +1 (modifiziertes Maximum, GRW S. 91).</note>
+        <bonus><modifier kind="skill_rating" target="group:Natur" value="1"/></bonus>
+    </quality>
+    <quality>
+        <name>Orientierungssinn</name>
+        <bp>5</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>107</page>
+        <note>Weiß immer, wo Norden ist; mit Survival findet er jeden Weg zurück und schätzt Strecken genau.</note>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Reiche Eltern</name>
+        <bp>10</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>107</page>
+        <note>Bei der Erschaffung dürfen bis zu 60 statt 50 BP in Ressourcen fließen.</note>
+        <bonus><modifier kind="resource_bp_max" value="10"/></bonus>
+    </quality>
+    <quality>
+        <name>Schnelllesen</name>
+        <bp>5</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>107</page>
+        <note>Liest eine Seite in Sekunden; Inhalte wiederfinden mit Logik + Intuition (1).</note>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Schwarzmarktkanal</name>
+        <bp>10</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>107</page>
+        <note>Eine Connection handelt eine Warenart: 10 % Rabatt beim Kauf, +3 Würfel beim Verkauf.</note>
+        <select label="Connection und Warenart">text</select>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Sensei</name>
+        <bp>5</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>107</page>
+        <note>Eine Connection unterrichtet ihn in einer Fertigkeitsgruppe (Unterricht, GRW S. 164).</note>
+        <select label="Fertigkeitsgruppe">text</select>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Spezialausrüstung 1</name>
+        <bp>5</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>107</page>
+        <level>1</level>
+        <note>1 Gegenstand bis Verfügbarkeit 20 bei der Erschaffung; ungenutzte dürfen später gekauft werden.</note>
+        <group>Spezialausrüstung</group>
+        <bonus><modifier kind="availability_exception" value="1"/></bonus>
+    </quality>
+    <quality>
+        <name>Spezialausrüstung 2</name>
+        <bp>10</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>107</page>
+        <level>2</level>
+        <note>2 Gegenstände bis Verfügbarkeit 20 bei der Erschaffung; ungenutzte dürfen später gekauft werden.</note>
+        <group>Spezialausrüstung</group>
+        <bonus><modifier kind="availability_exception" value="2"/></bonus>
+    </quality>
+    <quality>
+        <name>Spezialausrüstung 3</name>
+        <bp>15</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>107</page>
+        <level>3</level>
+        <note>3 Gegenstände bis Verfügbarkeit 20 bei der Erschaffung; ungenutzte dürfen später gekauft werden.</note>
+        <group>Spezialausrüstung</group>
+        <bonus><modifier kind="availability_exception" value="3"/></bonus>
+    </quality>
+    <quality>
+        <name>Sprachtalent</name>
+        <bp>5</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>107</page>
+        <note>Alle Sprachfertigkeiten +2; lernt Sprachen in halber Zeit.</note>
+        <bonus><modifier kind="knowledge_rating" target="LANGUAGE" value="2"/></bonus>
+    </quality>
+    <quality>
+        <name>Technisches Improvisationstalent</name>
+        <bp>10</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>107</page>
+        <note>Mit gelungener Mechanikprobe vorübergehende technische Kunststücke (flicken, frisieren, improvisieren).</note>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Treuhandfonds (Mittelschicht)</name>
+        <bp>10</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>107</page>
+        <note>Dauerhaft bezahlter Lebensstil Mittelschicht und 500 ¥ im Monat; braucht SIN-Mensch und festen Wohnsitz.</note>
+        <group>Treuhandfonds</group>
+        <requires><quality>SIN-Mensch (normale SIN)</quality><quality>SIN-Mensch (kriminelle SIN)</quality></requires>
+        <bonus><modifier kind="trust_fund" target="Mittelschicht" value="500"/></bonus>
+    </quality>
+    <quality>
+        <name>Treuhandfonds (Oberschicht)</name>
+        <bp>20</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>107</page>
+        <note>Dauerhaft bezahlter Lebensstil Oberschicht und 1.000 ¥ im Monat; braucht SIN-Mensch und festen Wohnsitz.</note>
+        <group>Treuhandfonds</group>
+        <requires><quality>SIN-Mensch (normale SIN)</quality><quality>SIN-Mensch (kriminelle SIN)</quality></requires>
+        <bonus><modifier kind="trust_fund" target="Oberschicht" value="1000"/></bonus>
+    </quality>
+    <quality>
+        <name>Verwechslung</name>
+        <bp>10</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>108</page>
+        <note>Erinnert an eine andere Person; Beschreibungen von ihm passen auf sie.</note>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Wasserratte</name>
+        <bp>5</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>108</page>
+        <note>+2 auf Schwimmen, Tauchen und Luftanhalten; doppelte Zeit bis zur Erschöpfung im Wasser.</note>
+        <bonus><modifier kind="skill_dice" target="Schwimmen" value="2"/></bonus>
+    </quality>
+    <quality>
+        <name>Zweisprachig</name>
+        <bp>5</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>108</page>
+        <note>Eine zweite Muttersprache.</note>
+        <bonus><modifier kind="native_languages" value="1"/></bonus>
+    </quality>
+    <quality>
+        <name>Albinismus</name>
+        <bp>-10</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>108</page>
+        <note>Leichte Allergie gegen Sonnenlicht; Blitz- und Blendeffekte um die Hälfte stärker.</note>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Amnesie (Identität)</name>
+        <bp>-10</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>108</page>
+        <note>Erinnert sich nicht an Identität und Vergangenheit, behält aber Fertigkeiten.</note>
+        <group>Amnesie</group>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Amnesie (vollständig)</name>
+        <bp>-25</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>109</page>
+        <note>Keine Erinnerung, auch nicht an Fertigkeiten; die Spielleitung baut den Charakterbogen.</note>
+        <group>Amnesie</group>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Analphabet</name>
+        <bp>-10</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>109</page>
+        <note>Kann nicht lesen: −4 auf Computerproben, Computer höchstens 1; keine Wissensfertigkeiten, die Lesen brauchen.</note>
+        <bonus><modifier kind="skill_max" target="Computer" value="1"/><modifier kind="skill_dice" target="Computer" value="-4"/></bonus>
+    </quality>
+    <quality>
+        <name>Asthma</name>
+        <bp>-15</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>109</page>
+        <note>Leichte gewöhnliche Allergie gegen Allergene; Konstitution für Erschöpfung halbiert.</note>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Auffälliger Stil (5 GP)</name>
+        <bp>-5</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>109</page>
+        <note>Auffällige Merkmale: +3 je Merkmal auf Proben, ihn zu finden oder zu erkennen (höchstens +6).</note>
+        <group>Auffälliger Stil</group>
+        <select label="Merkmal">text</select>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Auffälliger Stil (10 GP)</name>
+        <bp>-10</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>109</page>
+        <note>Auffällige Merkmale: +3 je Merkmal auf Proben, ihn zu finden oder zu erkennen (höchstens +6).</note>
+        <group>Auffälliger Stil</group>
+        <select label="Merkmal">text</select>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Auffälliger Stil (15 GP)</name>
+        <bp>-15</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>109</page>
+        <note>Auffällige Merkmale: +3 je Merkmal auf Proben, ihn zu finden oder zu erkennen (höchstens +6).</note>
+        <group>Auffälliger Stil</group>
+        <select label="Merkmal">text</select>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Auffälliger Stil (20 GP)</name>
+        <bp>-20</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>109</page>
+        <note>Auffällige Merkmale: +3 je Merkmal auf Proben, ihn zu finden oder zu erkennen (höchstens +6).</note>
+        <group>Auffälliger Stil</group>
+        <select label="Merkmal">text</select>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Auffälliger Stil (25 GP)</name>
+        <bp>-25</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>109</page>
+        <note>Auffällige Merkmale: +3 je Merkmal auf Proben, ihn zu finden oder zu erkennen (höchstens +6).</note>
+        <group>Auffälliger Stil</group>
+        <select label="Merkmal">text</select>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Auffälliger Stil (30 GP)</name>
+        <bp>-30</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>109</page>
+        <note>Auffällige Merkmale: +3 je Merkmal auf Proben, ihn zu finden oder zu erkennen (höchstens +6).</note>
+        <group>Auffälliger Stil</group>
+        <select label="Merkmal">text</select>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Auffälliger Stil (35 GP)</name>
+        <bp>-35</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>109</page>
+        <note>Auffällige Merkmale: +3 je Merkmal auf Proben, ihn zu finden oder zu erkennen (höchstens +6).</note>
+        <group>Auffälliger Stil</group>
+        <select label="Merkmal">text</select>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Böser Zwilling</name>
+        <bp>-10</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>110</page>
+        <note>Wird mit jemandem verwechselt, der einen noch schlechteren Ruf hat.</note>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Computer-Analphabet</name>
+        <bp>-5</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>110</page>
+        <note>−2 auf alle Proben mit Computern, Elektronik oder Matrix.</note>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Cortexbombe</name>
+        <bp>-10</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>110</page>
+        <note>Eine fremde Cortexbombe im Kopf, kostenlos; nicht mit Karma zu beseitigen.</note>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Dossier</name>
+        <bp>-10</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>110</page>
+        <note>Ein Konzern hat aktuelle Daten: +6 beim Identifizieren, +2 beim Aufspüren.</note>
+        <select label="Konzern">text</select>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Dunkles Geheimnis</name>
+        <bp>-5</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>110</page>
+        <note>−3 auf soziale Proben gegen Mitwisser; wird es bekannt, droht Schlechter Ruf.</note>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Fester Job (10 Stunden)</name>
+        <bp>-5</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>110</page>
+        <note>1.000 ¥ im Monat bei 10 Wochenstunden; braucht eine echte oder gefälschte SIN.</note>
+        <group>Fester Job</group>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Fester Job (20 Stunden)</name>
+        <bp>-10</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>110</page>
+        <note>2.500 ¥ im Monat bei 20 Wochenstunden; braucht eine echte oder gefälschte SIN.</note>
+        <group>Fester Job</group>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Fester Job (40 Stunden)</name>
+        <bp>-15</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>110</page>
+        <note>5.000 ¥ im Monat bei 40 Wochenstunden; braucht eine echte oder gefälschte SIN.</note>
+        <group>Fester Job</group>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Flashbacks (seltener Auslöser)</name>
+        <bp>-5</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>111</page>
+        <note>Beim Auslöser Willenskraft + Intuition (3), sonst 1W6 Minuten handlungsunfähig; Auslöser selten.</note>
+        <group>Flashbacks</group>
+        <select label="Auslöser">text</select>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Flashbacks (häufiger Auslöser)</name>
+        <bp>-10</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>111</page>
+        <note>Wie seltener Auslöser, aber mindestens einmal je Abenteuer.</note>
+        <group>Flashbacks</group>
+        <select label="Auslöser">text</select>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Geborgte Zeit</name>
+        <bp>-20</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>111</page>
+        <note>Lebt nur noch 3W6 Monate; nicht mit Karma zu beseitigen.</note>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Geistige Behinderung 1</name>
+        <bp>-10</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>111</page>
+        <level>1</level>
+        <note>−1 auf alle Proben mit Logik oder Willenskraft.</note>
+        <group>Geistige Behinderung</group>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Geistige Behinderung 2</name>
+        <bp>-20</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>111</page>
+        <level>2</level>
+        <note>−2 auf alle Proben mit Logik oder Willenskraft.</note>
+        <group>Geistige Behinderung</group>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Geistige Behinderung 3</name>
+        <bp>-30</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>111</page>
+        <level>3</level>
+        <note>−3 auf alle Proben mit Logik oder Willenskraft.</note>
+        <group>Geistige Behinderung</group>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Gesucht</name>
+        <bp>-10</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>111</page>
+        <note>Kopfgeld oder Fahndung (mindestens 20.000 ¥); erst nach Lösen des Grunds mit Karma zu beseitigen.</note>
+        <select label="Grund">text</select>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Judas</name>
+        <bp>-10</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>111</page>
+        <note>Unwissender Schläfer eines Gegenspielers, der beim Auslöser das Team verrät.</note>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Kalte Schulter</name>
+        <bp>-10</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>111</page>
+        <note>Die Connections meiden ihn aus einem unbekannten Grund.</note>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Lügner</name>
+        <bp>-5</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>111</page>
+        <note>Bei 1 auf 1W6 glaubt man ihm nicht, die Chance steigt bei Wiederholung; dreimal ertappt gibt Schlechten Ruf.</note>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Manisch-depressiv</name>
+        <bp>-10</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>112</page>
+        <note>Täglich 1W6: manisch (+1 GES/REA, −2 LOG/INT), stabil oder depressiv (−2 auf GES, REA, LOG, INT).</note>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Markenzeichen</name>
+        <bp>-10</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>112</page>
+        <note>Hinterlässt ein Erkennungszeichen; Verfolger erhalten Würfel in Höhe seines Straßenrufs.</note>
+        <select label="Markenzeichen">text</select>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Mysteriöses Implantat (5 GP)</name>
+        <bp>-5</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>112</page>
+        <note>Unbekanntes Implantat, von der Spielleitung gewählt; darf die Essenz nicht auf 0 senken.</note>
+        <group>Mysteriöses Implantat</group>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Mysteriöses Implantat (10 GP)</name>
+        <bp>-10</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>112</page>
+        <note>Unbekanntes Implantat, von der Spielleitung gewählt; darf die Essenz nicht auf 0 senken.</note>
+        <group>Mysteriöses Implantat</group>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Mysteriöses Implantat (15 GP)</name>
+        <bp>-15</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>112</page>
+        <note>Unbekanntes Implantat, von der Spielleitung gewählt; darf die Essenz nicht auf 0 senken.</note>
+        <group>Mysteriöses Implantat</group>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Mysteriöses Implantat (20 GP)</name>
+        <bp>-20</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>112</page>
+        <note>Unbekanntes Implantat, von der Spielleitung gewählt; darf die Essenz nicht auf 0 senken.</note>
+        <group>Mysteriöses Implantat</group>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Mysteriöses Implantat (25 GP)</name>
+        <bp>-25</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>112</page>
+        <note>Unbekanntes Implantat, von der Spielleitung gewählt; darf die Essenz nicht auf 0 senken.</note>
+        <group>Mysteriöses Implantat</group>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Nachtblindheit</name>
+        <bp>-5</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>113</page>
+        <note>−2 zusätzlich bei schlechtem Licht; nicht mit Blind oder ersetzten Augen.</note>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Paranoia</name>
+        <bp>-10</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>113</page>
+        <note>−3 bei Kontakten mit Fremden und Connections unter Loyalität 4; zieht oft um.</note>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Querschnittslähmung</name>
+        <bp>-10</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>113</page>
+        <note>Ab der Hüfte gelähmt, Rollstuhl; Matrix und Astralraum unberührt.</note>
+        <group>Querschnittslähmung</group>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Querschnittslähmung (mit Oberkörper)</name>
+        <bp>-15</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>113</page>
+        <note>Wie Querschnittslähmung, zusätzlich sind die oberen Gliedmaßen gelähmt.</note>
+        <group>Querschnittslähmung</group>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Schwere Querschnittslähmung</name>
+        <bp>-20</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>115</page>
+        <note>Ab dem Hals gelähmt, braucht ständige Pflege; Attribute und Matrix/Astral unberührt.</note>
+        <group>Querschnittslähmung</group>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Reduzierter Sinn (teilweise)</name>
+        <bp>-5</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>114</page>
+        <note>−3 auf Proben mit diesem Sinn.</note>
+        <select label="Sinn">text</select>
+        <multiple/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Reduzierter Sinn (vollständig)</name>
+        <bp>-10</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>114</page>
+        <note>−6 auf Proben mit diesem Sinn (z.B. blind oder taub).</note>
+        <select label="Sinn">text</select>
+        <multiple/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Reduzierter Sinn (teilweise, neurologisch)</name>
+        <bp>-10</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>114</page>
+        <note>−3 auf Proben mit diesem Sinn; nicht durch Implantate oder direkten Sinnesinput ausgleichbar.</note>
+        <select label="Sinn">text</select>
+        <multiple/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Reduzierter Sinn (vollständig, neurologisch)</name>
+        <bp>-15</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>114</page>
+        <note>−6 auf Proben mit diesem Sinn; nicht durch Implantate oder direkten Sinnesinput ausgleichbar.</note>
+        <select label="Sinn">text</select>
+        <multiple/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Reizüberflutungs-Syndrom</name>
+        <bp>-10</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>114</page>
+        <note>AR-gesättigte Umgebungen lösen epileptische Anfälle bis 5 Minuten aus.</note>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Schlechte Selbstbeherrschung (Adrenalinjunkie)</name>
+        <bp>-5</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>114</page>
+        <note>Selbstbeherrschung (2), um nicht blind ins Risiko zu laufen.</note>
+        <excludes><quality>Gesunder Menschenverstand</quality></excludes>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Schlechte Selbstbeherrschung (Aufschneider)</name>
+        <bp>-5</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>114</page>
+        <note>Selbstbeherrschung (2), um nicht zu prahlen.</note>
+        <excludes><quality>Gesunder Menschenverstand</quality></excludes>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Schlechte Selbstbeherrschung (Kampfmonster)</name>
+        <bp>-10</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>114</page>
+        <note>Selbstbeherrschung (2), um sich aus einem Kampf zu lösen.</note>
+        <excludes><quality>Gesunder Menschenverstand</quality><quality>Kampflähmung</quality></excludes>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Schlechte Selbstbeherrschung (Rachsucht)</name>
+        <bp>-10</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>115</page>
+        <note>Selbstbeherrschung (2), um eine Kränkung nicht sofort zu rächen.</note>
+        <excludes><quality>Gesunder Menschenverstand</quality></excludes>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Schlechte Selbstbeherrschung (Zwanghaft, leicht)</name>
+        <bp>-5</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>115</page>
+        <note>Selbstbeherrschung (2), um dem Zwang zu widerstehen; GP nach Schwere.</note>
+        <group>Schlechte Selbstbeherrschung (Zwanghaft)</group>
+        <select label="Zwang">text</select>
+        <excludes><quality>Gesunder Menschenverstand</quality></excludes>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Schlechte Selbstbeherrschung (Zwanghaft, mittel)</name>
+        <bp>-10</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>115</page>
+        <note>Selbstbeherrschung (2), um dem Zwang zu widerstehen; GP nach Schwere.</note>
+        <group>Schlechte Selbstbeherrschung (Zwanghaft)</group>
+        <select label="Zwang">text</select>
+        <excludes><quality>Gesunder Menschenverstand</quality></excludes>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Schlechte Selbstbeherrschung (Zwanghaft, schwer)</name>
+        <bp>-15</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>115</page>
+        <note>Selbstbeherrschung (2), um dem Zwang zu widerstehen; GP nach Schwere.</note>
+        <group>Schlechte Selbstbeherrschung (Zwanghaft)</group>
+        <select label="Zwang">text</select>
+        <excludes><quality>Gesunder Menschenverstand</quality></excludes>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Schlechter Leumund</name>
+        <bp>-5</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>115</page>
+        <notoriety>3</notoriety>
+        <note>Beginnt mit 3 Punkten Schlechtem Ruf, die erst nach Klärung der Ursache schwinden.</note>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Spam-Opfer</name>
+        <bp>-5</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>115</page>
+        <note>SIN wird mit der eines Kaufsüchtigen verwechselt: Werbung, Rechnungen, schlechte Bonität.</note>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Unaufmerksamkeit</name>
+        <bp>-5</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>115</page>
+        <note>Mindestwurf aller Wahrnehmungsproben +1, auch astral.</note>
+        <excludes><quality>Aufmerksamkeit 1</quality><quality>Aufmerksamkeit 2</quality></excludes>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Verpflichtung (gelegentlich)</name>
+        <bp>-5</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>116</page>
+        <note>Ein Angehöriger braucht gelegentlich Zeit und Geld.</note>
+        <group>Verpflichtung</group>
+        <select label="Person">text</select>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Verpflichtung (lästig)</name>
+        <bp>-10</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>116</page>
+        <note>Ein Angehöriger fordert regelmäßig Zeit und wohnt beim Charakter.</note>
+        <group>Verpflichtung</group>
+        <select label="Person">text</select>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Verpflichtung (schwer)</name>
+        <bp>-15</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>116</page>
+        <note>Ein naher Angehöriger beansprucht viel Zeit, Geld und Pflege.</note>
+        <group>Verpflichtung</group>
+        <select label="Person">text</select>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Verschuldet (5 GP)</name>
+        <bp>-5</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>116</page>
+        <level>1</level>
+        <note>Bei der Erschaffung 5.000 ¥ außerhalb der Ressourcen; Schulden 150 % davon. +10 % je Monat.</note>
+        <group>Verschuldet</group>
+        <bonus><modifier kind="debt_nuyen" value="5000"/></bonus>
+    </quality>
+    <quality>
+        <name>Verschuldet (10 GP)</name>
+        <bp>-10</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>116</page>
+        <level>2</level>
+        <note>Bei der Erschaffung 10.000 ¥ außerhalb der Ressourcen; Schulden 150 % davon. +10 % je Monat.</note>
+        <group>Verschuldet</group>
+        <bonus><modifier kind="debt_nuyen" value="10000"/></bonus>
+    </quality>
+    <quality>
+        <name>Verschuldet (15 GP)</name>
+        <bp>-15</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>116</page>
+        <level>3</level>
+        <note>Bei der Erschaffung 15.000 ¥ außerhalb der Ressourcen; Schulden 150 % davon. +10 % je Monat.</note>
+        <group>Verschuldet</group>
+        <bonus><modifier kind="debt_nuyen" value="15000"/></bonus>
+    </quality>
+    <quality>
+        <name>Verschuldet (20 GP)</name>
+        <bp>-20</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>116</page>
+        <level>4</level>
+        <note>Bei der Erschaffung 20.000 ¥ außerhalb der Ressourcen; Schulden 150 % davon. +10 % je Monat.</note>
+        <group>Verschuldet</group>
+        <bonus><modifier kind="debt_nuyen" value="20000"/></bonus>
+    </quality>
+    <quality>
+        <name>Verschuldet (25 GP)</name>
+        <bp>-25</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>116</page>
+        <level>5</level>
+        <note>Bei der Erschaffung 25.000 ¥ außerhalb der Ressourcen; Schulden 150 % davon. +10 % je Monat.</note>
+        <group>Verschuldet</group>
+        <bonus><modifier kind="debt_nuyen" value="25000"/></bonus>
+    </quality>
+    <quality>
+        <name>Verschuldet (30 GP)</name>
+        <bp>-30</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>116</page>
+        <level>6</level>
+        <note>Bei der Erschaffung 30.000 ¥ außerhalb der Ressourcen; Schulden 150 % davon. +10 % je Monat.</note>
+        <group>Verschuldet</group>
+        <bonus><modifier kind="debt_nuyen" value="30000"/></bonus>
+    </quality>
+    <quality>
+        <name>Verschwundener Angehöriger</name>
+        <bp>-5</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>116</page>
+        <note>Sucht eine verschwundene Person; Willenskraft + Logik (2), um nicht jeder Spur zu folgen.</note>
+        <select label="Person">text</select>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Vorurteil (allgemein, voreingenommen)</name>
+        <bp>-10</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>116</page>
+        <note>Vorurteil gegen eine große Gruppe; bei Konfrontation Mindestwurf 0.</note>
+        <select label="Gruppe">text</select>
+        <multiple/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Vorurteil (allgemein, offen)</name>
+        <bp>-15</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>116</page>
+        <note>Vorurteil gegen eine große Gruppe; bei Konfrontation Mindestwurf 1.</note>
+        <select label="Gruppe">text</select>
+        <multiple/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Vorurteil (allgemein, aktiv)</name>
+        <bp>-20</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>116</page>
+        <note>Vorurteil gegen eine große Gruppe; bei Konfrontation Mindestwurf 2.</note>
+        <select label="Gruppe">text</select>
+        <multiple/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Vorurteil (allgemein, radikal)</name>
+        <bp>-25</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>116</page>
+        <note>Vorurteil gegen eine große Gruppe; bei Konfrontation Mindestwurf 3.</note>
+        <select label="Gruppe">text</select>
+        <multiple/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Vorurteil (speziell, voreingenommen)</name>
+        <bp>-5</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>116</page>
+        <note>Vorurteil gegen eine kleine Gruppe; bei Konfrontation Mindestwurf 0.</note>
+        <select label="Gruppe">text</select>
+        <multiple/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Vorurteil (speziell, offen)</name>
+        <bp>-10</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>116</page>
+        <note>Vorurteil gegen eine kleine Gruppe; bei Konfrontation Mindestwurf 1.</note>
+        <select label="Gruppe">text</select>
+        <multiple/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Vorurteil (speziell, aktiv)</name>
+        <bp>-15</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>116</page>
+        <note>Vorurteil gegen eine kleine Gruppe; bei Konfrontation Mindestwurf 2.</note>
+        <select label="Gruppe">text</select>
+        <multiple/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Vorurteil (speziell, radikal)</name>
+        <bp>-20</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>116</page>
+        <note>Vorurteil gegen eine kleine Gruppe; bei Konfrontation Mindestwurf 3.</note>
+        <select label="Gruppe">text</select>
+        <multiple/>
         <bonus/>
     </quality>
 

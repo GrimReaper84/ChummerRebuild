@@ -2,6 +2,7 @@ package de.shalorian.chummer.model.character.quality;
 
 import de.shalorian.chummer.model.character.CatalogEntry;
 import de.shalorian.chummer.model.character.rulebook.Sourced;
+import java.util.List;
 import java.util.Set;
 import org.jspecify.annotations.NonNull;
 
@@ -14,8 +15,10 @@ import org.jspecify.annotations.NonNull;
  * @param note        Kurzwirkung in eigenen Worten, sonst leer
  * @param selection   was beim Kauf gewählt werden muss
  * @param selectLabel Bezeichnung des Auswahlfelds (z.B. "Substanz"), leer ohne Auswahl
+ * @param selectGroup bei Auswahl einer Fertigkeit die Fertigkeitsgruppe, aus der sie stammen muss, sonst leer
  * @param level       Stufe bei Qualities mit Stufen (z.B. Hohe Schmerztoleranz 2), sonst 1; Stärke der Wirkung
  * @param notoriety   Beitrag zum Schlechten Ruf (GRW S. 308: +1 je genanntem Handicap, −1 je genannter Gabe), sonst 0
+ * @param modifiers   Wirkungen mit Ziel und Zahl (Zusatzbände, z.B. Runner-Kompendium), sonst leer
  */
 public record QualityData(
     @NonNull String name,
@@ -27,7 +30,9 @@ public record QualityData(
     @NonNull String note,
     @NonNull QualitySelection selection,
     @NonNull String selectLabel,
+    @NonNull String selectGroup,
     @NonNull QualityRules rules,
     int level,
-    int notoriety
+    int notoriety,
+    @NonNull List<QualityModifier> modifiers
 ) implements CatalogEntry, Sourced {}

@@ -98,7 +98,8 @@ public class ArmorSelectDialogController extends CatalogSelectDialogController<A
     boolean selectable = isSelectable(selected);
     String availability = selected.availabilityText();
     if (!selectable) {
-      availability += " (bei Erschaffung max. " + Availability.MAX_AVAILABILITY_AT_CREATION + ")";
+      availability += " (bei Erschaffung max. " + (character == null ? Availability.MAX_AVAILABILITY_AT_CREATION
+          : character.getEquipment().getCreationAvailabilityLimit()) + ")";
     }
     protectionLabel.setText(selected.protectionText());
     availabilityLabel.setText(availability);

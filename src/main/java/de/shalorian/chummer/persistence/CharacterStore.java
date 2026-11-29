@@ -149,6 +149,7 @@ public class CharacterStore {
         .toList();
     data.created = character.isCreated();
     data.nuyenBP = character.getNuyenBP();
+    data.qualityDebt = character.isCreated() ? character.getQualityDebt() : 0;
     data.physicalDamage = character.getPhysicalDamage();
     data.stunDamage = character.getStunDamage();
     data.selectedQualities = character.getQualities().stream()
@@ -373,6 +374,7 @@ public class CharacterStore {
     applySkills(character, data);
     character.setCreated(data.created);
     character.setNuyenBP(data.nuyenBP);
+    character.restoreQualityDebt(data.qualityDebt);
     // Initiation vor dem Magiewert: sie hebt das Maximum über 6.
     applyInitiation(character, data);
     applyMagicOrResonance(character, data);
@@ -952,7 +954,11 @@ public class CharacterStore {
       @NonNull CharacterData data) {
     for (KnowledgeSkillEntry entry : data.knowledgeSkills) {
       if (entry.nativeLanguage) {
-        character.setNativeLanguage(entry.name);
+        if (character.getNativeLanguage() == null) {
+          character.setNativeLanguage(entry.name);
+        } else if (character.getMaxNativeLanguages() > 1) {
+          character.setSecondNativeLanguage(entry.name);
+        }
         continue;
       }
       character.addKnowledgeSkill(entry.name, KnowledgeSkillCategory.valueOf(entry.category));

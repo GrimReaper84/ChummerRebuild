@@ -74,7 +74,7 @@ class QualityDataLoaderGrwTableTest {
   void selectableQualitiesMatchTheGrwTable() {
     Map<String, Set<Integer>> found = new TreeMap<>();
     for (QualityData q : QualityDataLoader.getAllQualities().values()) {
-      if (q.rules().metatypeOnly()) {
+      if (q.rules().metatypeOnly() || !"SR4".equals(q.source())) {
         continue;
       }
       String base = baseName(q.name());

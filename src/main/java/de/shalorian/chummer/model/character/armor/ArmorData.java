@@ -72,11 +72,6 @@ public record ArmorData(
     return availability.displayText(NO_RATING);
   }
 
-  /** Ob die Verfügbarkeit die Erschaffungsgrenze 12 einhält (GRW S. 111). */
-  public boolean isAllowedAtCreation() {
-    return availability.isAllowedAtCreation(NO_RATING);
-  }
-
   /** Anzeige des Schutzwerts wie im GRW, z.B. {@code "8/6"} oder {@code "+1/+2"} bei Helmen/Schilden. */
   public @NonNull String protectionText() {
     String prefix = category.isBonus() ? "+" : "";

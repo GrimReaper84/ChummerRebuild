@@ -472,6 +472,37 @@ faktisch über RK-Gruppen (nur das stärkste Gasventil zählt). `docs/plaene/arc
 **Warum:** Erstes Nutzerfeedback zu Chummer Reborn: Der Tab verschwendete Platz und wirkte auf kleinen Bildschirmen
 klobig. Nutzerentscheidungen 2026-11-28, `docs/plaene/archiv/fertigkeiten_layout_plan.md`.
 
+### ADR-073: Runner-Kompendium als erster Zusatzband, Gaben mit Zahlenwirkung (2026-11-29)
+- **Buch `RC`:** Eintrag in `books.xml`, je Charakter zuschaltbar, für neue Charaktere aus (ADR-061). Paket 1 bringt
+  die allgemeinen Gaben und Handicaps (RK S. 102–116, 121 Einträge, am Seitenbild geprüft). Nicht aufgenommen:
+  Mafiasoldat, Feind und Vendetta (brauchen Connections, späteres Paket), Verhaltenskodex (Optionalregel). Gelöscht und
+  Pazifist bleiben in der GRW-Fassung. Adrenalinschub kostet 15 GP wie in der Beschreibung S. 102 (die Übersicht S. 129
+  nennt 5).
+- **`QualityModifier`:** Wirkungen mit Art, Ziel und Zahl (`<modifier kind target value>` in `<bonus>`), weil die
+  bisherigen Bonus-Tags weder Ziel noch Wert tragen. Ziele: Fertigkeit, `group:<Gruppe>`, `select` (Auswahl beim
+  Kauf), Wissenskategorie, Lebensstilstufe. Werte stehen je Stufe ausdrücklich im Katalog statt Wert × Stufe.
+  Feste Zahlen rechnen (Werte, Pools, Monitor, Ressourcen, Verfügbarkeit, Lebensstil), Situatives bleibt Kurzwirkung
+  (wie ADR-044).
+- **Modifizierter Fertigkeitswert (GRW S. 91):** Gaben-Boni auf Fertigkeiten höchstens bis zum 1,5-Fachen des
+  natürlichen Werts (abgerundet); Katzenhafts „erst ab Stufe 2“ folgt daraus. Karma-Steigerungskosten in der Karriere
+  nach dem neuen modifizierten Wert (Seitenbild: das GRW sagt ausdrücklich „modifizierter Wert“); Erschaffung
+  unverändert. Wissensfertigkeiten: Bonus nur mit eigenem Wert, höchstens 6. Aktionssofts ersetzen weiter nur den Wert.
+- **Erschaffungswerte:** Reiche Eltern 60 BP Ressourcen; beim Entfernen sinken die Ressourcen auf 50 (steht in der
+  Rückfrage). Verschuldet: Startgeld außerhalb der Grenze, Schuld = Startgeld + 50 %, bei jedem Lebensstil-Ereignis
+  (Monat bezahlen, aussetzen, Stufe wechseln) +10 % auf die Restschuld, Tilgung in frei wählbaren Beträgen; die
+  Restschuld wird gespeichert. Mit Treuhandfonds gibt es keine Lebensstil-Ereignisse und damit keinen Zins.
+  Treuhandfonds: Lebensstil fest und kostenlos, Taschengeld nur als Hinweis. Spezialausrüstung als Stufen 1–3: so viele
+  ganze Gegenstände über Verfügbarkeit 12 bis 20 bei der Erschaffung; Einbauten (Zubehör, Modifikationen, Geräte in
+  Geräten) bleiben bei 12, weil sie keine Ausnahme belegen.
+- **Gaben-Maximum und Gruppen:** Begrenzt eine Gabe ein Gruppenmitglied (Analphabet: Computer 1), kann die Gruppe
+  nicht darüber steigen, auch nicht im Spielleiter-Modus. Blitzreflexe entfallen neben jeder anderen Reaktions- oder
+  Initiativesteigerung, auch Gesteigertes körperliches Attribut.
+- **Ohne Rechnung, nur Kurzwirkung:** Geistige Behinderung, Manisch-depressiv, Computer-Analphabet und weitere Würfelmali
+  auf Attributproben oder ganze Probenarten, weil es dafür noch keine Wirkungsart gibt.
+
+**Warum:** Erster Zusatzband nach dem Release; Paket 1 ist die Grundlage für Metavarianten und Connections.
+Nutzerentscheidungen 2026-11-28/29, `docs/plaene/archiv/rk_paket1_gaben_plan.md`.
+
 ## Architektur und Code
 
 ### ADR-010: Ein Top-Level-Typ pro Datei (2026-08-06)
