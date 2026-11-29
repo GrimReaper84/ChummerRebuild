@@ -63,6 +63,10 @@ public class Foci {
     if (!owner.hasMagic()) {
       return "Nur Erwachte binden Foki";
     }
+    String drake = owner.getDrakeMagicProblem();
+    if (drake != null) {
+      return drake;
+    }
     if (focus.isBound()) {
       return focus.getName() + " ist schon gebunden";
     }

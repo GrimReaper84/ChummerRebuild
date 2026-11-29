@@ -39,7 +39,19 @@ public enum QualityModifierKind {
   /** Bewegungsweiten Gehen und Laufen in Prozent (z.B. +50, −50); ohne Ziel. */
   MOVEMENT_PERCENT,
   /** Lebensstilkosten in Prozent (z.B. −20); ohne Ziel. */
-  LIFESTYLE_COST_PERCENT;
+  LIFESTYLE_COST_PERCENT,
+  /**
+   * Wechselbalg (RK S. 77–78): GP für metagenetische Gaben, die gewählt werden müssen und bis zu dieser Höhe nicht
+   * gegen die 35-GP-Grenze zählen; ohne Ziel.
+   */
+  CHANGELING_GIFT_BUDGET,
+  /** Wechselbalg: GP aus metagenetischen Handicaps, Pflicht und außerhalb der 35-GP-Grenze wie oben; ohne Ziel. */
+  CHANGELING_HANDICAP_BUDGET,
+  /**
+   * Drake (RK S. 80): Änderung eines Attributs in Drake-Gestalt, auch an Minimum und Maximum; Ziel:
+   * {@code AttributeType}-Name. Nur angezeigt, nicht auf die metamenschliche Gestalt angewendet.
+   */
+  DRACOFORM_ATTRIBUTE;
 
   /** Art zum XML-Namen, oder {@code null} bei unbekanntem Namen. */
   public static @Nullable QualityModifierKind fromXml(@NonNull String name) {

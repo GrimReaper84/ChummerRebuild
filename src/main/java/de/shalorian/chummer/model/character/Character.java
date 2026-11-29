@@ -122,7 +122,9 @@ public class Character {
   private static final String ARCANA_SKILL = "Arcana";
   private static final String PERCEPTION_SKILL = "Wahrnehmung";
   /** Sperrgründe metagenetischer Gaben bzw. Handicaps (RK S. 117, 124). */
-  private static final String METAGENETIC_GIFT_REASON = "Nur mit Metavariante (RK S. 117)";
+  private static final String DRAKE_GROUP = "Drake";
+  private static final String DRAKE_MAGIC_REASON = "Drakes nur mit Adept, Magieradept oder Zauberer (RK S. 79)";
+  private static final String METAGENETIC_GIFT_REASON = "Nur mit Metavariante oder Wechselbalg (RK S. 117)";
   private static final String METAGENETIC_HANDICAP_REASON = "Nur mit Wechselbalg oder durch die Spielleitung (RK S. 124)";
   /** Talentsofts (GRW S. 377). */
   private static final String ACTIVESOFT = "Aktionssoft";
@@ -359,9 +361,7 @@ public class Character {
    */
   public int getAugmentedAttributeValue(@NonNull AttributeType type) {
     int natural = getAttribute(type).getValue();
-    int boost = adeptPowers.level(AdeptPowerEffect.IMPROVED_ATTRIBUTE, type.name())
-        + (type == AttributeType.REA ? adeptPowers.level(AdeptPowerEffect.IMPROVED_REFLEXES) : 0)
-        + implants.level(ImplantEffectType.ATTRIBUTE, type.name());
+    int boost = adeptAttributeBoost(type) + implants.level(ImplantEffectType.ATTRIBUTE, type.name());
     if (type == AttributeType.REA) {
       boost += getUnaugmentedReactionBonus();
     }
@@ -371,6 +371,12 @@ public class Character {
     }
     int penalty = equipment.getArmorEncumbrancePenalty();
     return penalty == 0 ? value : Math.max(MIN_ENCUMBERED_ATTRIBUTE_VALUE, value + penalty);
+  }
+
+  /** Attributbonus aus Adeptenkräften: Gesteigertes körperliches Attribut, bei Reaktion Gesteigerte Reflexe (S. 230). */
+  private int adeptAttributeBoost(@NonNull AttributeType type) {
+    return adeptPowers.level(AdeptPowerEffect.IMPROVED_ATTRIBUTE, type.name())
+        + (type == AttributeType.REA ? adeptPowers.level(AdeptPowerEffect.IMPROVED_REFLEXES) : 0);
   }
 
   /**
@@ -1360,7 +1366,7 @@ public class Character {
     if (metatypeProblem != null) {
       return metatypeProblem;
     }
-    if (!gmMode && rules.metagenetic() && data.type() == QualityType.NEGATIVE) {
+    if (!gmMode && rules.metagenetic() && data.type() == QualityType.NEGATIVE && !isChangeling()) {
       return METAGENETIC_HANDICAP_REASON;
     }
     if (!gmMode && !rules.requires().isEmpty()
@@ -1405,12 +1411,14 @@ public class Character {
       return "Nur bei der Erschaffung wählbar (GRW S. 313)";
     }
     if (!created && !gratis) {
+      List<CharacterQuality> with = new ArrayList<>(qualities);
+      with.add(new CharacterQuality(data, QualitySource.SELECTED));
       if (data.type() == QualityType.POSITIVE
-          && getPositiveQualityBP() + data.bp() > MAX_POSITIVE_QUALITY_BP) {
+          && limitedQualityBP(with, QualityType.POSITIVE) > MAX_POSITIVE_QUALITY_BP) {
         return "Höchstens %d BP für Gaben bei der Erschaffung".formatted(MAX_POSITIVE_QUALITY_BP);
       }
       if (data.type() == QualityType.NEGATIVE
-          && getNegativeQualityBP() + Math.abs(data.bp()) > MAX_NEGATIVE_QUALITY_BP) {
+          && limitedQualityBP(with, QualityType.NEGATIVE) > MAX_NEGATIVE_QUALITY_BP) {
         return "Höchstens %d BP aus Handicaps bei der Erschaffung".formatted(MAX_NEGATIVE_QUALITY_BP);
       }
     }
@@ -1429,15 +1437,18 @@ public class Character {
 
   /**
    * Warum die Quality nicht zum Metatyp passt, oder {@code null}: Metatyp-Bedingung (Grundmetatyp, Varianten zählen
-   * dazu) und bei metagenetischen Gaben eine Metavariante (RK S. 117; Wechselbälger folgen mit Paket 3).
+   * dazu, oder die Variante selbst), nur Grundform und bei metagenetischen Gaben eine Metavariante oder die Gabe Wechselbalg (RK S. 117).
    */
   private @Nullable String metatypeProblem(@NonNull QualityData data) {
     QualityRules rules = data.rules();
-    if (rules.metagenetic() && data.type() == QualityType.POSITIVE && !metatype.isVariant()) {
+    if (rules.metagenetic() && data.type() == QualityType.POSITIVE && !metatype.isVariant() && !isChangeling()) {
       return METAGENETIC_GIFT_REASON;
     }
+    if (rules.baseFormOnly() && metatype.isVariant()) {
+      return "Nur ohne Metavariante";
+    }
     return rules.metatypes().isEmpty() || rules.metatypes().contains(metatype.baseName())
-        ? null : "Nur für " + String.join(", ", rules.metatypes());
+        || rules.metatypes().contains(metatype.name()) ? null : "Nur für " + String.join(", ", rules.metatypes());
   }
 
   /**
@@ -1752,6 +1763,12 @@ public class Character {
     if (initiationLoss != null && !hasQualityBonus(remaining, QualityBonusType.GRANTS_MAGIC)
         && !hasQualityBonus(remaining, QualityBonusType.GRANTS_RESONANCE)) {
       lines.add(initiationLoss);
+    } else if (getDrakeMagicProblem() == null && drakeMagicProblem(remaining) != null && hasInitiationOrBoundFoci()) {
+      lines.add("Initiation und gebundene Foki werden gesperrt (RK S. 79)");
+    }
+    if (isChangeling() && changelingBudget(remaining, QualityType.POSITIVE) == 0 && remaining.stream()
+        .anyMatch(q -> q.source() == QualitySource.SELECTED && q.data().rules().metagenetic())) {
+      lines.add("Metagenetische Gaben und Handicaps bleiben und zählen gegen die 35 GP");
     }
     List<Skill> locked = getSkillsLockedWithout(removed);
     locked.forEach(s -> lines.add(lockedSkillLine(s)));
@@ -1812,23 +1829,144 @@ public class Character {
     return Math.abs(data.bp()) * 2;
   }
 
+  /**
+   * GP der Gaben, die gegen die Grenze von {@value #MAX_POSITIVE_QUALITY_BP} zählen (GRW S. 114): ohne Gratis-Gaben,
+   * ohne Drake (RK S. 79) und ohne die metagenetischen Gaben im Rahmen eines Wechselbalgs (RK S. 77). Die BP-Kosten
+   * aller Gaben bleiben davon unberührt.
+   */
   public int getPositiveQualityBP() {
-    return qualities.stream()
-        .filter(q -> q.source() == QualitySource.SELECTED
-            && q.data().type() == QualityType.POSITIVE
-            && !q.gratis())
-        .mapToInt(q -> q.data().bp())
-        .sum();
+    return limitedQualityBP(qualities, QualityType.POSITIVE);
   }
 
+  /** Wie {@link #getPositiveQualityBP()} für die Handicaps (GRW S. 118), abzüglich des Handicap-Rahmens. */
   public int getNegativeQualityBP() {
-    return qualities.stream()
-        .filter(q -> q.source() == QualitySource.SELECTED
-            && q.data().type() == QualityType.NEGATIVE
-            && !q.gratis())
+    return limitedQualityBP(qualities, QualityType.NEGATIVE);
+  }
+
+  /** GP eines Typs, die gegen die 35-GP-Grenze zählen: gewählt, nicht gratis, nicht außerhalb, abzüglich des Rahmens. */
+  private static int limitedQualityBP(@NonNull List<CharacterQuality> from, @NonNull QualityType type) {
+    int sum = paidQualities(from, type)
+        .filter(q -> !q.data().bonuses().contains(QualityBonusType.OUTSIDE_QUALITY_LIMIT))
+        .mapToInt(q -> Math.abs(q.data().bp()))
+        .sum();
+    return sum - Math.min(changelingBP(from, type), changelingBudget(from, type));
+  }
+
+  private static @NonNull Stream<CharacterQuality> paidQualities(@NonNull List<CharacterQuality> from,
+      @NonNull QualityType type) {
+    return from.stream().filter(q -> q.source() == QualitySource.SELECTED && q.data().type() == type && !q.gratis());
+  }
+
+  /**
+   * GP der gewählten metagenetischen bzw. als metagenetisch zulässigen Gaben oder Handicaps (RK S. 117), die in den
+   * Rahmen eines Wechselbalgs zählen; 0 ohne Wechselbalg.
+   */
+  private static int changelingBP(@NonNull List<CharacterQuality> from, @NonNull QualityType type) {
+    if (changelingBudget(from, type) == 0) {
+      return 0;
+    }
+    return paidQualities(from, type)
+        .filter(q -> q.data().rules().metagenetic() || q.data().rules().metageneticOption())
         .mapToInt(q -> Math.abs(q.data().bp()))
         .sum();
   }
+
+  /** Rahmen der Gabe Wechselbalg für Gaben bzw. Handicaps (RK S. 78), 0 ohne Wechselbalg. */
+  private static int changelingBudget(@NonNull List<CharacterQuality> from, @NonNull QualityType type) {
+    return qualityModifierSum(from, type == QualityType.POSITIVE
+        ? QualityModifierKind.CHANGELING_GIFT_BUDGET : QualityModifierKind.CHANGELING_HANDICAP_BUDGET, List.of(""));
+  }
+
+  /** Die gewählte Gabe Drake (RK S. 80, Gruppe {@value #DRAKE_GROUP}), oder {@code null}. */
+  public @Nullable CharacterQuality getDrakeQuality() {
+    return drakeQuality(qualities);
+  }
+
+  private static @Nullable CharacterQuality drakeQuality(@NonNull List<CharacterQuality> from) {
+    return from.stream().filter(q -> DRAKE_GROUP.equals(q.data().rules().group())).findFirst().orElse(null);
+  }
+
+  /**
+   * Warum ein Drake keine Initiation und keine Foki nutzen darf, oder {@code null}: Drakes sind Erwachte, aber ohne
+   * Adept, Magieradept oder Zauberer nur zu Askennen und Astralkampf fähig (RK S. 79). Gilt auch im
+   * Spielleiter-Modus, weil das Buch keinen Weg dazu kennt.
+   */
+  public @Nullable String getDrakeMagicProblem() {
+    return drakeMagicProblem(qualities);
+  }
+
+  private static @Nullable String drakeMagicProblem(@NonNull List<CharacterQuality> from) {
+    boolean magicGift = hasQualityBonus(from, QualityBonusType.GRANTS_SPELLCASTING)
+        || hasQualityBonus(from, QualityBonusType.ADEPT_POWERS);
+    return drakeQuality(from) != null && !magicGift ? DRAKE_MAGIC_REASON : null;
+  }
+
+  /**
+   * Hinweis, wenn ein Drake Grade oder gebundene Foki hat, die er ohne magische Gabe nicht nutzen darf (z.B. nachdem
+   * im Spielleiter-Modus Zauberer entfernt wurde), oder {@code null}.
+   */
+  public @Nullable String getDrakeMagicHint() {
+    return getDrakeMagicProblem() != null && hasInitiationOrBoundFoci()
+        ? "Initiation und gebundene Foki gesperrt: " + DRAKE_MAGIC_REASON : null;
+  }
+
+  private boolean hasInitiationOrBoundFoci() {
+    return initiation.getGrade() > 0 || !foci.getBound().isEmpty();
+  }
+
+  /**
+   * Attribute in Drake-Gestalt, nur die geänderten (RK S. 80): natürlicher Wert plus Adeptenkräfte plus Änderung der
+   * Dracoform. Implantate wirken in Drake-Gestalt nicht (S. 79), Adeptenkräfte in beiden Gestalten. Nur für die
+   * Anzeige; die metamenschliche Gestalt bleibt unverändert. Leer ohne Drake.
+   */
+  public @NonNull Map<AttributeType, Integer> getDracoformAttributes() {
+    Map<AttributeType, Integer> result = new EnumMap<>(AttributeType.class);
+    for (AttributeType type : AttributeType.values()) {
+      int change = qualityModifierSum(QualityModifierKind.DRACOFORM_ATTRIBUTE, List.of(type.name()));
+      if (change != 0) {
+        result.put(type, getAttribute(type).getValue() + adeptAttributeBoost(type) + change);
+      }
+    }
+    return result;
+  }
+
+  /** Ob der Charakter die Gabe Wechselbalg hat (RK S. 78): dann sind metagenetische Gaben und Handicaps wählbar. */
+  public boolean isChangeling() {
+    return changelingBudget(qualities, QualityType.POSITIVE) > 0;
+  }
+
+  /**
+   * Bei der Erschaffung: Gaben bzw. Handicaps über der Grenze von 35 GP (GRW S. 114, 118; z.B. nach dem Entfernen
+   * eines Wechselbalgs) und ein Wechselbalg-Rahmen, der noch nicht ausgeschöpft ist (RK S. 78: die GP müssen für
+   * metagenetische Gaben und Handicaps verwendet werden), z.B. „Wechselbalg (Klasse II): metagenetische Gaben 15 von
+   * 20 GP gewählt.“; leer im Karrieremodus.
+   */
+  public @NonNull List<String> getQualityProblems() {
+    if (created) {
+      return List.of();
+    }
+    List<String> problems = new ArrayList<>();
+    if (getPositiveQualityBP() > MAX_POSITIVE_QUALITY_BP) {
+      problems.add("Gaben: %d von höchstens %d GP.".formatted(getPositiveQualityBP(), MAX_POSITIVE_QUALITY_BP));
+    }
+    if (getNegativeQualityBP() > MAX_NEGATIVE_QUALITY_BP) {
+      problems.add("Handicaps: %d von höchstens %d GP.".formatted(getNegativeQualityBP(), MAX_NEGATIVE_QUALITY_BP));
+    }
+    if (!isChangeling()) {
+      return problems;
+    }
+    String name = qualityModifierNames(QualityModifierKind.CHANGELING_GIFT_BUDGET, List.of("")).getFirst();
+    for (QualityType type : QualityType.values()) {
+      int chosen = changelingBP(qualities, type);
+      int budget = changelingBudget(qualities, type);
+      if (chosen < budget) {
+        problems.add("%s: metagenetische %s %d von %d GP gewählt.".formatted(name,
+            type == QualityType.POSITIVE ? "Gaben" : "Handicaps", chosen, budget));
+      }
+    }
+    return problems;
+  }
+
 
   public boolean isUneducated() {
     return qualities.stream()
@@ -2391,7 +2529,7 @@ public class Character {
         + implants.level(ImplantEffectType.INITIATIVE_PASSES);
   }
 
-  /** Zugang zum Astralraum und damit eine astrale Initiative: derzeit nur über die Gabe Zauberer (S. 116, 118). */
+  /** Zugang zum Astralraum und damit eine astrale Initiative: Gabe Zauberer (GRW S. 116, 118) und Drake (RK S. 79). */
   public boolean hasAstralAccess() {
     return hasQualityBonus(QualityBonusType.ASTRAL_ACCESS);
   }
@@ -3116,6 +3254,7 @@ public class Character {
       problems.add("Es wurden %s mehr ausgegeben, als an Ressourcen zur Verfügung stehen."
           .formatted(Numbers.nuyen(-remaining)));
     }
+    problems.addAll(getQualityProblems());
     return problems;
   }
 

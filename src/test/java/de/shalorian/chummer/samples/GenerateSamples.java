@@ -27,6 +27,7 @@ import java.io.File;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
@@ -67,6 +68,7 @@ public final class GenerateSamples {
     samples.put("ueberzogene-erschaffung", overspent());
     samples.put("alle-regel-einstellungen", allRules());
     samples.put("metavariante-haruman", metavariant());
+    samples.put("wechselbalg-drake", changelingDrake());
     return samples;
   }
 
@@ -198,6 +200,24 @@ public final class GenerateSamples {
     c.getSkill("Infiltration").setRating(4);
     c.setNativeLanguage("Hindi");
     c.setNuyenBP(10);
+    return c;
+  }
+
+  /**
+   * Menschlicher Wechselbalg (Klasse I) und Gemeiner Drake mit Runner-Kompendium (RK S. 78, 80): Rahmen ausgeschöpft,
+   * Drake außerhalb der 35 GP, Werte der Drake-Gestalt (ADR-075).
+   */
+  private static Character changelingDrake() {
+    Character c = new Character("Wechselbalg und Drake", MetatypeDataLoader.find("Mensch"));
+    c.getRuleOptions().setBookEnabled("RC", true);
+    for (String name : List.of("Wechselbalg (Klasse I)", "Schnelligkeit", "Hellhörig", "Federn", "Drake (Gemeiner Drake)",
+        "Katzenhaft")) {
+      c.addQuality(Objects.requireNonNull(QualityDataLoader.findByName(name), name), false);
+    }
+    c.getAttribute(AttributeType.BOD).setValue(4);
+    c.getAttribute(AttributeType.STR).setValue(4);
+    c.getSkill("Askennen").setRating(2);
+    c.setNativeLanguage("Englisch");
     return c;
   }
 

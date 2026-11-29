@@ -64,6 +64,10 @@ public class Initiation {
     if (kind == null) {
       return "Nur mit Magie oder Resonanz";
     }
+    String drake = owner.getDrakeMagicProblem();
+    if (drake != null) {
+      return drake;
+    }
     if (!owner.isCreated() && !owner.isGmMode()) {
       return kind.getProcessName() + " erst im Karrieremodus (GRW S. 112)";
     }

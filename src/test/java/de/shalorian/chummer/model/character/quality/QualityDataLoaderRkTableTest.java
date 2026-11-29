@@ -2,8 +2,10 @@ package de.shalorian.chummer.model.character.quality;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
@@ -170,7 +172,7 @@ class QualityDataLoaderRkTableTest {
     Map<String, Set<Integer>> bps = new TreeMap<>();
     Map<String, Set<Integer>> pages = new TreeMap<>();
     for (QualityData q : QualityDataLoader.getAllQualities().values()) {
-      if (!"RC".equals(q.source()) || q.rules().metagenetic()) {
+      if (!"RC".equals(q.source()) || q.rules().metagenetic() || CHANGELINGS_AND_DRAKES.containsKey(q.name())) {
         continue;
       }
       String base = baseName(q.name());
@@ -190,7 +192,52 @@ class QualityDataLoaderRkTableTest {
   @Test
   void runnerCompendiumHasNoNameClashWithTheCoreBook() {
     assertEquals(121, QualityDataLoader.getAllQualities().values().stream()
-        .filter(q -> "RC".equals(q.source()) && !q.rules().metagenetic()).count());
+        .filter(q -> "RC".equals(q.source()) && !q.rules().metagenetic()
+            && !CHANGELINGS_AND_DRAKES.containsKey(q.name())).count());
+  }
+
+  /** Wechselbälger, Ruhende Metagene (RK S. 78), Drakes (S. 80) und Latente Dracomorphose (S. 81): GP. */
+  private static final Map<String, Integer> CHANGELINGS_AND_DRAKES = Map.of(
+      "Wechselbalg (Klasse I)", 5,
+      "Wechselbalg (Klasse II)", 10,
+      "Wechselbalg (Klasse III)", 15,
+      "Ruhende Metagene (Mensch)", 5,
+      "Ruhende Metagene (andere)", 10,
+      "Drake (Gemeiner Drake)", 65,
+      "Drake (Gefiederter Drake)", 65,
+      "Drake (Orientalischer Drake)", 65,
+      "Drake (Seedrake)", 65,
+      "Latente Dracomorphose", 5);
+
+  @Test
+  void changelingsAndDrakesHavePageAndCost() {
+    CHANGELINGS_AND_DRAKES.forEach((name, bp) -> {
+      QualityData q = QualityDataLoader.findByName(name);
+      assertNotNull(q, name);
+      assertEquals("RC", q.source(), name);
+      int page = name.startsWith("Drake") ? 80 : name.startsWith("Latente") ? 81 : 78;
+      assertEquals(page, q.page(), name + " Seite");
+      assertEquals(bp, q.bp(), name + " GP");
+      assertFalse(q.note().isEmpty(), "Kurzwirkung fehlt: " + name);
+    });
+    assertEquals(List.of("Mensch"), QualityDataLoader.findByName("Ruhende Metagene (Mensch)").rules().metatypes());
+    assertTrue(QualityDataLoader.findByName("Drake (Seedrake)").bonuses().contains(QualityBonusType.OUTSIDE_QUALITY_LIMIT));
+  }
+
+  /** Als metagenetisch zulässig (RK S. 117): genau diese 15 Grundeinträge aus GRW und RK, mit allen Stufen. */
+  @Test
+  void metageneticOptionMarksTheListOfPage117() {
+    Set<String> flagged = new TreeSet<>();
+    for (QualityData q : QualityDataLoader.getAllQualities().values()) {
+      if (q.rules().metageneticOption()) {
+        assertFalse(q.rules().metagenetic(), q.name());
+        flagged.add(baseName(q.name()));
+      }
+    }
+    assertEquals(new TreeSet<>(Set.of("Gummi-Gelenke", "Hohe Schmerztoleranz", "Magieresistenz",
+        "Natürliche Immunität", "Pathogen- und Toxinresistenz", "Resistenz gegen Signalspitzen", "Schnellheilung",
+        "Zähigkeit", "Allergie", "Immunabstoßung", "Niedrige Schmerztoleranz", "Schwaches Immunsystem", "Albinismus",
+        "Asthma", "Reduzierter Sinn")), flagged);
   }
 
   /**

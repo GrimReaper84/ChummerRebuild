@@ -39,5 +39,7 @@ public enum QualityBonusType {
   /** Zugang zum Astralraum (Zauberer; GRW S. 116: Magieradepten nur über eine Adeptenkraft): astrale Initiative. */
   ASTRAL_ACCESS,
   /** Adeptenkräfte mit Kraftpunkten (Adept, Magieradept; GRW S. 115/116, 229). */
-  ADEPT_POWERS
+  ADEPT_POWERS,
+  /** Drake (RK S. 79): Die Gabe kostet ihre GP, zählt aber nicht gegen die 35-GP-Grenze für Gaben. */
+  OUTSIDE_QUALITY_LIMIT
 }

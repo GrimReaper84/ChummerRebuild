@@ -365,7 +365,9 @@ public class CharacterViewController implements CharacterTabHost {
     navigator.setEnabled(CharacterSection.ADEPT, character.hasAdeptPowers(), "Nur mit der Gabe Adept oder Magieradept");
     navigator.setEnabled(CharacterSection.TECHNOMANCER, character.hasResonance(), "Nur mit der Gabe Technomancer");
     TechniqueKind initiationKind = character.getInitiation().getKind();
-    navigator.setEnabled(CharacterSection.INITIATION, initiationKind != null, "Nur mit Magie oder Resonanz");
+    String drakeProblem = character.getDrakeMagicProblem();
+    navigator.setEnabled(CharacterSection.INITIATION, initiationKind != null && drakeProblem == null,
+        drakeProblem != null ? drakeProblem : "Nur mit Magie oder Resonanz");
     navigator.setTitle(CharacterSection.INITIATION,
         initiationKind == null ? CharacterSection.INITIATION.getTitle() : initiationKind.getProcessName());
   }

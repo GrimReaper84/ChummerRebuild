@@ -19,6 +19,7 @@ import de.shalorian.chummer.model.character.attribute.AttributeType;
 import de.shalorian.chummer.model.character.attribute.CharacterAttribute;
 import de.shalorian.chummer.model.character.attribute.SpecialAttribute;
 import de.shalorian.chummer.model.character.attribute.SpecialAttributeType;
+import de.shalorian.chummer.model.character.quality.CharacterQuality;
 import de.shalorian.chummer.utils.Numbers;
 import de.shalorian.chummer.view.converter.EssenceStringConverter;
 import de.shalorian.chummer.view.grid.AttributeRowLabel;
@@ -27,6 +28,7 @@ import de.shalorian.chummer.view.grid.RowControls;
 import de.shalorian.chummer.view.grid.RowModel;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 import javafx.geometry.Insets;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -130,6 +132,32 @@ public final class AttributeTabBuilder {
 
     attributeGridHost.getChildren().add(withRightFiller(grid));
     attributeGridHost.getChildren().add(buildEssenceInfoLabel(ch));
+    buildDracoformHint(ch);
+  }
+
+  /**
+   * Hinweiskarte mit den Attributen der Drake-Gestalt (RK S. 80), nur mit der Gabe Drake; folgt über {@link #refresh()}
+   * steigenden Attributen. Die Kräfte der Dracoform stehen in der Kurzwirkung der Gabe.
+   */
+  private void buildDracoformHint(@NonNull Character ch) {
+    CharacterQuality drake = ch.getDrakeQuality();
+    if (drake == null) {
+      return;
+    }
+    Label title = new Label("DRAKE-GESTALT");
+    title.getStyleClass().add("hint-card-title");
+    Label values = new Label();
+    values.getStyleClass().add("hint-text");
+    values.setWrapText(true);
+    Runnable update = () -> values.setText(drake.displayName() + ": " + ch.getDracoformAttributes().entrySet().stream()
+        .map(e -> e.getKey().getAbbreviation() + " " + e.getValue())
+        .collect(Collectors.joining(", ")) + ". Implantate wirken in Drake-Gestalt nicht (RK S. 79).");
+    update.run();
+    specialAttrRefreshers.add(update);
+    VBox card = new VBox(4, title, values);
+    card.getStyleClass().add("hint-card");
+    VBox.setMargin(card, new Insets(12, 0, 0, 0));
+    attributeGridHost.getChildren().add(card);
   }
 
   /**

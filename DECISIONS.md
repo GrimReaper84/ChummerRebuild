@@ -510,7 +510,7 @@ Nutzerentscheidungen 2026-11-28/29, `docs/plaene/archiv/rk_paket1_gaben_plan.md`
   Angeborene Qualities kosten keine eigenen GP und zählen nicht gegen die 35 GP. „Resistenz gegen Pathogene und
   Toxine (2)“ und „+1 Reichweite“ fehlen wie schon beim Grundmetatyp.
 - **Metagenetisch (`<metagenetic/>`):** 47 Gaben und 26 Handicaps (S. 118–127) mit Stufen und Varianten. Gaben wählen
-  nur Metavarianten (S. 117), Handicaps nur die Spielleitung (Wechselbälger folgen mit Paket 3, S. 124). In der
+  nur Metavarianten (S. 117), Handicaps nur die Spielleitung (Wechselbälger seit ADR-075, S. 124). In der
   Karriere sind beide nicht abbaubar. Gekaufte metagenetische Gaben zählen normal gegen die 35 GP. Die RK-Gaben
   Restlichtverstärkung und Infrarotsicht heißen „… (metagenetisch)“, weil die gleichnamigen GRW-Fähigkeiten der
   Metatypen im Katalog stehen.
@@ -532,6 +532,31 @@ Nutzerentscheidungen 2026-11-28/29, `docs/plaene/archiv/rk_paket1_gaben_plan.md`
 
 **Warum:** Paket 2 des Runner-Kompendiums. Den Wizard hat der Nutzer vorgeschlagen, er ist für weitere Bücher
 erweiterbar. Nutzerentscheidungen 2026-11-29, `docs/plaene/archiv/rk_paket2_metavarianten_plan.md`.
+
+### ADR-075: Wechselbälger und Drakes (2026-11-29)
+- **Wechselbalg (Klasse I–III, RK S. 77–78):** Die Gabe öffnet einen Rahmen (`CHANGELING_GIFT_BUDGET`/
+  `CHANGELING_HANDICAP_BUDGET`: 10/5, 20/10, 30/15 GP). Mit ihr sind metagenetische Gaben und Handicaps wählbar, auch
+  für Grundmetatypen. Metagenetische und als metagenetisch zulässige Einträge (`<metageneticOption/>`, 15 Grundeinträge
+  aus GRW und RK laut S. 117) zählen bis zur Höhe des Rahmens nicht gegen die 35 GP, der Überschuss schon; die Gabe
+  selbst zählt mit. Die BP kosten alle weiter. Ein nicht ausgeschöpfter Rahmen sperrt den Abschluss und steht im Status.
+  Wird der Wechselbalg entfernt, bleiben die metagenetischen Einträge (Hinweis in der Vorschau); Gaben oder Handicaps
+  über 35 GP sperren dann allgemein den Abschluss (`Character.getQualityProblems`).
+  Handicaps darf der Spieler selbst wählen (das RK lässt die Spielleitung aussuchen, die App erzwingt das nicht).
+- **Ruhende Metagene (5 GP Mensch, 10 GP andere) und Latente Dracomorphose (5 GP):** nur Kurzwirkung und Ausschlüsse.
+  5 GP nur für die menschliche Grundform (`<baseFormOnly/>`), die Menschenvariante Nartaki zahlt 10 GP; `<metatypes>`
+  darf dazu auch eine Variante selbst nennen.
+  SURGE und Dracomorphose im Spiel baut die Spielleitung von Hand im Spielleiter-Modus um (120 Karma über das Log).
+- **Drake (65 GP, je Dracoform ein Eintrag, Gruppe „Drake“):** `<outsidequalitylimit/>` nimmt ihn aus der 35-GP-Grenze
+  (S. 79). Er bringt Magie 1 und Astralzugang (Askennen, Astralkampf), Zauberei nicht. Ohne Adept, Magieradept oder
+  Zauberer sind Initiation (auch in der Seitenleiste) und Foki gesperrt (`Character.getDrakeMagicProblem`), auch im
+  Spielleiter-Modus, weil das Buch keinen Weg dazu kennt; verliert ein initiierter Drake die Gabe, nennen Vorschau und
+  Status die Sperre. Erkannt wird der Drake an der Gruppe „Drake“. Die
+  Attribute der Drake-Gestalt (`DRACOFORM_ATTRIBUTE`, S. 80) zeigt eine Hinweiskarte im Attribut-Tab: natürlicher Wert
+  plus Adeptenkräfte plus Änderung, ohne Implantate (S. 79); die metamenschliche Gestalt bleibt unverändert. Kräfte,
+  Flug und Reichweite bleiben Kurzwirkung.
+
+**Warum:** Paket 3 des Runner-Kompendiums. Nutzerentscheidungen 2026-11-29,
+`docs/plaene/archiv/rk_paket3_wechselbaelger_drakes_plan.md`.
 
 ## Architektur und Code
 

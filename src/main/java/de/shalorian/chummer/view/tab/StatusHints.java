@@ -10,8 +10,9 @@ import org.jspecify.annotations.NonNull;
 
 /**
  * Hinweise der Status-Übersicht: was am Charakter gerade nicht stimmt. Bei der Erschaffung überzogene BP oder
- * überzogenes Ressourcengeld und Essenz auf 0 oder darunter (GRW S. 111), in beiden Modi überzogene Kraftpunkte und ein
- * Initiations- bzw. Wandlungsgrad über dem wirksamen Magie- bzw. Resonanzwert sowie Geister und Sprites, die nicht mehr
+ * überzogenes Ressourcengeld, Essenz auf 0 oder darunter (GRW S. 111), Gaben bzw. Handicaps über 35 GP und ein nicht
+ * ausgeschöpfter Wechselbalg-Rahmen (RK S. 78), in beiden Modi überzogene Kraftpunkte, gesperrte Grade und Foki eines
+ * Drakes (RK S. 79) und ein Initiations- bzw. Wandlungsgrad über dem wirksamen Magie- bzw. Resonanzwert sowie Geister und Sprites, die nicht mehr
  * den Regeln entsprechen ({@code Spirits#getProblems}), und Foki über den Grenzen von Magie bzw. Logik
  * ({@code Foci#getProblems}), dazu Einträge aus abgeschalteten Regelwerken (ADR-061).
  */
@@ -34,6 +35,7 @@ public final class StatusHints {
       if (character.isEssenceBelowCreationMinimum()) {
         hints.add("Essenz bei der Erschaffung auf 0 oder darunter");
       }
+      hints.addAll(character.getQualityProblems());
     }
     String adeptProblem = character.getAdeptPowers().getProblem();
     if (adeptProblem != null) {
@@ -42,6 +44,10 @@ public final class StatusHints {
     hints.addAll(character.getFoci().getProblems());
     for (SpiritKind kind : SpiritKind.values()) {
       hints.addAll(character.getSpirits().getProblems(kind));
+    }
+    String drakeHint = character.getDrakeMagicHint();
+    if (drakeHint != null) {
+      hints.add(drakeHint);
     }
     String initiationHint = character.getInitiation().getAboveAttributeHint();
     if (initiationHint != null) {

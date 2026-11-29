@@ -94,7 +94,9 @@ public class QualityDataLoader {
         childTexts(el, "excludes"),
         childTexts(el, "metatypes"),
         firstChild(el, "metatype") != null,
-        firstChild(el, "metagenetic") != null);
+        firstChild(el, "metagenetic") != null,
+        firstChild(el, "baseFormOnly") != null,
+        firstChild(el, "metageneticOption") != null);
 
     String levelText = childText(el, "level");
     int level = levelText.isEmpty() ? 1 : Integer.parseInt(levelText);
@@ -139,7 +141,8 @@ public class QualityDataLoader {
       Map.entry("lowpaintolerance", QualityBonusType.LOW_PAIN_TOLERANCE),
       Map.entry("willtolive", QualityBonusType.WILL_TO_LIVE),
       Map.entry("astralaccess", QualityBonusType.ASTRAL_ACCESS),
-      Map.entry("adeptpowers", QualityBonusType.ADEPT_POWERS));
+      Map.entry("adeptpowers", QualityBonusType.ADEPT_POWERS),
+      Map.entry("outsidequalitylimit", QualityBonusType.OUTSIDE_QUALITY_LIMIT));
 
   private static final String MODIFIER_TAG = "modifier";
 

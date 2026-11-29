@@ -1,0 +1,124 @@
+{
+  "name" : "Wechselbalg und Drake",
+  "metatype" : "Mensch",
+  "critter" : null,
+  "critterPowers" : [ ],
+  "critterWeaknesses" : [ ],
+  "critterSkills" : { },
+  "created" : false,
+  "nuyenBP" : 0,
+  "qualityDebt" : 0,
+  "physicalDamage" : 0,
+  "stunDamage" : 0,
+  "selectedQualities" : [ {
+    "name" : "Wechselbalg (Klasse I)",
+    "gratis" : false,
+    "choice" : ""
+  }, {
+    "name" : "Schnelligkeit",
+    "gratis" : false,
+    "choice" : ""
+  }, {
+    "name" : "Hellhörig",
+    "gratis" : false,
+    "choice" : ""
+  }, {
+    "name" : "Federn",
+    "gratis" : false,
+    "choice" : ""
+  }, {
+    "name" : "Drake (Gemeiner Drake)",
+    "gratis" : false,
+    "choice" : ""
+  }, {
+    "name" : "Katzenhaft",
+    "gratis" : false,
+    "choice" : ""
+  } ],
+  "attributes" : {
+    "STR" : 4,
+    "AGI" : 1,
+    "LOG" : 1,
+    "BOD" : 4,
+    "WIL" : 1,
+    "CHA" : 1,
+    "INT" : 1,
+    "REA" : 1
+  },
+  "edge" : 2,
+  "edgeBurned" : 0,
+  "edgeSpent" : 0,
+  "magic" : 1,
+  "resonance" : null,
+  "skills" : [ {
+    "name" : "Askennen",
+    "rating" : 2,
+    "specialization" : null,
+    "exoticTarget" : null
+  } ],
+  "knowledgeSkills" : [ {
+    "name" : "Englisch",
+    "category" : "LANGUAGE",
+    "rating" : 0,
+    "nativeLanguage" : true,
+    "specialization" : null
+  } ],
+  "contacts" : [ ],
+  "decoupledGroups" : [ ],
+  "karmaLog" : [ ],
+  "nuyenLog" : [ ],
+  "biography" : {
+    "alias" : "",
+    "sex" : "",
+    "age" : "",
+    "eyes" : "",
+    "height" : "",
+    "weight" : "",
+    "skin" : "",
+    "hair" : "",
+    "description" : "",
+    "background" : "",
+    "concept" : "",
+    "notes" : "",
+    "playerName" : "",
+    "gameNotes" : "",
+    "portrait" : null
+  },
+  "tradition" : "HERMETIC",
+  "spellNames" : [ ],
+  "complexForms" : [ ],
+  "adeptPowers" : [ ],
+  "adeptMagic" : 0,
+  "initiation" : {
+    "grade" : 0,
+    "techniques" : [ ]
+  },
+  "spirits" : [ ],
+  "gmFreeSpells" : [ ],
+  "cyberware" : [ ],
+  "armor" : [ ],
+  "weapons" : [ ],
+  "gear" : [ ],
+  "vehicles" : [ ],
+  "lifestyle" : {
+    "gmFreeNuyen" : 0,
+    "level" : "STREET",
+    "months" : 1,
+    "missedMonths" : 0,
+    "debt" : 0
+  },
+  "reputation" : {
+    "streetCredBonus" : 0,
+    "notorietyBonus" : 0,
+    "burnedStreetCred" : 0,
+    "awarenessAdjustment" : 0
+  },
+  "rules" : {
+    "limbArmorAverage" : false,
+    "lateAwakening" : false,
+    "missedLifestylePayments" : false,
+    "decoupleAtCreation" : false,
+    "removeIncludedParts" : false,
+    "books" : [ "RC" ]
+  }
+}

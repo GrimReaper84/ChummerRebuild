@@ -27,7 +27,7 @@ class MetageneticQualityRuleTest {
 
   @Test
   void giftsOnlyForMetavariants() {
-    assertEquals("Nur mit Metavariante (RK S. 117)", rk("Zwerg").getQualityBlockReason(quality("Hellhörig"), false));
+    assertEquals("Nur mit Metavariante oder Wechselbalg (RK S. 117)", rk("Zwerg").getQualityBlockReason(quality("Hellhörig"), false));
     assertNull(rk("Haruman").getQualityBlockReason(quality("Hellhörig"), false));
     Character gm = rk("Zwerg");
     gm.setGmMode(true);

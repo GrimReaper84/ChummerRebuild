@@ -7,12 +7,16 @@
     Tags: <page> gedruckte Seite; <group> nur ein Eintrag je Gruppe (Stufen, Varianten); <select> verlangt beim Kauf
     eine Fertigkeit (mit group="…" nur aus dieser Gruppe), ein Attribut oder einen Text; <multiple/> mehrfach wählbar (mit verschiedener Auswahl);
     <requires> mindestens eine der Gaben; <excludes> nicht zusammen mit diesen Gaben; <metatypes> nur für diese
-    Metatypen (Varianten zählen zu ihrem Grundmetatyp); <metatype/> nur durch den Metatyp, nicht wählbar;
+    Metatypen (Varianten zählen zu ihrem Grundmetatyp, eine Variante darf auch selbst genannt sein); <baseFormOnly/> nur
+    ohne Metavariante; <metatype/> nur durch den Metatyp, nicht wählbar;
     <notoriety> Beitrag zum Schlechten Ruf, +1 je Handicap bzw. −1 je Gabe der Liste S. 308.
-    <metagenetic/> metagenetische Gabe bzw. Handicap des Runner-Kompendiums (S. 117, 124): Gaben nur mit Metavariante,
-    Handicaps nur durch die Spielleitung wählbar, beide nicht mit Karma abbaubar.
+    <metagenetic/> metagenetische Gabe bzw. Handicap des Runner-Kompendiums (S. 117, 124): Gaben nur mit Metavariante
+    oder Wechselbalg, Handicaps nur mit Wechselbalg oder durch die Spielleitung wählbar, beide nicht mit Karma abbaubar.
+    <outsidequalitylimit/> in <bonus>: kostet GP, zählt aber nicht gegen die 35 GP (Drake, RK S. 79).
     <modifier kind=".." target=".." value=".."/> in <bonus>: Wirkung mit Ziel und Zahl (QualityModifierKind), Ziel
     "select" = Auswahl beim Kauf, "group:<Gruppe>" = alle Fertigkeiten der Gruppe.
+    <metageneticOption/> Gabe bzw. Handicap, die bei einem Wechselbalg in den Rahmen der metagenetischen GP zählen darf
+    (RK S. 117).
     Runner-Kompendium (RC): Seiten des RK, Einträge am Seitenbild S. 102-116 und der Übersicht S. 129 geprüft.
 -->
 <qualities>
@@ -137,6 +141,7 @@
         <source>SR4</source>
         <page>115</page>
         <note>Sehr bewegliche Gelenke: +2 Würfel auf Entfesselungsproben; mit Zustimmung der Spielleitung durch enge Öffnungen.</note>
+        <metageneticOption/>
         <bonus/>
     </quality>
     <quality>
@@ -148,6 +153,7 @@
         <level>1</level>
         <note>Die ersten 1 Schadenskästchen je Zustandsmonitor ergeben keinen Verletzungsmodifikator.</note>
         <group>Hohe Schmerztoleranz</group>
+        <metageneticOption/>
         <bonus><highpaintolerance/></bonus>
     </quality>
     <quality>
@@ -159,6 +165,7 @@
         <level>2</level>
         <note>Die ersten 2 Schadenskästchen je Zustandsmonitor ergeben keinen Verletzungsmodifikator.</note>
         <group>Hohe Schmerztoleranz</group>
+        <metageneticOption/>
         <bonus><highpaintolerance/></bonus>
     </quality>
     <quality>
@@ -170,6 +177,7 @@
         <level>3</level>
         <note>Die ersten 3 Schadenskästchen je Zustandsmonitor ergeben keinen Verletzungsmodifikator.</note>
         <group>Hohe Schmerztoleranz</group>
+        <metageneticOption/>
         <bonus><highpaintolerance/></bonus>
     </quality>
     <quality>
@@ -192,6 +200,7 @@
         <note>+1 Würfel gegen alle Zauber, auch hilfreiche; nie ein bereitwilliges Ziel.</note>
         <group>Magieresistenz</group>
         <excludes><quality>Adept</quality><quality>Zauberer</quality><quality>Magieradept</quality></excludes>
+        <metageneticOption/>
         <bonus/>
     </quality>
     <quality>
@@ -204,6 +213,7 @@
         <note>+2 Würfel gegen alle Zauber, auch hilfreiche; nie ein bereitwilliges Ziel.</note>
         <group>Magieresistenz</group>
         <excludes><quality>Adept</quality><quality>Zauberer</quality><quality>Magieradept</quality></excludes>
+        <metageneticOption/>
         <bonus/>
     </quality>
     <quality>
@@ -216,6 +226,7 @@
         <note>+3 Würfel gegen alle Zauber, auch hilfreiche; nie ein bereitwilliges Ziel.</note>
         <group>Magieresistenz</group>
         <excludes><quality>Adept</quality><quality>Zauberer</quality><quality>Magieradept</quality></excludes>
+        <metageneticOption/>
         <bonus/>
     </quality>
     <quality>
@@ -228,6 +239,7 @@
         <note>+4 Würfel gegen alle Zauber, auch hilfreiche; nie ein bereitwilliges Ziel.</note>
         <group>Magieresistenz</group>
         <excludes><quality>Adept</quality><quality>Zauberer</quality><quality>Magieradept</quality></excludes>
+        <metageneticOption/>
         <bonus/>
     </quality>
     <quality>
@@ -257,6 +269,7 @@
         <page>116</page>
         <note>Immun gegen eine natürliche Krankheit oder ein natürliches Toxin (eine Dosis je 12 − KON Stunden).</note>
         <select label="Krankheit/Toxin">text</select>
+        <metageneticOption/>
         <bonus/>
     </quality>
     <quality>
@@ -267,6 +280,7 @@
         <page>116</page>
         <note>Immun gegen eine künstliche Krankheit oder ein künstliches Toxin (eine Dosis je 12 − KON Stunden).</note>
         <select label="Krankheit/Toxin">text</select>
+        <metageneticOption/>
         <bonus/>
     </quality>
     <quality>
@@ -277,6 +291,7 @@
         <page>116</page>
         <note>+1 Würfel gegen Krankheiten.</note>
         <group>Pathogen- und Toxinresistenz</group>
+        <metageneticOption/>
         <bonus/>
     </quality>
     <quality>
@@ -287,6 +302,7 @@
         <page>116</page>
         <note>+1 Würfel gegen Toxine und Drogen.</note>
         <group>Pathogen- und Toxinresistenz</group>
+        <metageneticOption/>
         <bonus/>
     </quality>
     <quality>
@@ -297,6 +313,7 @@
         <page>116</page>
         <note>+1 Würfel gegen Krankheiten, Toxine und Drogen.</note>
         <group>Pathogen- und Toxinresistenz</group>
+        <metageneticOption/>
         <bonus/>
     </quality>
     <quality>
@@ -316,6 +333,7 @@
         <source>SR4</source>
         <page>117</page>
         <note>1 Punkt natürlicher Biofeedback-Filter, addiert zu dem des Kommlinks.</note>
+        <metageneticOption/>
         <bonus/>
     </quality>
     <quality>
@@ -334,6 +352,7 @@
         <source>SR4</source>
         <page>117</page>
         <note>+2 Würfel auf alle Heilungsproben für den Charakter, auch magische.</note>
+        <metageneticOption/>
         <bonus/>
     </quality>
     <quality>
@@ -446,6 +465,7 @@
         <source>SR4</source>
         <page>118</page>
         <note>Konstitution zählt bei Schadenswiderstand +1.</note>
+        <metageneticOption/>
         <bonus/>
     </quality>
     <quality>
@@ -515,6 +535,7 @@
         <page>119</page>
         <note>Lästige Symptome bei Kontakt.</note>
         <select label="Substanz">text</select>
+        <metageneticOption/>
         <bonus/>
     </quality>
     <quality>
@@ -525,6 +546,7 @@
         <page>119</page>
         <note>Schmerzhafter Kontakt: −4 auf alle Proben, Waffen aus dem Stoff +2 Schaden.</note>
         <select label="Substanz">text</select>
+        <metageneticOption/>
         <bonus/>
     </quality>
     <quality>
@@ -535,6 +557,7 @@
         <page>119</page>
         <note>Kontakt verursacht Schaden: −4 auf alle Proben, Waffen aus dem Stoff +4 Schaden.</note>
         <select label="Substanz">text</select>
+        <metageneticOption/>
         <bonus/>
     </quality>
     <quality>
@@ -545,6 +568,7 @@
         <page>119</page>
         <note>Lästige Symptome bei Kontakt.</note>
         <select label="Substanz">text</select>
+        <metageneticOption/>
         <bonus/>
     </quality>
     <quality>
@@ -555,6 +579,7 @@
         <page>119</page>
         <note>Schmerzhafter Kontakt: −4 auf alle Proben, Waffen aus dem Stoff +2 Schaden.</note>
         <select label="Substanz">text</select>
+        <metageneticOption/>
         <bonus/>
     </quality>
     <quality>
@@ -565,6 +590,7 @@
         <page>119</page>
         <note>Kontakt verursacht Schaden: −4 auf alle Proben, Waffen aus dem Stoff +4 Schaden.</note>
         <select label="Substanz">text</select>
+        <metageneticOption/>
         <bonus/>
     </quality>
     <quality>
@@ -692,6 +718,7 @@
         <source>SR4</source>
         <page>120</page>
         <note>Essenzverlust durch Cyberware zählt doppelt, Bioware normal.</note>
+        <metageneticOption/>
         <bonus><doublescyberwareessence/></bonus>
     </quality>
     <quality>
@@ -733,6 +760,7 @@
         <source>SR4</source>
         <page>120</page>
         <note>Verletzungsmodifikator −1 schon je 2 statt je 3 Schadenskästchen.</note>
+        <metageneticOption/>
         <bonus><lowpaintolerance/></bonus>
     </quality>
     <quality>
@@ -783,6 +811,7 @@
         <source>SR4</source>
         <page>121</page>
         <note>−2 Würfel gegen Krankheiten.</note>
+        <metageneticOption/>
         <bonus/>
     </quality>
     <quality>
@@ -1315,6 +1344,7 @@
         <source>RC</source>
         <page>108</page>
         <note>Leichte Allergie gegen Sonnenlicht; Blitz- und Blendeffekte um die Hälfte stärker.</note>
+        <metageneticOption/>
         <bonus/>
     </quality>
     <quality>
@@ -1353,6 +1383,7 @@
         <source>RC</source>
         <page>109</page>
         <note>Leichte gewöhnliche Allergie gegen Allergene; Konstitution für Erschöpfung halbiert.</note>
+        <metageneticOption/>
         <bonus/>
     </quality>
     <quality>
@@ -1735,6 +1766,7 @@
         <note>−3 auf Proben mit diesem Sinn.</note>
         <select label="Sinn">text</select>
         <multiple/>
+        <metageneticOption/>
         <bonus/>
     </quality>
     <quality>
@@ -1746,6 +1778,7 @@
         <note>−6 auf Proben mit diesem Sinn (z.B. blind oder taub).</note>
         <select label="Sinn">text</select>
         <multiple/>
+        <metageneticOption/>
         <bonus/>
     </quality>
     <quality>
@@ -1757,6 +1790,7 @@
         <note>−3 auf Proben mit diesem Sinn; nicht durch Implantate oder direkten Sinnesinput ausgleichbar.</note>
         <select label="Sinn">text</select>
         <multiple/>
+        <metageneticOption/>
         <bonus/>
     </quality>
     <quality>
@@ -1768,6 +1802,7 @@
         <note>−6 auf Proben mit diesem Sinn; nicht durch Implantate oder direkten Sinnesinput ausgleichbar.</note>
         <select label="Sinn">text</select>
         <multiple/>
+        <metageneticOption/>
         <bonus/>
     </quality>
     <quality>
@@ -3033,6 +3068,120 @@
         <page>127</page>
         <note>Nur ein Auge: −1 auf Kampfproben und präzise Technische bzw. Körperliche Proben; nicht mit Cyberauge auszugleichen.</note>
         <metagenetic/>
+        <bonus/>
+    </quality>
+
+    <!-- ── Runner-Kompendium: Wechselbälger (RK S. 77-78) und Drakes (S. 79-81), am Seitenbild geprüft.
+         Wechselbalg: metagenetische Gaben und Handicaps im Rahmen zählen nicht gegen die 35 GP (S. 77).
+         Drake: zählt nicht gegen die 35 GP (S. 79). ── -->
+    <quality>
+        <name>Wechselbalg (Klasse I)</name>
+        <bp>5</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>78</page>
+        <note>SURGE mit leichten Merkmalen: verlangt metagenetische Gaben für 10 GP und Handicaps für 5 GP, die nicht gegen die 35 GP zählen.</note>
+        <group>Wechselbalg</group>
+        <excludes><quality>Ruhende Metagene (Mensch)</quality><quality>Ruhende Metagene (andere)</quality></excludes>
+        <bonus><modifier kind="changeling_gift_budget" value="10"/><modifier kind="changeling_handicap_budget" value="5"/></bonus>
+    </quality>
+    <quality>
+        <name>Wechselbalg (Klasse II)</name>
+        <bp>10</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>78</page>
+        <note>SURGE mit deutlichen Merkmalen: verlangt metagenetische Gaben für 20 GP und Handicaps für 10 GP, die nicht gegen die 35 GP zählen.</note>
+        <group>Wechselbalg</group>
+        <excludes><quality>Ruhende Metagene (Mensch)</quality><quality>Ruhende Metagene (andere)</quality></excludes>
+        <bonus><modifier kind="changeling_gift_budget" value="20"/><modifier kind="changeling_handicap_budget" value="10"/></bonus>
+    </quality>
+    <quality>
+        <name>Wechselbalg (Klasse III)</name>
+        <bp>15</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>78</page>
+        <note>SURGE mit starken Veränderungen: verlangt metagenetische Gaben für 30 GP und Handicaps für 15 GP, die nicht gegen die 35 GP zählen.</note>
+        <group>Wechselbalg</group>
+        <excludes><quality>Ruhende Metagene (Mensch)</quality><quality>Ruhende Metagene (andere)</quality></excludes>
+        <bonus><modifier kind="changeling_gift_budget" value="30"/><modifier kind="changeling_handicap_budget" value="15"/></bonus>
+    </quality>
+    <quality>
+        <name>Ruhende Metagene (Mensch)</name>
+        <bp>5</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>78</page>
+        <note>Schlummernde SURGE-Anlage: die Spielleitung kann den Charakter im Spiel zum Wechselbalg machen (Klasse per Edge-Probe); Umbau von Hand im Spielleiter-Modus.</note>
+        <group>Ruhende Metagene</group>
+        <metatypes><metatype>Mensch</metatype></metatypes>
+        <baseFormOnly/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Ruhende Metagene (andere)</name>
+        <bp>10</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>78</page>
+        <note>Schlummernde SURGE-Anlage: die Spielleitung kann den Charakter im Spiel zum Wechselbalg machen (Klasse per Edge-Probe); Umbau von Hand im Spielleiter-Modus.</note>
+        <group>Ruhende Metagene</group>
+        <metatypes><metatype>Elf</metatype><metatype>Zwerg</metatype><metatype>Ork</metatype><metatype>Troll</metatype><metatype>Nartaki</metatype></metatypes>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Drake (Gemeiner Drake)</name>
+        <bp>65</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>80</page>
+        <note>Erwacht mit Magie 1, wandelt sich in einen kleinen westlichen Drachen: fliegt mit doppelter Bewegung, Reichweite +1, KON +4, STR +5. Ohne Adept, Magieradept oder Zauberer nur Askennen und Astralkampf, keine Initiation, keine Foki.</note>
+        <group>Drake</group>
+        <excludes><quality>Technomancer</quality><quality>Latente Dracomorphose</quality></excludes>
+        <bonus><grantsmagic/><astralaccess/><outsidequalitylimit/><modifier kind="dracoform_attribute" target="BOD" value="4"/><modifier kind="dracoform_attribute" target="STR" value="5"/></bonus>
+    </quality>
+    <quality>
+        <name>Drake (Gefiederter Drake)</name>
+        <bp>65</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>80</page>
+        <note>Erwacht mit Magie 1, wandelt sich in eine kleine gefiederte Schlange: fliegt mit doppelter Bewegung, Giftstachel (Kraft = Magie), GES +2, KON +2, REA +2. Ohne Adept, Magieradept oder Zauberer nur Askennen und Astralkampf, keine Initiation, keine Foki.</note>
+        <group>Drake</group>
+        <excludes><quality>Technomancer</quality><quality>Latente Dracomorphose</quality></excludes>
+        <bonus><grantsmagic/><astralaccess/><outsidequalitylimit/><modifier kind="dracoform_attribute" target="AGI" value="2"/><modifier kind="dracoform_attribute" target="BOD" value="2"/><modifier kind="dracoform_attribute" target="REA" value="2"/></bonus>
+    </quality>
+    <quality>
+        <name>Drake (Orientalischer Drake)</name>
+        <bp>65</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>80</page>
+        <note>Erwacht mit Magie 1, wandelt sich in einen kleinen östlichen Drachen: schwebt mit doppelter Bewegung, greift mit den Vorderklauen, GES +2, KON +2, STR +2. Ohne Adept, Magieradept oder Zauberer nur Askennen und Astralkampf, keine Initiation, keine Foki.</note>
+        <group>Drake</group>
+        <excludes><quality>Technomancer</quality><quality>Latente Dracomorphose</quality></excludes>
+        <bonus><grantsmagic/><astralaccess/><outsidequalitylimit/><modifier kind="dracoform_attribute" target="AGI" value="2"/><modifier kind="dracoform_attribute" target="BOD" value="2"/><modifier kind="dracoform_attribute" target="STR" value="2"/></bonus>
+    </quality>
+    <quality>
+        <name>Drake (Seedrake)</name>
+        <bp>65</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>80</page>
+        <note>Erwacht mit Magie 1, wandelt sich in einen kleinen Seedrachen: atmet Wasser und Luft, schwimmt mit doppelter Bewegung, an Land nur gehen, REA +2, KON +2, STR +2. Ohne Adept, Magieradept oder Zauberer nur Askennen und Astralkampf, keine Initiation, keine Foki.</note>
+        <group>Drake</group>
+        <excludes><quality>Technomancer</quality><quality>Latente Dracomorphose</quality></excludes>
+        <bonus><grantsmagic/><astralaccess/><outsidequalitylimit/><modifier kind="dracoform_attribute" target="REA" value="2"/><modifier kind="dracoform_attribute" target="BOD" value="2"/><modifier kind="dracoform_attribute" target="STR" value="2"/></bonus>
+    </quality>
+    <quality>
+        <name>Latente Dracomorphose</name>
+        <bp>5</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>81</page>
+        <note>Ohne Magie; die Spielleitung kann den Charakter im Spiel zum Drake machen (120 Karma, Rest als Schuld; nicht bei Essenz unter 1); Umbau von Hand im Spielleiter-Modus.</note>
+        <excludes><quality>Technomancer</quality></excludes>
         <bonus/>
     </quality>
 
