@@ -158,20 +158,33 @@
     "name" : "Schieber",
     "description" : null,
     "connection" : 3,
-    "loyalty" : 3
+    "loyalty" : 3,
+    "kind" : "PERSON",
+    "modifiers" : { },
+    "networkType" : null,
+    "grantedBy" : null
   }, {
     "gmFreeBp" : 0,
     "name" : "Straßendoc",
     "description" : null,
     "connection" : 2,
-    "loyalty" : 3
+    "loyalty" : 3,
+    "kind" : "PERSON",
+    "modifiers" : { },
+    "networkType" : null,
+    "grantedBy" : null
   }, {
     "gmFreeBp" : 0,
     "name" : "Waffenhändler",
     "description" : null,
     "connection" : 1,
-    "loyalty" : 1
+    "loyalty" : 1,
+    "kind" : "PERSON",
+    "modifiers" : { },
+    "networkType" : null,
+    "grantedBy" : null
   } ],
+  "enemies" : [ ],
   "decoupledGroups" : [ "Einfluss", "Heimlichkeit", "Nahkampf", "Feuerwaffen" ],
   "karmaLog" : [ {
     "description" : "Run: Hafenauftrag",

@@ -11,6 +11,9 @@ import de.shalorian.chummer.model.character.attribute.SpecialAttribute;
 import de.shalorian.chummer.model.character.attribute.SpecialAttributeType;
 import de.shalorian.chummer.model.character.condition.AttributeTest;
 import de.shalorian.chummer.model.character.condition.CheatSheetItem;
+import de.shalorian.chummer.model.character.contact.ContactKind;
+import de.shalorian.chummer.model.character.contact.Enemy;
+import de.shalorian.chummer.model.character.contact.GroupModifier;
 import de.shalorian.chummer.model.character.cyberware.Cyberware;
 import de.shalorian.chummer.model.character.cyberware.ImplantEffectType;
 import de.shalorian.chummer.model.character.cyberware.Implants;
@@ -99,6 +102,8 @@ public class Character {
   public static final int NUYEN_PER_BP = 5_000;
   public static final int MAX_POSITIVE_QUALITY_BP = 35;
   public static final int MAX_NEGATIVE_QUALITY_BP = 35;
+  /** Höchster GP-Bonus aus dem Handicap Feind (RK S. 110). */
+  public static final int MAX_ENEMY_BONUS = 25;
   public static final int MAX_ATTRIBUTE_BP = TOTAL_BP / 2;
   public static final int MAX_GROUP_RATING_AT_CREATION = 4;
   /** Grund für die 6/5-Regel der Erschaffung (aktive und Wissensfertigkeiten). */
@@ -123,6 +128,10 @@ public class Character {
   private static final String PERCEPTION_SKILL = "Wahrnehmung";
   /** Sperrgründe metagenetischer Gaben bzw. Handicaps (RK S. 117, 124). */
   private static final String DRAKE_GROUP = "Drake";
+  private static final String VENDETTA_REASON = "Erfordert einen Feind mit Feindschaftsstufe 4 oder mehr (RK S. 115)";
+  /** Mindest-Feindschaftsstufe für Vendetta (RK S. 115). */
+  private static final int VENDETTA_MIN_ENMITY = 4;
+  private static final String SYNDICATE_CONTACT_NAME = "Verbrechersyndikat";
   private static final String DRAKE_MAGIC_REASON = "Drakes nur mit Adept, Magieradept oder Zauberer (RK S. 79)";
   private static final String METAGENETIC_GIFT_REASON = "Nur mit Metavariante oder Wechselbalg (RK S. 117)";
   private static final String METAGENETIC_HANDICAP_REASON = "Nur mit Wechselbalg oder durch die Spielleitung (RK S. 124)";
@@ -153,6 +162,7 @@ public class Character {
   private final List<CharacterQuality> qualities = new ArrayList<>();
   private final List<KnowledgeSkill> knowledgeSkills = new ArrayList<>();
   private final List<Contact> contacts = new ArrayList<>();
+  private final List<Enemy> enemies = new ArrayList<>();
   private final List<SpellData> spells = new ArrayList<>();
   /** Zauber, die im Spielleiter-Modus bei der Erschaffung gelernt wurden und keine BP kosten (ADR-070). */
   private final Set<String> gmFreeSpells = new TreeSet<>();
@@ -1373,6 +1383,9 @@ public class Character {
         && selected.stream().noneMatch(q -> rules.requires().contains(q.data().name()))) {
       return "Erfordert " + String.join(" oder ", rules.requires());
     }
+    if (!gmMode && data.bonuses().contains(QualityBonusType.REQUIRES_ENEMY) && !hasVendettaEnemy()) {
+      return VENDETTA_REASON;
+    }
     Optional<CharacterQuality> conflict = selected.stream()
         .filter(q -> rules.excludes().contains(q.data().name())
             || q.data().rules().excludes().contains(data.name()))
@@ -1418,7 +1431,7 @@ public class Character {
         return "Höchstens %d BP für Gaben bei der Erschaffung".formatted(MAX_POSITIVE_QUALITY_BP);
       }
       if (data.type() == QualityType.NEGATIVE
-          && limitedQualityBP(with, QualityType.NEGATIVE) > MAX_NEGATIVE_QUALITY_BP) {
+          && limitedQualityBP(with, QualityType.NEGATIVE) + getEnemyBonus() > MAX_NEGATIVE_QUALITY_BP) {
         return "Höchstens %d BP aus Handicaps bei der Erschaffung".formatted(MAX_NEGATIVE_QUALITY_BP);
       }
     }
@@ -1574,6 +1587,31 @@ public class Character {
     equipment.getLifestyle().setFunded(trustFund != null);
     if (trustFund != null) {
       equipment.getLifestyle().setLevel(trustFund);
+    }
+    syncGrantedContacts();
+  }
+
+  /**
+   * Hält die Connections aus Gaben aktuell (Mafiasoldat, RK S. 106): fehlt sie, entsteht sie als Gruppe mit
+   * Connection 2, Mitglieder +4 und Einfluss +2 (zusammen 8) und Loyalität 4; die Aufteilung der 8 nennt das Buch
+   * nicht. Ohne die Gabe entfällt sie.
+   */
+  private void syncGrantedContacts() {
+    List<String> granting = qualities.stream()
+        .filter(q -> q.data().bonuses().contains(QualityBonusType.SYNDICATE_CONTACT))
+        .map(q -> q.data().name()).toList();
+    contacts.removeIf(c -> c.getGrantedBy() != null && !granting.contains(c.getGrantedBy()));
+    for (String gift : granting) {
+      if (contacts.stream().noneMatch(c -> gift.equals(c.getGrantedBy()))) {
+        Contact syndicate = new Contact(SYNDICATE_CONTACT_NAME, null);
+        syndicate.setKind(ContactKind.GROUP);
+        syndicate.setConnection(2);
+        syndicate.setModifier(GroupModifier.MEMBERS, 4);
+        syndicate.setModifier(GroupModifier.INFLUENCE, 2);
+        syndicate.setLoyalty(4);
+        syndicate.setGrantedBy(gift);
+        contacts.add(syndicate);
+      }
     }
   }
 
@@ -1742,6 +1780,8 @@ public class Character {
     List<CharacterQuality> remaining = qualities.stream().filter(q -> !containsSame(removed, q)).toList();
     List<String> lines = new ArrayList<>();
     removed.stream().filter(q -> q != quality).forEach(q -> lines.add(q.displayName() + " wird mit entfernt"));
+    removed.forEach(q -> contacts.stream().filter(c -> q.data().name().equals(c.getGrantedBy()))
+        .forEach(c -> lines.add("Connection " + c.getName() + " wird mit entfernt")));
     int remainingMaxBp = maxNuyenBp(remaining);
     if (nuyenBP > remainingMaxBp) {
       lines.add("Ressourcen %d → %d BP".formatted(nuyenBP, remainingMaxBp));
@@ -1838,9 +1878,12 @@ public class Character {
     return limitedQualityBP(qualities, QualityType.POSITIVE);
   }
 
-  /** Wie {@link #getPositiveQualityBP()} für die Handicaps (GRW S. 118), abzüglich des Handicap-Rahmens. */
+  /**
+   * Wie {@link #getPositiveQualityBP()} für die Handicaps (GRW S. 118), abzüglich des Handicap-Rahmens, plus das
+   * Handicap Feind aus der Liste der Feinde ({@link #getEnemyBonus()}).
+   */
   public int getNegativeQualityBP() {
-    return limitedQualityBP(qualities, QualityType.NEGATIVE);
+    return limitedQualityBP(qualities, QualityType.NEGATIVE) + getEnemyBonus();
   }
 
   /** GP eines Typs, die gegen die 35-GP-Grenze zählen: gewählt, nicht gratis, nicht außerhalb, abzüglich des Rahmens. */
@@ -1951,6 +1994,9 @@ public class Character {
     }
     if (getNegativeQualityBP() > MAX_NEGATIVE_QUALITY_BP) {
       problems.add("Handicaps: %d von höchstens %d GP.".formatted(getNegativeQualityBP(), MAX_NEGATIVE_QUALITY_BP));
+    }
+    if (hasQualityBonus(QualityBonusType.REQUIRES_ENEMY) && !hasVendettaEnemy()) {
+      problems.add("Vendetta: " + VENDETTA_REASON + ".");
     }
     if (!isChangeling()) {
       return problems;
@@ -2980,6 +3026,38 @@ public class Character {
   }
 
   /**
+   * Warum die Modifikatoren dieses Kontakts nicht um {@code delta} steigen dürfen, oder {@code null}: Grenze 14
+   * ({@link #getConnectionLimitProblem}) und bei der Erschaffung die BP dafür.
+   */
+  public @Nullable String getContactModifierProblem(@NonNull Contact contact, int delta) {
+    String limit = getConnectionLimitProblem(contact, delta);
+    return limit != null || delta <= 0 ? limit : getBpShortfallProblem(delta * CONTACT_BP_PER_POINT);
+  }
+
+  /**
+   * Warum Stufen oder Bestand dieses Kontakts nicht geändert werden dürfen, oder {@code null}: Connections aus einer
+   * Gabe sind fest, solange die Gabe besteht (Mafiasoldat, RK S. 106); Name und Beschreibung bleiben änderbar.
+   */
+  public @Nullable String getContactLockReason(@NonNull Contact contact) {
+    String gift = contact.getGrantedBy();
+    if (gift == null) {
+      return null;
+    }
+    QualityData data = QualityDataLoader.findByName(gift);
+    return data == null ? "Aus der Gabe " + gift : "Aus der Gabe %s (%s S. %d)".formatted(gift,
+        "RC".equals(data.source()) ? "RK" : "GRW", data.page());
+  }
+
+  /**
+   * Warum Connection oder Modifikatoren dieses Feindes nicht um {@code delta} steigen dürfen, oder {@code null}:
+   * Grenze 14 ({@link #getConnectionLimitProblem}) und {@link #getEnemyChangeProblem}.
+   */
+  public @Nullable String getEnemyModifierProblem(@NonNull Enemy enemy, int delta) {
+    String limit = getConnectionLimitProblem(enemy.getConnection(), delta);
+    return limit != null ? limit : getEnemyChangeProblem(delta);
+  }
+
+  /**
    * BP-Kosten aller Kontakte zusammen: (Connection + Loyalty) × 1 Punkt je Kontakt, aus dem
    * allgemeinen Budget, ohne Freibetrag (die ursprünglich angenommene CHA×2-Freimenge ist im
    * C#-Original nur eine standardmäßig deaktivierte Hausregel, siehe
@@ -2989,8 +3067,70 @@ public class Character {
    */
   public int getContactBP() {
     return contacts.stream()
-        .mapToInt(c -> Math.max(0, (c.getConnection() + c.getLoyalty()) * CONTACT_BP_PER_POINT - c.getGmFreeBp()))
+        .filter(c -> c.getGrantedBy() == null)
+        .mapToInt(c -> Math.max(0, c.getRatingPoints() * CONTACT_BP_PER_POINT - c.getGmFreeBp()))
         .sum();
+  }
+
+  /**
+   * Warum die Connection dieses Kontakts nicht um {@code extra} steigen darf, oder {@code null}: Mit Modifikatoren
+   * höchstens {@value Contact#MAX_MODIFIED_CONNECTION} (RK S. 132); der Spielleiter-Modus darf darüber. Gilt für
+   * die Grundstufe wie für die Modifikatoren.
+   */
+  public @Nullable String getConnectionLimitProblem(@NonNull Contact contact, int extra) {
+    return !gmMode && contact.getModifiedConnection() + extra > Contact.MAX_MODIFIED_CONNECTION
+        ? "Connection mit Modifikatoren höchstens %d (RK S. 132)".formatted(Contact.MAX_MODIFIED_CONNECTION) : null;
+  }
+
+  // --- Feinde (RK S. 140) ---
+
+  public @NonNull List<Enemy> getEnemies() {
+    return Collections.unmodifiableList(enemies);
+  }
+
+  /** Legt einen Feind an (Connection und Feindschaftsstufe 1) und gibt ihn zurück. */
+  public @NonNull Enemy addEnemy(@NonNull String name, @Nullable String description) {
+    Enemy enemy = new Enemy(name, description);
+    enemies.add(enemy);
+    return enemy;
+  }
+
+  public void removeEnemy(@NonNull Enemy enemy) {
+    enemies.remove(enemy);
+  }
+
+  /**
+   * GP aus dem Handicap Feind (RK S. 110): je Feind modifizierte Connection plus Feindschaftsstufe, zusammen höchstens
+   * {@value #MAX_ENEMY_BONUS}. Zählt wie ein Handicap gegen die 35 GP und bringt BP.
+   */
+  public int getEnemyBonus() {
+    return Math.min(MAX_ENEMY_BONUS, enemyBonusSum(0));
+  }
+
+  /** Ob ein Feind die Bedingung der Vendetta erfüllt (Feindschaftsstufe ab 4, RK S. 115). */
+  private boolean hasVendettaEnemy() {
+    return enemies.stream().anyMatch(e -> e.getEnmity() >= VENDETTA_MIN_ENMITY);
+  }
+
+  private int enemyBonusSum(int extra) {
+    return enemies.stream().mapToInt(Enemy::getBonus).sum() + extra;
+  }
+
+  /**
+   * Warum Feinde nicht so geändert werden dürfen, dass ihr Bonus um {@code extra} steigt (neuer Feind: 2), oder
+   * {@code null}: in der Karriere nur im Spielleiter-Modus (Handicaps baut die Spielleitung ab), bei der Erschaffung
+   * höchstens 35 GP aus Handicaps (GRW S. 118). Mit {@code extra} 0 prüft das nur den Modus.
+   */
+  public @Nullable String getEnemyChangeProblem(int extra) {
+    if (gmMode) {
+      return null;
+    }
+    if (created) {
+      return "Feinde in der Karriere nur im Spielleiter-Modus";
+    }
+    int added = Math.min(MAX_ENEMY_BONUS, enemyBonusSum(extra)) - getEnemyBonus();
+    return added > 0 && getNegativeQualityBP() + added > MAX_NEGATIVE_QUALITY_BP
+        ? "Höchstens %d BP aus Handicaps bei der Erschaffung".formatted(MAX_NEGATIVE_QUALITY_BP) : null;
   }
 
   // --- Zauber ---
@@ -3318,7 +3458,7 @@ public class Character {
     int qualityBP = qualities.stream()
         .filter(q -> q.source() == QualitySource.SELECTED && !q.gratis())
         .mapToInt(q -> q.data().bp())
-        .sum();
+        .sum() - getEnemyBonus();
 
     return metatype.bpCost() + attrBP + skillBP + nuyenBP + qualityBP
         + getKnowledgeSkillOverflowBP() + getSpecialAttributeBP()
@@ -3551,6 +3691,7 @@ public class Character {
 
   /**
    * Schlechter Ruf (S. 308): Start 0, +1 je Handicap und −1 je Gabe der Liste (Wert in {@link QualityData#notoriety()}),
+   * +1 je Feind (RK S. 110),
    * plus Punkte vom Spielleiter, minus 1 je 2 geopfertem Straßenruf. Kann durch Gaben negativ werden (Plan-Annahme A2).
    */
   public @NonNull ReputationScore getNotoriety() {
@@ -3562,6 +3703,10 @@ public class Character {
         value += n;
         parts.add("%s %s%d".formatted(q.data().name(), n > 0 ? "+" : "−", Math.abs(n)));
       }
+    }
+    if (!enemies.isEmpty()) {
+      value += enemies.size();
+      parts.add("Feinde +" + enemies.size());
     }
     if (reputation.getNotorietyBonus() > 0) {
       value += reputation.getNotorietyBonus();

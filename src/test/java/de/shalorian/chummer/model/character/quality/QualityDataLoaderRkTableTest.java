@@ -14,8 +14,8 @@ import org.junit.jupiter.api.Test;
 
 /**
  * Abgleich mit der Übersicht „Neue Gaben“/„Neue Handicaps“ des Runner-Kompendiums (S. 129, am Seitenbild geprüft):
- * je Grundeintrag die Seiten und die möglichen GP. Bewusst nicht im Katalog: Mafiasoldat und Feind (Connections,
- * späteres Paket), Vendetta (verlangt Feind), Gelöscht und Pazifist (GRW-Eintrag bleibt).
+ * je Grundeintrag die Seiten und die möglichen GP. Bewusst nicht im Katalog: Feind (ergibt sich aus der Liste der
+ * Feinde, ADR-076), Gelöscht und Pazifist (GRW-Eintrag bleibt).
  */
 class QualityDataLoaderRkTableTest {
 
@@ -41,6 +41,7 @@ class QualityDataLoaderRkTableTest {
       Map.entry("Inspiriert", new Object[] {Set.of(104), Set.of(5)}),
       Map.entry("Katzenhaft", new Object[] {Set.of(106), Set.of(10)}),
       Map.entry("Knallhart", new Object[] {Set.of(106), Set.of(10, 20, 30)}),
+      Map.entry("Mafiasoldat", new Object[] {Set.of(106), Set.of(10)}),
       Map.entry("Nachtsicht", new Object[] {Set.of(106), Set.of(5)}),
       Map.entry("Natürlicher Athlet", new Object[] {Set.of(106), Set.of(10)}),
       Map.entry("Naturmensch", new Object[] {Set.of(107), Set.of(10)}),
@@ -88,6 +89,7 @@ class QualityDataLoaderRkTableTest {
       Map.entry("Spam-Opfer", new Object[] {Set.of(115), Set.of(-5)}),
       Map.entry("Unaufmerksamkeit", new Object[] {Set.of(115), Set.of(-5)}),
       Map.entry("Verpflichtung", new Object[] {Set.of(116), Set.of(-5, -10, -15)}),
+      Map.entry("Vendetta", new Object[] {Set.of(115), Set.of(-5)}),
       Map.entry("Verschuldet", new Object[] {Set.of(116), Set.of(-5, -10, -15, -20, -25, -30)}),
       Map.entry("Verschwundener Angehöriger", new Object[] {Set.of(116), Set.of(-5)}),
       Map.entry("Vorurteil", new Object[] {Set.of(116), Set.of(-5, -10, -15, -20, -25)}));
@@ -191,7 +193,7 @@ class QualityDataLoaderRkTableTest {
 
   @Test
   void runnerCompendiumHasNoNameClashWithTheCoreBook() {
-    assertEquals(121, QualityDataLoader.getAllQualities().values().stream()
+    assertEquals(123, QualityDataLoader.getAllQualities().values().stream()
         .filter(q -> "RC".equals(q.source()) && !q.rules().metagenetic()
             && !CHANGELINGS_AND_DRAKES.containsKey(q.name())).count());
   }

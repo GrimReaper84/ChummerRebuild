@@ -1,6 +1,11 @@
 package de.shalorian.chummer.samples;
 
 import de.shalorian.chummer.model.character.Character;
+import de.shalorian.chummer.model.character.Contact;
+import de.shalorian.chummer.model.character.contact.ContactKind;
+import de.shalorian.chummer.model.character.contact.Enemy;
+import de.shalorian.chummer.model.character.contact.GroupModifier;
+import de.shalorian.chummer.model.character.contact.NetworkType;
 import de.shalorian.chummer.model.character.metatype.MetatypeDataLoader;
 import de.shalorian.chummer.model.character.LogCategory;
 import de.shalorian.chummer.model.character.LogEntry;
@@ -69,6 +74,7 @@ public final class GenerateSamples {
     samples.put("alle-regel-einstellungen", allRules());
     samples.put("metavariante-haruman", metavariant());
     samples.put("wechselbalg-drake", changelingDrake());
+    samples.put("connections-feinde", connectionsAndEnemies());
     return samples;
   }
 
@@ -218,6 +224,37 @@ public final class GenerateSamples {
     c.getAttribute(AttributeType.STR).setValue(4);
     c.getSkill("Askennen").setRating(2);
     c.setNativeLanguage("Englisch");
+    return c;
+  }
+
+  /**
+   * Mafiasoldat mit Runner-Kompendium (RK S. 106, 132, 140): Syndikats-Connection, Gang als Gruppe (Beispiel S. 134),
+   * virtuelles Netzwerk, zwei Feinde und Vendetta (ADR-076).
+   */
+  private static Character connectionsAndEnemies() {
+    Character c = new Character("Connections und Feinde", MetatypeDataLoader.find("Mensch"));
+    c.getRuleOptions().setBookEnabled("RC", true);
+    c.addQuality(Objects.requireNonNull(QualityDataLoader.findByName("Mafiasoldat")), false);
+    c.addContact("Spikes", "Gang im Viertel");
+    Contact gang = c.getContacts().getLast();
+    gang.setKind(ContactKind.GROUP);
+    gang.setConnection(2);
+    gang.setLoyalty(2);
+    gang.setModifier(GroupModifier.MEMBERS, 4);
+    gang.setModifier(GroupModifier.INFLUENCE, 1);
+    c.addContact("Schattenforum", null);
+    Contact forum = c.getContacts().getLast();
+    forum.setKind(ContactKind.VIRTUAL);
+    forum.setNetworkType(NetworkType.THEMATIC);
+    forum.setModifier(GroupModifier.MATRIX, 2);
+    Enemy rival = c.addEnemy("Konkurrenzfamilie", "Streit um ein Revier");
+    rival.getConnection().setKind(ContactKind.GROUP);
+    rival.getConnection().setConnection(3);
+    rival.getConnection().setModifier(GroupModifier.MEMBERS, 2);
+    rival.setEnmity(4);
+    c.addEnemy("Ex-Partner", null).setEnmity(2);
+    c.addQuality(Objects.requireNonNull(QualityDataLoader.findByName("Vendetta")), false);
+    c.setNativeLanguage("Italienisch");
     return c;
   }
 

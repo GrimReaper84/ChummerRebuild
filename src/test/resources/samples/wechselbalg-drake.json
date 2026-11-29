@@ -64,6 +64,7 @@
     "specialization" : null
   } ],
   "contacts" : [ ],
+  "enemies" : [ ],
   "decoupledGroups" : [ ],
   "karmaLog" : [ ],
   "nuyenLog" : [ ],

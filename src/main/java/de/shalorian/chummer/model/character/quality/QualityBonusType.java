@@ -41,5 +41,9 @@ public enum QualityBonusType {
   /** Adeptenkräfte mit Kraftpunkten (Adept, Magieradept; GRW S. 115/116, 229). */
   ADEPT_POWERS,
   /** Drake (RK S. 79): Die Gabe kostet ihre GP, zählt aber nicht gegen die 35-GP-Grenze für Gaben. */
-  OUTSIDE_QUALITY_LIMIT
+  OUTSIDE_QUALITY_LIMIT,
+  /** Mafiasoldat (RK S. 106): kostenlose Gruppen-Connection „Verbrechersyndikat“ mit Connection 8 und Loyalität 4. */
+  SYNDICATE_CONTACT,
+  /** Vendetta (RK S. 115): nur mit einem Feind ab Feindschaftsstufe 4. */
+  REQUIRES_ENEMY
 }

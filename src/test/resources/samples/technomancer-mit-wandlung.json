@@ -179,14 +179,23 @@
     "name" : "Blogger",
     "description" : null,
     "connection" : 2,
-    "loyalty" : 2
+    "loyalty" : 2,
+    "kind" : "PERSON",
+    "modifiers" : { },
+    "networkType" : null,
+    "grantedBy" : null
   }, {
     "gmFreeBp" : 0,
     "name" : "Schieber",
     "description" : null,
     "connection" : 2,
-    "loyalty" : 2
+    "loyalty" : 2,
+    "kind" : "PERSON",
+    "modifiers" : { },
+    "networkType" : null,
+    "grantedBy" : null
   } ],
+  "enemies" : [ ],
   "decoupledGroups" : [ "Einfluss", "Feuerwaffen" ],
   "karmaLog" : [ {
     "description" : "Karma aus Runs",

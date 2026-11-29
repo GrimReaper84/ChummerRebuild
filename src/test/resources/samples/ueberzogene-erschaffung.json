@@ -169,32 +169,53 @@
     "name" : "Barkeeper",
     "description" : null,
     "connection" : 2,
-    "loyalty" : 1
+    "loyalty" : 1,
+    "kind" : "PERSON",
+    "modifiers" : { },
+    "networkType" : null,
+    "grantedBy" : null
   }, {
     "gmFreeBp" : 0,
     "name" : "Mr. Johnson",
     "description" : null,
     "connection" : 2,
-    "loyalty" : 2
+    "loyalty" : 2,
+    "kind" : "PERSON",
+    "modifiers" : { },
+    "networkType" : null,
+    "grantedBy" : null
   }, {
     "gmFreeBp" : 0,
     "name" : "Schieber",
     "description" : null,
     "connection" : 4,
-    "loyalty" : 2
+    "loyalty" : 2,
+    "kind" : "PERSON",
+    "modifiers" : { },
+    "networkType" : null,
+    "grantedBy" : null
   }, {
     "gmFreeBp" : 0,
     "name" : "Triaden-Soldat",
     "description" : null,
     "connection" : 2,
-    "loyalty" : 1
+    "loyalty" : 1,
+    "kind" : "PERSON",
+    "modifiers" : { },
+    "networkType" : null,
+    "grantedBy" : null
   }, {
     "gmFreeBp" : 0,
     "name" : "Waffenhändler",
     "description" : null,
     "connection" : 2,
-    "loyalty" : 2
+    "loyalty" : 2,
+    "kind" : "PERSON",
+    "modifiers" : { },
+    "networkType" : null,
+    "grantedBy" : null
   } ],
+  "enemies" : [ ],
   "decoupledGroups" : [ "Einfluss", "Feuerwaffen" ],
   "karmaLog" : [ ],
   "nuyenLog" : [ ],

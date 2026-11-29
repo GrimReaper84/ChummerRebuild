@@ -173,14 +173,23 @@
     "name" : "Schieber",
     "description" : null,
     "connection" : 2,
-    "loyalty" : 2
+    "loyalty" : 2,
+    "kind" : "PERSON",
+    "modifiers" : { },
+    "networkType" : null,
+    "grantedBy" : null
   }, {
     "gmFreeBp" : 0,
     "name" : "Mechaniker",
     "description" : null,
     "connection" : 2,
-    "loyalty" : 2
+    "loyalty" : 2,
+    "kind" : "PERSON",
+    "modifiers" : { },
+    "networkType" : null,
+    "grantedBy" : null
   } ],
+  "enemies" : [ ],
   "decoupledGroups" : [ "Mechanik", "Feuerwaffen", "Cracken" ],
   "karmaLog" : [ ],
   "nuyenLog" : [ ],

@@ -5,6 +5,10 @@ import com.fasterxml.jackson.databind.SerializationFeature;
 import de.shalorian.chummer.model.character.Character;
 import de.shalorian.chummer.model.character.CharacterBiography;
 import de.shalorian.chummer.model.character.Contact;
+import de.shalorian.chummer.model.character.contact.ContactKind;
+import de.shalorian.chummer.model.character.contact.Enemy;
+import de.shalorian.chummer.model.character.contact.GroupModifier;
+import de.shalorian.chummer.model.character.contact.NetworkType;
 import de.shalorian.chummer.model.character.LogCategory;
 import de.shalorian.chummer.model.character.LogEntry;
 import de.shalorian.chummer.model.character.adept.AdeptPowerData;
@@ -160,12 +164,9 @@ public class CharacterStore {
         .map(k -> new KnowledgeSkillEntry(k.getName(), k.getCategory().name(), k.getRating(),
             k.isNativeLanguage(), k.getSpecialization()))
         .toList();
-    data.contacts = character.getContacts().stream()
-        .map(c -> {
-          ContactEntry entry = new ContactEntry(c.getName(), c.getDescription(), c.getConnection(), c.getLoyalty());
-          entry.gmFreeBp = c.getGmFreeBp();
-          return entry;
-        })
+    data.contacts = character.getContacts().stream().map(CharacterStore::contactEntry).toList();
+    data.enemies = character.getEnemies().stream()
+        .map(e -> new EnemyEntry(contactEntry(e.getConnection()), e.getEnmity()))
         .toList();
     data.decoupledGroups = new ArrayList<>(character.getDecoupledGroups());
     data.karmaLog = character.getKarmaLog().stream()
@@ -972,23 +973,74 @@ public class CharacterStore {
     }
   }
 
+  private static @NonNull ContactEntry contactEntry(@NonNull Contact c) {
+    ContactEntry entry = new ContactEntry(c.getName(), c.getDescription(), c.getConnection(), c.getLoyalty());
+    entry.gmFreeBp = c.getGmFreeBp();
+    entry.kind = c.getKind().name();
+    c.getModifiers().forEach((m, v) -> entry.modifiers.put(m.name(), v));
+    NetworkType network = c.getNetworkType();
+    entry.networkType = network != null ? network.name() : null;
+    entry.grantedBy = c.getGrantedBy();
+    return entry;
+  }
+
+  /**
+   * Kontakte und Feinde. Connections aus Gaben hat das Laden der Gaben schon angelegt; aus der Datei übernehmen sie
+   * nur Name und Beschreibung.
+   */
   private static void applyContacts(@NonNull Character character, @NonNull CharacterData data) {
     for (ContactEntry entry : data.contacts) {
+      if (entry.grantedBy != null) {
+        for (Contact granted : character.getContacts()) {
+          if (entry.grantedBy.equals(granted.getGrantedBy())) {
+            granted.setName(entry.name);
+            granted.setDescription(entry.description);
+          }
+        }
+        continue;
+      }
       character.addContact(entry.name, entry.description);
       Contact added = character.getContacts().getLast();
-      added.setConnection(entry.connection);
+      applyContact(added, entry);
       added.setLoyalty(entry.loyalty);
       added.setGmFreeBp(entry.gmFreeBp);
+    }
+    for (EnemyEntry entry : data.enemies) {
+      Enemy enemy = character.addEnemy(entry.connection.name, entry.connection.description);
+      applyContact(enemy.getConnection(), entry.connection);
+      enemy.setEnmity(entry.enmity);
+    }
+  }
+
+  /** Stufe, Art, Modifikatoren und Netzwerkart; unbekannte Namen aus der Datei werden übergangen. */
+  private static void applyContact(@NonNull Contact contact, @NonNull ContactEntry entry) {
+    contact.setConnection(entry.connection);
+    contact.setKind(Objects.requireNonNullElse(enumOrNull(ContactKind.class, entry.kind), ContactKind.PERSON));
+    entry.modifiers.forEach((name, value) -> {
+      GroupModifier modifier = enumOrNull(GroupModifier.class, name);
+      if (modifier != null && modifier.isAllowedFor(contact.getKind()) && modifier.isValidValue(value)) {
+        contact.setModifier(modifier, value);
+      }
+    });
+    NetworkType network = entry.networkType == null ? null
+        : enumOrNull(NetworkType.class, entry.networkType);
+    if (network != null && contact.getKind() == ContactKind.VIRTUAL) {
+      contact.setNetworkType(network);
+    }
+  }
+
+  /** Enum-Wert zum Namen aus der Datei, {@code null} bei unbekanntem Namen. */
+  private static <E extends Enum<E>> @Nullable E enumOrNull(@NonNull Class<E> type, @NonNull String name) {
+    try {
+      return Enum.valueOf(type, name);
+    } catch (IllegalArgumentException _) {
+      return null;
     }
   }
 
   /** Art aus der Datei; unbekannt oder fehlend → {@link LogCategory#MANUAL}. */
   private static @NonNull LogCategory category(@NonNull String name) {
-    try {
-      return LogCategory.valueOf(name);
-    } catch (IllegalArgumentException _) {
-      return LogCategory.MANUAL;
-    }
+    return Objects.requireNonNullElse(enumOrNull(LogCategory.class, name), LogCategory.MANUAL);
   }
 
   private static void applyLog(@NonNull List<LogEntryData> entries,

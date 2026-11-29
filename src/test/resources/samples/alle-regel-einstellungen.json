@@ -208,14 +208,23 @@
     "name" : "Schieber",
     "description" : null,
     "connection" : 3,
-    "loyalty" : 2
+    "loyalty" : 2,
+    "kind" : "PERSON",
+    "modifiers" : { },
+    "networkType" : null,
+    "grantedBy" : null
   }, {
     "gmFreeBp" : 0,
     "name" : "Mr. Johnson",
     "description" : null,
     "connection" : 3,
-    "loyalty" : 2
+    "loyalty" : 2,
+    "kind" : "PERSON",
+    "modifiers" : { },
+    "networkType" : null,
+    "grantedBy" : null
   } ],
+  "enemies" : [ ],
   "decoupledGroups" : [ "Einfluss", "Heimlichkeit", "Feuerwaffen" ],
   "karmaLog" : [ ],
   "nuyenLog" : [ ],

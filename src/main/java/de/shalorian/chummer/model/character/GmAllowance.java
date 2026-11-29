@@ -101,10 +101,9 @@ final class GmAllowance {
 
   private @NonNull List<GmCostEntry> bpEntries() {
     List<GmCostEntry> entries = new ArrayList<>();
-    for (Contact contact : owner.getContacts()) {
-      entries.add(new GmCostEntry(contact, contact.getConnection() + contact.getLoyalty(),
-          add -> contact.setGmFreeBp(contact.getGmFreeBp() + add)));
-    }
+    // Connections aus Gaben (Mafiasoldat) kosten nichts und brauchen keinen Gratis-Anteil.
+    owner.getContacts().stream().filter(c -> c.getGrantedBy() == null).forEach(contact -> entries.add(
+        new GmCostEntry(contact, contact.getRatingPoints(), add -> contact.setGmFreeBp(contact.getGmFreeBp() + add))));
     for (ComplexForm form : owner.getComplexForms()) {
       entries.add(new GmCostEntry(form, form.getRating() * form.getBpCostPerRating(),
           add -> form.setGmFreeBp(form.getGmFreeBp() + add)));

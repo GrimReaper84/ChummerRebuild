@@ -13,6 +13,8 @@
     <metagenetic/> metagenetische Gabe bzw. Handicap des Runner-Kompendiums (S. 117, 124): Gaben nur mit Metavariante
     oder Wechselbalg, Handicaps nur mit Wechselbalg oder durch die Spielleitung wählbar, beide nicht mit Karma abbaubar.
     <outsidequalitylimit/> in <bonus>: kostet GP, zählt aber nicht gegen die 35 GP (Drake, RK S. 79).
+    <syndicatecontact/> in <bonus>: kostenlose Gruppen-Connection „Verbrechersyndikat“ 8/4 (Mafiasoldat, RK S. 106);
+    <requiresenemy/>: nur mit einem Feind ab Feindschaftsstufe 4 (Vendetta, RK S. 115).
     <modifier kind=".." target=".." value=".."/> in <bonus>: Wirkung mit Ziel und Zahl (QualityModifierKind), Ziel
     "select" = Auswahl beim Kauf, "group:<Gruppe>" = alle Fertigkeiten der Gruppe.
     <metageneticOption/> Gabe bzw. Handicap, die bei einem Wechselbalg in den Rahmen der metagenetischen GP zählen darf
@@ -1163,6 +1165,15 @@
         <bonus><modifier kind="physical_boxes" value="3"/></bonus>
     </quality>
     <quality>
+        <name>Mafiasoldat</name>
+        <bp>10</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>106</page>
+        <note>Rangniedriges Mitglied eines Syndikats: bringt die Gruppen-Connection „Verbrechersyndikat“ mit Connection 8 und Loyalität 4 kostenlos; erwartet dafür regelmäßige Mitarbeit.</note>
+        <bonus><syndicatecontact/></bonus>
+    </quality>
+    <quality>
         <name>Nachtsicht</name>
         <bp>5</bp>
         <category>Positive</category>
@@ -1951,6 +1962,15 @@
         <group>Verpflichtung</group>
         <select label="Person">text</select>
         <bonus/>
+    </quality>
+    <quality>
+        <name>Vendetta</name>
+        <bp>-5</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>115</page>
+        <note>Blutfehde mit einem Feind: verlangt einen Feind mit Feindschaftsstufe 4 oder mehr; trifft er ihn, braucht er eine Selbstbeherrschungsprobe (3), um nicht anzugreifen.</note>
+        <bonus><requiresenemy/></bonus>
     </quality>
     <quality>
         <name>Verschuldet (5 GP)</name>

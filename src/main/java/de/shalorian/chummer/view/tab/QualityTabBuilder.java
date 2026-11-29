@@ -117,6 +117,9 @@ public final class QualityTabBuilder {
     for (CharacterQuality q : section) {
       addQualityRow(grid, row++, q);
     }
+    if (type == QualityType.NEGATIVE && !ch.getEnemies().isEmpty()) {
+      addEnemyRow(grid, row++, ch);
+    }
 
     if (row == 0) {
       Label empty = new Label("Keine " + title + " gewählt");
@@ -207,6 +210,30 @@ public final class QualityTabBuilder {
       preventShrink(removeBtn);
       grid.add(removeBtn, 3, row);
     }
+  }
+
+  /**
+   * Abgeleitete Zeile für das Handicap Feind (RK S. 110): ihr Wert ergibt sich aus den Feinden im Kontakte-Tab, dort
+   * wird sie auch geändert; deshalb kein Entfernen-Knopf.
+   */
+  private void addEnemyRow(@NonNull GridPane grid, int row, @NonNull Character ch) {
+    Label name = new Label("Feind");
+    name.getStyleClass().add(STYLE_ATTR_NAME);
+    name.setTooltip(new Tooltip(("RK S. 110: je Feind Connection plus Feindschaftsstufe, höchstens %d BP;"
+        + " +1 Schlechter Ruf je Feind").formatted(Character.MAX_ENEMY_BONUS)));
+    Label cost = new Label();
+    cost.getStyleClass().add(STYLE_ATTR_BP);
+    Runnable costRefresh = () -> cost.setText(ch.getEnemyBonus() + " BP");
+    qualityRefreshers.add(costRefresh);
+    costRefresh.run();
+    Label source = new Label("(aus den Feinden im Kontakte-Tab)");
+    source.getStyleClass().add(STYLE_ATTR_RANGE);
+    preventShrink(name);
+    preventShrink(cost);
+    preventShrink(source);
+    grid.add(name, 0, row);
+    grid.add(cost, 1, row);
+    grid.add(source, 2, row);
   }
 
   /**

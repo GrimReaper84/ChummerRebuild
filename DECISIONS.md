@@ -558,6 +558,28 @@ erweiterbar. Nutzerentscheidungen 2026-11-29, `docs/plaene/archiv/rk_paket2_meta
 **Warum:** Paket 3 des Runner-Kompendiums. Nutzerentscheidungen 2026-11-29,
 `docs/plaene/archiv/rk_paket3_wechselbaelger_drakes_plan.md`.
 
+### ADR-076: Gruppen- und virtuelle Connections, Feinde (2026-11-29)
+- **Art und Modifikatoren (RK S. 132, 137):** `Contact` hat eine Art (`ContactKind`: Person, Gruppe, virtuell).
+  Gruppen haben die vier Modifikatoren aus `GroupModifier` (Mitglieder, Einfluss, Magie, Matrix), virtuelle nur
+  Mitglieder und Matrix und dazu eine Netzwerkart (nur Angabe). Die BP rechnen nach der modifizierten Stufe
+  (Beispiel S. 134: 2 + 4 + 1 = 7, mit Loyalität 2 also 9 BP). Harte Grenze 14 für Grundstufe und Modifikatoren,
+  der Spielleiter-Modus darf darüber; sein Gratis-Anteil (ADR-070) rechnet ebenfalls mit der modifizierten Stufe
+  (`Contact.getRatingPoints`). Art, Modifikatoren und Feinde zeigt der Kontakte-Tab nur mit aktivem RK; geladene
+  Feinde erscheinen auch ohne, dann ohne Art und Modifikatoren.
+- **Feinde (RK S. 110, 140):** eigene Liste (`Enemy` mit einer `Contact` als Connection und Feindschaftsstufe 1–6).
+  Das Handicap Feind ist kein Katalogeintrag, sondern eine abgeleitete Zeile im Gaben-Tab. Sein Wert ist die Summe
+  aus modifizierter Connection und Feindschaftsstufe, höchstens 25 GP. Er zählt gegen die 35 GP aus Handicaps und
+  bringt BP; jeder Feind gibt +1 Schlechten Ruf. In der Karriere ändert nur der Spielleiter-Modus die Feinde.
+- **Mafiasoldat (S. 106):** Die Gabe erzeugt die Gruppen-Connection „Verbrechersyndikat“ mit Connection 2,
+  Mitglieder +4 und Einfluss +2 (zusammen 8, die Aufteilung nennt das Buch nicht) und Loyalität 4, kostenlos.
+  Stufen, Art und Entfernen sind gesperrt, Name und Beschreibung frei. Mit der Gabe entfällt sie; die Rückfrage
+  nennt das.
+- **Vendetta (S. 115):** wählbar nur mit einem Feind ab Feindschaftsstufe 4; fällt der Feind weg, sperrt das den
+  Abschluss.
+
+**Warum:** Paket 4 des Runner-Kompendiums. Nutzerentscheidungen 2026-11-29,
+`docs/plaene/archiv/rk_paket4_connections_plan.md`.
+
 ## Architektur und Code
 
 ### ADR-010: Ein Top-Level-Typ pro Datei (2026-08-06)

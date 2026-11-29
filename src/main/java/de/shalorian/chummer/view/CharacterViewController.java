@@ -530,6 +530,7 @@ public class CharacterViewController implements CharacterTabHost {
     }
     cyberwareTab.build();
     adeptTabBuilder.build();
+    contactTab.build(); // Mafiasoldat bringt eine Connection, Feinde ergeben das Handicap Feind (RK S. 106, 110)
     refreshRows();
   }
 

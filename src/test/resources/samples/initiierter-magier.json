@@ -162,14 +162,23 @@
     "name" : "Schieber",
     "description" : null,
     "connection" : 2,
-    "loyalty" : 2
+    "loyalty" : 2,
+    "kind" : "PERSON",
+    "modifiers" : { },
+    "networkType" : null,
+    "grantedBy" : null
   }, {
     "gmFreeBp" : 0,
     "name" : "Talismankrämer",
     "description" : null,
     "connection" : 2,
-    "loyalty" : 2
+    "loyalty" : 2,
+    "kind" : "PERSON",
+    "modifiers" : { },
+    "networkType" : null,
+    "grantedBy" : null
   } ],
+  "enemies" : [ ],
   "decoupledGroups" : [ "Einfluss", "Hexerei", "Nahkampf", "Feuerwaffen" ],
   "karmaLog" : [ {
     "description" : "Karma aus Runs",
