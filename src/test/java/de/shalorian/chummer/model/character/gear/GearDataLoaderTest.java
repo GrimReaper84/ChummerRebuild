@@ -72,6 +72,9 @@ class GearDataLoaderTest {
     expected.put(GearCategory.MAGICAL_SUPPLIES, 3);
     expected.put(GearCategory.FETISHES, 5);
     expected.put(GearCategory.SPELL_FORMULAE, 5);
+    expected.put(GearCategory.ANTI_MAD, 3); // RK S. 38
+    expected.put(GearCategory.CHEMSNIFFER_DEFENSE, 3);
+    expected.put(GearCategory.MAGNETIC_DIFFUSION_SHIELDING, 2);
 
     Map<GearCategory, Integer> actual = new EnumMap<>(GearCategory.class);
     GearDataLoader.getAllGear().values()
@@ -87,9 +90,12 @@ class GearDataLoaderTest {
         continue; // Tabelle bei den Matrixregeln (S. 261), nicht in der Ausrüstungsliste
       }
       IntSummaryStatistics pages = GearDataLoader.getAllGear().values().stream()
-          .filter(g -> g.category() == category)
+          .filter(g -> g.category() == category && "SR4".equals(g.source()))
           .mapToInt(g -> Integer.parseInt(g.page()))
           .summaryStatistics();
+      if (pages.getCount() == 0) {
+        continue; // nur Zusatzband-Einträge (z.B. RK S. 38)
+      }
       assertTrue(previousCategoryMaxPage <= pages.getMin(), "Seitenfolge bei " + category);
       previousCategoryMaxPage = pages.getMax();
     }

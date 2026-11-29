@@ -1,0 +1,518 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Lebensstilgaben und -handicaps des Runner-Kompendiums (S. 169-173, am Seitenbild geprüft): ändern die Lebensstilpunkte
+    (LP) des erweiterten Lebensstils und damit die Kosten, nicht die Stufen (S. 169). Kurzwirkung in eigenen Worten.
+    Tags: <lp> Punkte (Handicaps negativ); <group> nur ein Eintrag je Gruppe (Stufen, Varianten); <excludes> nicht
+    zusammen mit diesen; <arrearsdice> Würfel mehr bzw. weniger beim Zahlungsverzug (S. 168).
+-->
+<lifestylequalities>
+    <quality>
+        <name>Arbeitsraum</name>
+        <lp>1</lp>
+        <source>RC</source>
+        <page>169</page>
+        <note>Garage, Lager oder Laden zum Arbeiten oder als Refugium; der Platz der Grundversorgung steigt um 2 Stufen.</note>
+    </quality>
+    <quality>
+        <name>Astralabweisend</name>
+        <lp>5</lp>
+        <source>RC</source>
+        <page>169</page>
+        <note>Liegt in einer Manablase (Straßenmagie): hält Geister und Paracritter fern, dämpft jede Magie in der Wohnung.</note>
+    </quality>
+    <quality>
+        <name>Aufmerksame Nachbarn</name>
+        <lp>2</lp>
+        <source>RC</source>
+        <page>169</page>
+        <note>Die Nachbarn achten aufeinander und rufen bei Auffälligem nach dem Rechten; zählt als zusätzliche Sicherheitsprobe.</note>
+    </quality>
+    <quality>
+        <name>Ausgerichtete Domäne</name>
+        <lp>5</lp>
+        <source>RC</source>
+        <page>169</page>
+        <note>Hintergrundstrahlung +2 für eine magische Tradition (Straßenmagie).</note>
+    </quality>
+    <quality>
+        <name>Eingestimmt</name>
+        <lp>5</lp>
+        <source>RC</source>
+        <page>169</page>
+        <note>Das WiFi der Umgebung schwingt mit der Resonanz: Technomancer +2 auf Resonanzproben, solange sie physisch dort sind.</note>
+    </quality>
+    <quality>
+        <name>Feng Shui</name>
+        <lp>5</lp>
+        <source>RC</source>
+        <page>169</page>
+        <note>Bauweise fördert kreative Arbeit: +3 Würfel auf handwerkliche und technische Fertigkeitsproben in der Wohnung.</note>
+    </quality>
+    <quality>
+        <name>Fluchttunnel</name>
+        <lp>3</lp>
+        <source>RC</source>
+        <page>169</page>
+        <note>Versteckter Hinterausgang, von außen nicht zu sehen.</note>
+    </quality>
+    <quality>
+        <name>Fluchtweg</name>
+        <lp>2</lp>
+        <source>RC</source>
+        <page>169</page>
+        <note>Gut geplanter Notausgang: die Wohnung lässt sich innerhalb einer Kampfrunde verlassen.</note>
+    </quality>
+    <quality>
+        <name>Freier Matrixzugang</name>
+        <lp>1</lp>
+        <source>RC</source>
+        <page>170</page>
+        <note>Ungesicherter Zugangsknoten in Reichweite; Aufspüren beim Hacken von zu Hause +2 Mindestwurf.</note>
+    </quality>
+    <quality>
+        <name>Freundliche Nachbarn</name>
+        <lp>1</lp>
+        <source>RC</source>
+        <page>170</page>
+        <note>Hilfsbereite Nachbarn erledigen kleine Gefallen.</note>
+    </quality>
+    <quality>
+        <name>Gewerbegebiet</name>
+        <lp>1</lp>
+        <source>RC</source>
+        <page>170</page>
+        <note>Nahe Einkaufszentrum oder Stadion: 1 Würfel, Erfolg hebt Grundversorgung und Komfort zeitweise um 1, Patzer senkt sie; Lebensstil höchstens 7 LP.</note>
+    </quality>
+    <quality>
+        <name>Gut zu verteidigen</name>
+        <lp>2</lp>
+        <source>RC</source>
+        <page>170</page>
+        <note>Aufteilung und Möbel bieten Deckung: Bewohner finden im Kampf immer Teil- oder volle Deckung.</note>
+    </quality>
+    <quality>
+        <name>Keine Nachbarn</name>
+        <lp>1</lp>
+        <source>RC</source>
+        <page>170</page>
+        <note>Abgelegen oder verlassen; niemand stört, niemand hilft.</note>
+        <excludes><quality>Aufmerksame Nachbarn</quality><quality>Freundliche Nachbarn</quality><quality>Neugierige Nachbarn</quality><quality>Üble Nachbarn</quality></excludes>
+    </quality>
+    <quality>
+        <name>Kulanter Vermieter</name>
+        <lp>1</lp>
+        <source>RC</source>
+        <page>170</page>
+        <note>Nimmt verspätete Miete gelassen hin: bei Zahlungsverzug 2 Würfel weniger (S. 168).</note>
+        <arrearsdice>-2</arrearsdice>
+    </quality>
+    <quality>
+        <name>Perfekter Mitbewohner</name>
+        <lp>2</lp>
+        <source>RC</source>
+        <page>170</page>
+        <note>Angenehmer Mitbewohner mit einem nützlichen Vorteil nach Wahl der Spielleitung.</note>
+    </quality>
+    <quality>
+        <name>Privatsphäre (Matrix) 1</name>
+        <lp>1</lp>
+        <source>RC</source>
+        <page>170</page>
+        <note>Erschwert die Überwachung der Wohnung über die Matrix: Wahrnehmung zum Beobachten +1 Mindestwurf.</note>
+        <group>Privatsphäre (Matrix)</group>
+    </quality>
+    <quality>
+        <name>Privatsphäre (Matrix) 2</name>
+        <lp>2</lp>
+        <source>RC</source>
+        <page>170</page>
+        <note>Erschwert die Überwachung der Wohnung über die Matrix: Wahrnehmung zum Beobachten +2 Mindestwurf.</note>
+        <group>Privatsphäre (Matrix)</group>
+    </quality>
+    <quality>
+        <name>Privatsphäre (Matrix) 3</name>
+        <lp>3</lp>
+        <source>RC</source>
+        <page>170</page>
+        <note>Erschwert die Überwachung der Wohnung über die Matrix: Wahrnehmung zum Beobachten +3 Mindestwurf.</note>
+        <group>Privatsphäre (Matrix)</group>
+    </quality>
+    <quality>
+        <name>Privatsphäre (Astral) 1</name>
+        <lp>1</lp>
+        <source>RC</source>
+        <page>170</page>
+        <note>Erschwert die astrale Überwachung der Wohnung: Wahrnehmung zum Beobachten +1 Mindestwurf.</note>
+        <group>Privatsphäre (Astral)</group>
+    </quality>
+    <quality>
+        <name>Privatsphäre (Astral) 2</name>
+        <lp>2</lp>
+        <source>RC</source>
+        <page>170</page>
+        <note>Erschwert die astrale Überwachung der Wohnung: Wahrnehmung zum Beobachten +2 Mindestwurf.</note>
+        <group>Privatsphäre (Astral)</group>
+    </quality>
+    <quality>
+        <name>Privatsphäre (Astral) 3</name>
+        <lp>3</lp>
+        <source>RC</source>
+        <page>170</page>
+        <note>Erschwert die astrale Überwachung der Wohnung: Wahrnehmung zum Beobachten +3 Mindestwurf.</note>
+        <group>Privatsphäre (Astral)</group>
+    </quality>
+    <quality>
+        <name>Privatsphäre (Physisch) 1</name>
+        <lp>1</lp>
+        <source>RC</source>
+        <page>170</page>
+        <note>Erschwert die physische Überwachung der Wohnung: Wahrnehmung zum Beobachten +1 Mindestwurf.</note>
+        <group>Privatsphäre (Physisch)</group>
+    </quality>
+    <quality>
+        <name>Privatsphäre (Physisch) 2</name>
+        <lp>2</lp>
+        <source>RC</source>
+        <page>170</page>
+        <note>Erschwert die physische Überwachung der Wohnung: Wahrnehmung zum Beobachten +2 Mindestwurf.</note>
+        <group>Privatsphäre (Physisch)</group>
+    </quality>
+    <quality>
+        <name>Privatsphäre (Physisch) 3</name>
+        <lp>3</lp>
+        <source>RC</source>
+        <page>170</page>
+        <note>Erschwert die physische Überwachung der Wohnung: Wahrnehmung zum Beobachten +3 Mindestwurf.</note>
+        <group>Privatsphäre (Physisch)</group>
+    </quality>
+    <quality>
+        <name>Resonanzquelle</name>
+        <lp>5</lp>
+        <source>RC</source>
+        <page>170</page>
+        <note>Im Netzwerk des Gebäudes liegt eine Resonanzquelle (Vernetzt); zieht Technomancer, Sprites und E-Geister an.</note>
+    </quality>
+    <quality>
+        <name>Ruhige Wohngegend</name>
+        <lp>1</lp>
+        <source>RC</source>
+        <page>170</page>
+        <note>Ruhige Straße; die Kriminalitätsrate ist halb so hoch wie für die Wohngegend üblich.</note>
+    </quality>
+    <quality>
+        <name>Selbstversorger</name>
+        <lp>1</lp>
+        <source>RC</source>
+        <page>170</page>
+        <note>Eigener Garten: der Ernährungsaspekt der Grundversorgung steigt um 2 Stufen.</note>
+    </quality>
+    <quality>
+        <name>Sonderausstattung</name>
+        <lp>1</lp>
+        <source>RC</source>
+        <page>170</page>
+        <note>Auffällig aufgemotzte Wohnung: +2 Würfel bei Einschüchterung und Ruf, ist aber leichter zu finden.</note>
+    </quality>
+    <quality>
+        <name>Stabiler Bau</name>
+        <lp>1</lp>
+        <source>RC</source>
+        <page>170</page>
+        <note>Gut isoliert, bleibt auch bei extremem Wetter trocken und sicher.</note>
+    </quality>
+    <quality>
+        <name>Unauffällig (Matrix)</name>
+        <lp>2</lp>
+        <source>RC</source>
+        <page>170</page>
+        <note>Fällt in der Matrix nicht auf: Mindestwurf zum Finden der Wohnung +2.</note>
+        <group>Unauffällig</group>
+    </quality>
+    <quality>
+        <name>Unauffällig (Physisch)</name>
+        <lp>2</lp>
+        <source>RC</source>
+        <page>170</page>
+        <note>Sieht aus wie jedes Haus der Gegend: Mindestwurf zum Finden der Wohnung +2.</note>
+        <group>Unauffällig</group>
+    </quality>
+    <quality>
+        <name>Baufällig</name>
+        <lp>-2</lp>
+        <source>RC</source>
+        <page>171</page>
+        <note>Beschädigtes Haus: 1 Würfel, bei Erfolg sinkt ein Aspekt (Komfort, Grundversorgung oder Sicherheit) zeitweise auf Squatter; verlangt Grundversorgung ab Unterschicht.</note>
+        <group>Baufällig/Gefährlich</group>
+    </quality>
+    <quality>
+        <name>Gefährlich</name>
+        <lp>-3</lp>
+        <source>RC</source>
+        <page>171</page>
+        <note>Wie Baufällig, dazu wird bei einem Erfolg ein Bewohner verletzt.</note>
+        <group>Baufällig/Gefährlich</group>
+    </quality>
+    <quality>
+        <name>Bei den Eltern wohnen</name>
+        <lp>-2</lp>
+        <source>RC</source>
+        <page>171</page>
+        <note>Wohnt noch bei den Eltern und muss sich an ihre Regeln halten.</note>
+    </quality>
+    <quality>
+        <name>Defekter CHN</name>
+        <lp>-1</lp>
+        <source>RC</source>
+        <page>171</page>
+        <note>Der zentrale Wohnungsknoten arbeitet fehlerhaft, meldet etwa Gefahren nicht weiter.</note>
+    </quality>
+    <quality>
+        <name>Haushaltsgremlins 1</name>
+        <lp>-1</lp>
+        <source>RC</source>
+        <page>171</page>
+        <note>Die Grundversorgung hakt: 1 Würfel zu Hause, bei Erfolg zeitweise nur Squatter; verlangt Grundversorgung über Unterschicht.</note>
+        <group>Haushaltsgremlins</group>
+    </quality>
+    <quality>
+        <name>Haushaltsgremlins 2</name>
+        <lp>-3</lp>
+        <source>RC</source>
+        <page>171</page>
+        <note>Wie Stufe 1, aber 2 Würfel.</note>
+        <group>Haushaltsgremlins</group>
+    </quality>
+    <quality>
+        <name>Keine Nachsendeadresse</name>
+        <lp>-1</lp>
+        <source>RC</source>
+        <page>171</page>
+        <note>Probleme der Vormieter (Gläubiger, Spam, Pakete) landen beim Charakter, physisch, in der Matrix oder beides.</note>
+    </quality>
+    <quality>
+        <name>Keine Privatsphäre (Matrix) 1</name>
+        <lp>-1</lp>
+        <source>RC</source>
+        <page>171</page>
+        <note>Die Wohnung ist in der Matrix leicht zu beobachten: Wahrnehmung gegen die Bewohner −1 Mindestwurf.</note>
+        <group>Keine Privatsphäre (Matrix)</group>
+    </quality>
+    <quality>
+        <name>Keine Privatsphäre (Matrix) 2</name>
+        <lp>-2</lp>
+        <source>RC</source>
+        <page>171</page>
+        <note>Die Wohnung ist in der Matrix leicht zu beobachten: Wahrnehmung gegen die Bewohner −2 Mindestwurf.</note>
+        <group>Keine Privatsphäre (Matrix)</group>
+    </quality>
+    <quality>
+        <name>Keine Privatsphäre (Matrix) 3</name>
+        <lp>-3</lp>
+        <source>RC</source>
+        <page>171</page>
+        <note>Die Wohnung ist in der Matrix leicht zu beobachten: Wahrnehmung gegen die Bewohner −3 Mindestwurf.</note>
+        <group>Keine Privatsphäre (Matrix)</group>
+    </quality>
+    <quality>
+        <name>Keine Privatsphäre (Astral) 1</name>
+        <lp>-1</lp>
+        <source>RC</source>
+        <page>171</page>
+        <note>Die Wohnung ist astral leicht zu beobachten: Wahrnehmung gegen die Bewohner −1 Mindestwurf.</note>
+        <group>Keine Privatsphäre (Astral)</group>
+    </quality>
+    <quality>
+        <name>Keine Privatsphäre (Astral) 2</name>
+        <lp>-2</lp>
+        <source>RC</source>
+        <page>171</page>
+        <note>Die Wohnung ist astral leicht zu beobachten: Wahrnehmung gegen die Bewohner −2 Mindestwurf.</note>
+        <group>Keine Privatsphäre (Astral)</group>
+    </quality>
+    <quality>
+        <name>Keine Privatsphäre (Astral) 3</name>
+        <lp>-3</lp>
+        <source>RC</source>
+        <page>171</page>
+        <note>Die Wohnung ist astral leicht zu beobachten: Wahrnehmung gegen die Bewohner −3 Mindestwurf.</note>
+        <group>Keine Privatsphäre (Astral)</group>
+    </quality>
+    <quality>
+        <name>Keine Privatsphäre (Physisch) 1</name>
+        <lp>-1</lp>
+        <source>RC</source>
+        <page>171</page>
+        <note>Die Wohnung ist physisch leicht zu beobachten: Wahrnehmung gegen die Bewohner −1 Mindestwurf.</note>
+        <group>Keine Privatsphäre (Physisch)</group>
+    </quality>
+    <quality>
+        <name>Keine Privatsphäre (Physisch) 2</name>
+        <lp>-2</lp>
+        <source>RC</source>
+        <page>171</page>
+        <note>Die Wohnung ist physisch leicht zu beobachten: Wahrnehmung gegen die Bewohner −2 Mindestwurf.</note>
+        <group>Keine Privatsphäre (Physisch)</group>
+    </quality>
+    <quality>
+        <name>Keine Privatsphäre (Physisch) 3</name>
+        <lp>-3</lp>
+        <source>RC</source>
+        <page>171</page>
+        <note>Die Wohnung ist physisch leicht zu beobachten: Wahrnehmung gegen die Bewohner −3 Mindestwurf.</note>
+        <group>Keine Privatsphäre (Physisch)</group>
+    </quality>
+    <quality>
+        <name>KI-Mitbewohner</name>
+        <lp>-3</lp>
+        <source>RC</source>
+        <page>171</page>
+        <note>Eine launische KI lebt im Wohnungsknoten und treibt Unfug mit den Geräten; lässt sich nicht vertreiben.</note>
+    </quality>
+    <quality>
+        <name>Konzernbesitz</name>
+        <lp>-3</lp>
+        <source>RC</source>
+        <page>171</page>
+        <note>Wohnkomplex eines Konzerns, alles wird überwacht; verlangt das Handicap Fester Job (S. 110).</note>
+    </quality>
+    <quality>
+        <name>Lasche Sicherheit</name>
+        <lp>-2</lp>
+        <source>RC</source>
+        <page>172</page>
+        <note>Sicherheitsvorkehrungen schlecht gewählt: Mindestwurf zum Entdecken von Eindringlingen +1.</note>
+    </quality>
+    <quality>
+        <name>Matrixengpass</name>
+        <lp>-1</lp>
+        <source>RC</source>
+        <page>172</page>
+        <note>Zu wenige Sendestationen: Prozessorstufe −2 beim Hacken von zu Hause.</note>
+    </quality>
+    <quality>
+        <name>Nein, hier ist nicht der Pizzaservice</name>
+        <lp>-1</lp>
+        <source>RC</source>
+        <page>172</page>
+        <note>Die Kommlinknummer gleicht der eines Geschäfts; ständig Fehlanrufe.</note>
+    </quality>
+    <quality>
+        <name>Neugierige Nachbarn</name>
+        <lp>-2</lp>
+        <source>RC</source>
+        <page>172</page>
+        <note>Die Nachbarn bekommen alles mit; Informanten über den Charakter erhalten +3 Würfel.</note>
+    </quality>
+    <quality>
+        <name>Offene Tür</name>
+        <lp>-1</lp>
+        <source>RC</source>
+        <page>172</page>
+        <note>Ständig übernachten Bekannte und Fremde; Unannehmlichkeit für Grundversorgung und Komfort.</note>
+    </quality>
+    <quality>
+        <name>Ökohaus</name>
+        <lp>-1</lp>
+        <source>RC</source>
+        <page>172</page>
+        <note>Kein Anschluss ans Stromnetz, nur eigene erneuerbare Quellen; Grundversorgung höchstens Mittelschicht.</note>
+    </quality>
+    <quality>
+        <name>Raue Wohngegend</name>
+        <lp>-1</lp>
+        <source>RC</source>
+        <page>172</page>
+        <note>Gewaltbereite Gegend: Kriminalitätsrate doppelt so hoch wie für die Wohngegend üblich.</note>
+    </quality>
+    <quality>
+        <name>Reglementierung</name>
+        <lp>-2</lp>
+        <source>RC</source>
+        <page>172</page>
+        <note>Hausbesitzer- oder Mieterausschuss mit vielen Regeln und Pflichten; sonst droht die Kündigung.</note>
+    </quality>
+    <quality>
+        <name>Scharfschützenparadies</name>
+        <lp>-3</lp>
+        <source>RC</source>
+        <page>172</page>
+        <note>Angreifer im Vorteil: keine volle Deckung, Teildeckung erst nach 3 Kampfrunden, dazu AR-Bonus für Eindringlinge.</note>
+    </quality>
+    <quality>
+        <name>Schießwütiger Vermieter</name>
+        <lp>-1</lp>
+        <source>RC</source>
+        <page>172</page>
+        <note>Ungeduldiger Vermieter: bei Zahlungsverzug 2 Würfel mehr (S. 168).</note>
+        <arrearsdice>2</arrearsdice>
+    </quality>
+    <quality>
+        <name>Schlechter Zustand</name>
+        <lp>-1</lp>
+        <source>RC</source>
+        <page>172</page>
+        <note>Anfällig für Wetter und Umwelt: undichtes Dach, Hitze oder Kälte.</note>
+    </quality>
+    <quality>
+        <name>Schwarzes Loch 1</name>
+        <lp>-2</lp>
+        <source>RC</source>
+        <page>172</page>
+        <note>Kleine Gegenstände verschwinden (Tarnbarkeit −4 oder mehr): 2 Würfel, taucht nach 6 − Erfolge Tagen wieder auf.</note>
+        <group>Schwarzes Loch</group>
+    </quality>
+    <quality>
+        <name>Schwarzes Loch 2</name>
+        <lp>-4</lp>
+        <source>RC</source>
+        <page>172</page>
+        <note>Wie Stufe 1, bei einem Patzer ist der Gegenstand für immer weg.</note>
+        <group>Schwarzes Loch</group>
+    </quality>
+    <quality>
+        <name>Spritemagnet 1</name>
+        <lp>-1</lp>
+        <source>RC</source>
+        <page>172</page>
+        <note>Sprites nisten sich ein: 1 Würfel, bei Erfolg ist ein Gerät zeitweise blockiert; verlangt Grundversorgung ab Unterschicht.</note>
+        <group>Spritemagnet</group>
+    </quality>
+    <quality>
+        <name>Spritemagnet 2</name>
+        <lp>-3</lp>
+        <source>RC</source>
+        <page>172</page>
+        <note>Wie Stufe 1, die Sprites beschädigen zusätzlich Systeme.</note>
+        <group>Spritemagnet</group>
+    </quality>
+    <quality>
+        <name>Spukhaus</name>
+        <lp>-4</lp>
+        <source>RC</source>
+        <page>173</page>
+        <note>Schlechte karmische Vorgeschichte: toxische Geister, Gespenster oder gefährliche Critter tauchen auf.</note>
+    </quality>
+    <quality>
+        <name>Üble Nachbarn</name>
+        <lp>-1</lp>
+        <source>RC</source>
+        <page>173</page>
+        <note>Zwielichtige Nachbarn, die Polizei ist häufig zu Gast.</note>
+    </quality>
+    <quality>
+        <name>Ungeziefer 1</name>
+        <lp>-1</lp>
+        <source>RC</source>
+        <page>173</page>
+        <note>Ungeziefer und Streuner nagen und nisten; Bekämpfung hilft nur kurz.</note>
+        <group>Ungeziefer</group>
+    </quality>
+    <quality>
+        <name>Ungeziefer 2</name>
+        <lp>-3</lp>
+        <source>RC</source>
+        <page>173</page>
+        <note>Wie Stufe 1, aber giftige oder paranormale Critter.</note>
+        <group>Ungeziefer</group>
+    </quality>
+</lifestylequalities>

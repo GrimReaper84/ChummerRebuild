@@ -1,6 +1,11 @@
 package de.shalorian.chummer.persistence;
 
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 class LifestyleEntry {
 
@@ -15,6 +20,16 @@ class LifestyleEntry {
   public int missedMonths;
   /** Offene Schulden aus Abstiegen in Nuyen; fehlt in Dateien vor ADR-061. */
   public int debt;
+  /** Erweiterter Lebensstil (RK S. 160); fehlt in älteren Dateien, dann einfach. */
+  public boolean advanced;
+  /** {@code LifestyleCategory}-Name → {@code LifestyleGrade}-Name, nur erweitert. */
+  public @NonNull Map<String, String> grades = new LinkedHashMap<>();
+  /** Namen der Lebensstilgaben und -handicaps, nur erweitert. */
+  public @NonNull List<String> qualities = new ArrayList<>();
+  /** Mitbewohner bzw. Abhängige (GRW S. 312, RK S. 167). */
+  public int roommates;
+  /** Kategorien vor einem Zahlungsverzug (RK S. 168), solange die Schuld offen ist; sonst {@code null}. */
+  public @Nullable Map<String, String> gradesBeforeArrears;
 
   public LifestyleEntry() {
   }

@@ -34,7 +34,11 @@ import de.shalorian.chummer.model.character.gear.GearDataLoader;
 import de.shalorian.chummer.model.character.initiation.TechniqueData;
 import de.shalorian.chummer.model.character.initiation.TechniqueDataLoader;
 import de.shalorian.chummer.model.character.lifestyle.Lifestyle;
+import de.shalorian.chummer.model.character.lifestyle.LifestyleCategory;
+import de.shalorian.chummer.model.character.lifestyle.LifestyleGrade;
 import de.shalorian.chummer.model.character.lifestyle.LifestyleLevel;
+import de.shalorian.chummer.model.character.lifestyle.LifestyleQualityData;
+import de.shalorian.chummer.model.character.lifestyle.LifestyleQualityDataLoader;
 import de.shalorian.chummer.model.character.magic.SpellData;
 import de.shalorian.chummer.model.character.magic.SpellDataLoader;
 import de.shalorian.chummer.model.character.magic.Tradition;
@@ -72,12 +76,15 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
@@ -220,6 +227,14 @@ public class CharacterStore {
     data.lifestyle = new LifestyleEntry(lifestyle.getLevel().name(), lifestyle.getMonths(),
         lifestyle.getMissedMonths(), lifestyle.getDebt());
     data.lifestyle.gmFreeNuyen = lifestyle.getGmFreeNuyen();
+    data.lifestyle.roommates = lifestyle.getRoommates();
+    if (lifestyle.isAdvanced()) {
+      data.lifestyle.advanced = true;
+      data.lifestyle.grades = gradeNames(lifestyle::getGrade);
+      data.lifestyle.qualities = lifestyle.getQualities().stream().map(LifestyleQualityData::name).toList();
+      Map<LifestyleCategory, LifestyleGrade> before = lifestyle.getGradesBeforeArrears();
+      data.lifestyle.gradesBeforeArrears = before == null ? null : gradeNames(before::get);
+    }
     RuleOptions rules = character.getRuleOptions();
     data.rules = new RuleOptionsEntry(rules.isLimbArmorAverage(), rules.isLateAwakening(),
         rules.isMissedLifestylePayments(), rules.isDecoupleAtCreation(), List.copyOf(rules.getExtraBooks()));
@@ -828,6 +843,18 @@ public class CharacterStore {
     lifestyle.setMonths(Math.max(Lifestyle.MIN_MONTHS, data.lifestyle.months));
     lifestyle.restoreArrears(data.lifestyle.missedMonths, data.lifestyle.debt);
     lifestyle.setGmFreeNuyen(data.lifestyle.gmFreeNuyen);
+    lifestyle.setRoommates(Math.max(0, data.lifestyle.roommates));
+    if (data.lifestyle.advanced) {
+      List<LifestyleQualityData> qualities = new ArrayList<>();
+      for (String name : data.lifestyle.qualities) {
+        LifestyleQualityData quality = LifestyleQualityDataLoader.findByName(name);
+        if (quality != null) {
+          qualities.add(quality);
+        }
+      }
+      lifestyle.restoreAdvanced(grades(data.lifestyle.grades), qualities,
+          data.lifestyle.gradesBeforeArrears == null ? null : grades(data.lifestyle.gradesBeforeArrears));
+    }
   }
 
   private static void applyRuleOptions(@NonNull Character character, @NonNull CharacterData data) {
@@ -1027,6 +1054,32 @@ public class CharacterStore {
     if (network != null && contact.getKind() == ContactKind.VIRTUAL) {
       contact.setNetworkType(network);
     }
+  }
+
+  /** Stufen je Kategorie als Namen für die Datei. */
+  private static @NonNull Map<String, String> gradeNames(
+      @NonNull Function<LifestyleCategory, @Nullable LifestyleGrade> grade) {
+    Map<String, String> names = new LinkedHashMap<>();
+    for (LifestyleCategory category : LifestyleCategory.values()) {
+      LifestyleGrade value = grade.apply(category);
+      if (value != null) {
+        names.put(category.name(), value.name());
+      }
+    }
+    return names;
+  }
+
+  /** Stufen je Kategorie aus der Datei; unbekannte Namen werden übergangen. */
+  private static @NonNull Map<LifestyleCategory, LifestyleGrade> grades(@NonNull Map<String, String> names) {
+    Map<LifestyleCategory, LifestyleGrade> grades = new EnumMap<>(LifestyleCategory.class);
+    names.forEach((category, grade) -> {
+      LifestyleCategory c = enumOrNull(LifestyleCategory.class, category);
+      LifestyleGrade g = enumOrNull(LifestyleGrade.class, grade);
+      if (c != null && g != null) {
+        grades.put(c, g);
+      }
+    });
+    return grades;
   }
 
   /** Enum-Wert zum Namen aus der Datei, {@code null} bei unbekanntem Namen. */

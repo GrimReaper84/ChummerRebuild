@@ -11,10 +11,11 @@ import org.jspecify.annotations.NonNull;
 /**
  * Hinweise der Status-Übersicht: was am Charakter gerade nicht stimmt. Bei der Erschaffung überzogene BP oder
  * überzogenes Ressourcengeld, Essenz auf 0 oder darunter (GRW S. 111), Gaben bzw. Handicaps über 35 GP und ein nicht
- * ausgeschöpfter Wechselbalg-Rahmen (RK S. 78), in beiden Modi überzogene Kraftpunkte, gesperrte Grade und Foki eines
- * Drakes (RK S. 79) und ein Initiations- bzw. Wandlungsgrad über dem wirksamen Magie- bzw. Resonanzwert sowie Geister und Sprites, die nicht mehr
- * den Regeln entsprechen ({@code Spirits#getProblems}), und Foki über den Grenzen von Magie bzw. Logik
- * ({@code Foci#getProblems}), dazu Einträge aus abgeschalteten Regelwerken (ADR-061).
+ * ausgeschöpfter Wechselbalg-Rahmen (RK S. 78). In beiden Modi ein Lebensstil über den SIN-Grenzen (RK S. 168),
+ * überzogene Kraftpunkte, gesperrte Grade und Foki eines Drakes (RK S. 79), ein Initiations- bzw. Wandlungsgrad über
+ * dem wirksamen Magie- bzw. Resonanzwert, Geister und Sprites, die nicht mehr den Regeln entsprechen
+ * ({@code Spirits#getProblems}), Foki über den Grenzen von Magie bzw. Logik ({@code Foci#getProblems}) und Einträge
+ * aus abgeschalteten Regelwerken (ADR-061).
  */
 public final class StatusHints {
 
@@ -37,6 +38,7 @@ public final class StatusHints {
       }
       hints.addAll(character.getQualityProblems());
     }
+    hints.addAll(character.getLifestyleSinHints());
     String adeptProblem = character.getAdeptPowers().getProblem();
     if (adeptProblem != null) {
       hints.add(adeptProblem);

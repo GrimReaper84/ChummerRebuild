@@ -72,6 +72,7 @@ class VehicleDataLoaderTest {
   @Test
   void matchesGrwVehicleTableExactly() {
     List<String> actual = VehicleDataLoader.getAllVehicles().values().stream()
+        .filter(v -> "SR4".equals(v.source()))
         .map(VehicleDataLoaderTest::row)
         .toList();
     assertEquals(GRW_TABLE, actual);
@@ -159,5 +160,18 @@ class VehicleDataLoaderTest {
     for (VehicleData data : VehicleDataLoader.getAllVehicles().values()) {
       assertTrue(data.includedMounts() <= data.body() / 3, data.name());
     }
+  }
+
+  /** Haushaltsdrohnen (RK S. 159, am Seitenbild) und Renraku Infiltrator (S. 38). */
+  @Test
+  void runnerCompendiumDrones() {
+    List<String> rows = VehicleDataLoader.getAllVehicles().values().stream()
+        .filter(v -> "RC".equals(v.source())).map(VehicleDataLoaderTest::row).toList();
+    assertEquals(List.of(
+        "Renraku Infiltrator (Mikro) | Drohnen | +1 | 2/10 | 10 | 3 | 0 | 0 | 1 | 12V | 3000",
+        "BusyBuddy (Klein) | Drohnen | 0 | 5/15 | 15 | 1 | 2 | 0 | 2 | 2 | 2000",
+        "Horizon LeafMan (Mittel) | Drohnen | 0 | 3/10 | 10 | 3 | 2 | 1 | 3 | 2 | 4000",
+        "Aztechnology SafeNSound (Klein) | Drohnen | 0 | 5/20 | 40 | 2 | 2 | 1 | 3 | 2 | 3500",
+        "GM Mr. Fix-It 2071 (Mittel) | Drohnen | 0 | 5/15 | 15 | 3 | 3 | 2 | 3 | 4 | 6000"), rows);
   }
 }

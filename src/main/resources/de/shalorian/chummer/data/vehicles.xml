@@ -678,4 +678,98 @@
         <source>SR4</source>
         <page>397</page>
     </item>
+
+    <!-- ── Runner-Kompendium: Haushaltsdrohnen (Tabelle S. 159, am Seitenbild; ohne Handling-Angabe → 0) und
+         Renraku Infiltrator (Tabelle S. 38). Gerätestufe und Haushalts-Autosofts nur in der Notiz (keine GRW-Autosofts). ── -->
+    <item>
+        <name>Renraku Infiltrator (Mikro)</name>
+        <category>Drohnen</category>
+        <skill>Flugzeuge</skill>
+        <handling>1</handling>
+        <accel>2/10</accel>
+        <speed>10</speed>
+        <pilot>3</pilot>
+        <body>0</body>
+        <armor>0</armor>
+        <sensor>1</sensor>
+        <avail>12</avail>
+        <legality>V</legality>
+        <cost>3000</cost>
+        <gear>Sensorpaket (Hand/Minidrohne)</gear>
+        <note>Fliegt zur nächsten Magnetquelle und stört ein MAD-System: dessen Stufe −2; nach 5 Minuten neu aufladen (RK S. 37).</note>
+        <source>RC</source>
+        <page>38</page>
+    </item>
+    <item>
+        <name>BusyBuddy (Klein)</name>
+        <category>Drohnen</category>
+        <skill>Bodenfahrzeuge</skill>
+        <handling>0</handling>
+        <accel>5/15</accel>
+        <speed>15</speed>
+        <pilot>1</pilot>
+        <body>2</body>
+        <armor>0</armor>
+        <sensor>2</sensor>
+        <avail>2</avail>
+        <cost>2000</cost>
+        <gear>Sensorpaket (Stationär/kleine Drohne)</gear>
+        <note>Reinigungsdrohne mit Gleisketten; Gerätestufe 2; Teleskoparme und Reinigungstanks (RK S. 159).</note>
+        <source>RC</source>
+        <page>159</page>
+    </item>
+    <item>
+        <name>Horizon LeafMan (Mittel)</name>
+        <category>Drohnen</category>
+        <skill>Bodenfahrzeuge</skill>
+        <handling>0</handling>
+        <accel>3/10</accel>
+        <speed>10</speed>
+        <pilot>3</pilot>
+        <body>2</body>
+        <armor>1</armor>
+        <sensor>3</sensor>
+        <avail>2</avail>
+        <cost>4000</cost>
+        <gear>Sensorpaket (Mittlere Drohne)</gear>
+        <note>Vierrädrige Gartendrohne; Gerätestufe 3; Mähwerk, Heckenschere, Zerstäuber; Autosofts Gartenarbeit 3 und Schädlingsbekämpfung 1 (RK S. 159/160).</note>
+        <source>RC</source>
+        <page>159</page>
+    </item>
+    <item>
+        <name>Aztechnology SafeNSound (Klein)</name>
+        <category>Drohnen</category>
+        <skill>Bodenfahrzeuge</skill>
+        <handling>0</handling>
+        <accel>5/20</accel>
+        <speed>40</speed>
+        <pilot>2</pilot>
+        <body>2</body>
+        <armor>1</armor>
+        <sensor>3</sensor>
+        <avail>2</avail>
+        <cost>3500</cost>
+        <gear>Sensorpaket (Stationär/kleine Drohne)</gear>
+        <note>Sicherheitsdrohne auf Rädern: erkennt Feuer, Rauch und Notfälle, alarmiert Hilfe; Gerätestufe 3; Autosofts Feuerbekämpfung 2 und Erste Hilfe 2 (RK S. 160).</note>
+        <source>RC</source>
+        <page>159</page>
+    </item>
+    <item>
+        <name>GM Mr. Fix-It 2071 (Mittel)</name>
+        <category>Drohnen</category>
+        <skill>Bodenfahrzeuge</skill>
+        <handling>0</handling>
+        <accel>5/15</accel>
+        <speed>15</speed>
+        <pilot>3</pilot>
+        <body>3</body>
+        <armor>2</armor>
+        <sensor>3</sensor>
+        <avail>4</avail>
+        <cost>6000</cost>
+        <gear>Sensorpaket (Mittlere Drohne)</gear>
+        <note>Heimwerkerdrohne mit mechanischen Armen (Stärke 4) und Werkzeugkiste; Gerätestufe 3; Autosoft Bauen/Reparieren 3 (RK S. 160).</note>
+        <source>RC</source>
+        <page>159</page>
+    </item>
 </vehicles>

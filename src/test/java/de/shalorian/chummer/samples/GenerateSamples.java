@@ -3,6 +3,12 @@ package de.shalorian.chummer.samples;
 import de.shalorian.chummer.model.character.Character;
 import de.shalorian.chummer.model.character.Contact;
 import de.shalorian.chummer.model.character.contact.ContactKind;
+import de.shalorian.chummer.model.character.lifestyle.Lifestyle;
+import de.shalorian.chummer.model.character.lifestyle.LifestyleArrears;
+import de.shalorian.chummer.model.character.lifestyle.LifestyleCategory;
+import de.shalorian.chummer.model.character.lifestyle.LifestyleGrade;
+import de.shalorian.chummer.model.character.lifestyle.LifestyleLevel;
+import de.shalorian.chummer.model.character.lifestyle.LifestyleQualityDataLoader;
 import de.shalorian.chummer.model.character.contact.Enemy;
 import de.shalorian.chummer.model.character.contact.GroupModifier;
 import de.shalorian.chummer.model.character.contact.NetworkType;
@@ -75,6 +81,7 @@ public final class GenerateSamples {
     samples.put("metavariante-haruman", metavariant());
     samples.put("wechselbalg-drake", changelingDrake());
     samples.put("connections-feinde", connectionsAndEnemies());
+    samples.put("lebensstil-erweitert", advancedLifestyle());
     return samples;
   }
 
@@ -255,6 +262,31 @@ public final class GenerateSamples {
     c.addEnemy("Ex-Partner", null).setEnmity(2);
     c.addQuality(Objects.requireNonNull(QualityDataLoader.findByName("Vendetta")), false);
     c.setNativeLanguage("Italienisch");
+    return c;
+  }
+
+  /**
+   * Hackerin mit erweitertem Lebensstil (RK S. 160–173): Kategorien wie Mitzy (12 LP), Lebensstilgaben, zwei
+   * Mitbewohner, nach Abschluss ein nicht voll bezahlter Monat mit Schuld (ADR-077).
+   */
+  private static Character advancedLifestyle() {
+    Character c = new Character("Lebensstil erweitert", MetatypeDataLoader.find("Mensch"));
+    c.getRuleOptions().setBookEnabled("RC", true);
+    c.getRuleOptions().setMissedLifestylePayments(true);
+    Lifestyle lifestyle = c.getEquipment().getLifestyle();
+    lifestyle.setLevel(LifestyleLevel.MIDDLE);
+    lifestyle.setAdvanced(true);
+    lifestyle.setGrade(LifestyleCategory.COMFORT, LifestyleGrade.SQUATTER);
+    lifestyle.setGrade(LifestyleCategory.NEIGHBORHOOD, LifestyleGrade.LOW);
+    for (String name : List.of("Freier Matrixzugang", "Fluchtweg", "Neugierige Nachbarn")) {
+      lifestyle.addQuality(Objects.requireNonNull(LifestyleQualityDataLoader.findByName(name), name));
+    }
+    lifestyle.setRoommates(2);
+    c.setNativeLanguage("Englisch");
+    c.setNuyenBP(10);
+    c.finalizeCreation(10, DATE);
+    LifestyleArrears arrears = lifestyle.arrearsOutcome(2_000);
+    c.lapseLifestyleMonth(arrears, Map.of(LifestyleCategory.ENTERTAINMENT, LifestyleGrade.LOW));
     return c;
   }
 

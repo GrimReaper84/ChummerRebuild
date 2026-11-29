@@ -99,7 +99,7 @@ public record SheetContent(
         bio.getPortrait(),
         List.of(new SheetField("Metatyp", c.getMetatype().name()), new SheetField("Alter", bio.getAge()),
             new SheetField("Geschlecht", bio.getSex()),
-            new SheetField("Lebensstil", c.getEquipment().getLifestyle().getLevel().getDisplayName())),
+            new SheetField("Lebensstil", lifestyleText(c))),
         List.of(new SheetField("Karma gesamt", Numbers.integer(c.getKarmaTotal())),
             new SheetField("Karma aktuell", ""), new SheetField("Nuyen", "")),
         List.of(new SheetField("Straßenruf", Numbers.integer(c.getStreetCred().value())),
@@ -383,5 +383,16 @@ public record SheetContent(
     return Stream.of(bio.getConcept(), bio.getBackground(), bio.getNotes())
         .filter(text -> !text.isBlank())
         .toList();
+  }
+
+  /**
+   * GRW-Stufe, beim erweiterten Lebensstil mit LP und Monatskosten (RK S. 160), z.B. „Unterschicht, 12 LP (3.200 ¥)“.
+   * Die einzelnen Kategorien passen nicht in das Feld des Bogens.
+   */
+  private static @NonNull String lifestyleText(@NonNull Character c) {
+    var lifestyle = c.getEquipment().getLifestyle();
+    String level = lifestyle.getLevel().getDisplayName();
+    return lifestyle.isAdvanced() ? "%s, %s LP (%s)".formatted(level, Numbers.integer(lifestyle.getPoints()),
+        Numbers.nuyen(lifestyle.getMonthlyCost())) : level;
   }
 }

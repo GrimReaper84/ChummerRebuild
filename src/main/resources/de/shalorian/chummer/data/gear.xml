@@ -2759,4 +2759,92 @@
         <source>SR4</source>
         <page>395</page>
     </item>
+
+    <!-- ── Runner-Kompendium: Grenz- und Sicherheitskontrollen überwinden (RK S. 37-38, Tabelle S. 38 am Seitenbild).
+         Post-Mortem-Modifikationen und MDA-Subdermalschicht fehlen, weil es keine Cybergliedmaßen gibt (ADR-048). ── -->
+    <item>
+        <name>Rauscher</name>
+        <category>Anti-MAD-Systeme</category>
+        <avail>16</avail>
+        <legality>V</legality>
+        <cost>3000</cost>
+        <note>Naniten verklumpen an den Magnetpolen eines MAD-Systems und senken dessen Stufe dauerhaft um 3, bis sie entfernt sind (RK S. 37).</note>
+        <source>RC</source>
+        <page>38</page>
+    </item>
+    <item>
+        <name>Störsender (Einweg)</name>
+        <category>Anti-MAD-Systeme</category>
+        <rating>1-6</rating>
+        <avail>Rating * 6</avail>
+        <legality>V</legality>
+        <cost>Rating * 500</cost>
+        <note>Kugel, die einmal kurz stört und dann durchbrennt: senkt alle MAD-Systeme im Umkreis von 10 m um ihre Stufe (RK S. 37).</note>
+        <source>RC</source>
+        <page>38</page>
+    </item>
+    <item>
+        <name>Störsender (Handgerät)</name>
+        <category>Anti-MAD-Systeme</category>
+        <rating>1-6</rating>
+        <avail>Rating * 6</avail>
+        <legality>V</legality>
+        <cost>Rating * 500</cost>
+        <note>Gerichteter Störer: senkt ein MAD-System in Sichtlinie (bis 10 m) um seine Stufe, danach 3 Minuten Aufladen (RK S. 37/38).</note>
+        <source>RC</source>
+        <page>38</page>
+    </item>
+    <item>
+        <name>Ares Niederintensitäts-Laser</name>
+        <category>Chemsniffer-Abwehr</category>
+        <avail>7</avail>
+        <legality>E</legality>
+        <cost>1250</cost>
+        <note>Verbrennt chemische Rückstände außen an Behältern: halbiert alle Modifikatoren für chemische Detektoren durch große Mengen (RK S. 38).</note>
+        <source>RC</source>
+        <page>38</page>
+    </item>
+    <item>
+        <name>NanoCleanser</name>
+        <category>Chemsniffer-Abwehr</category>
+        <avail>15</avail>
+        <legality>E</legality>
+        <cost>3500</cost>
+        <note>Spraydose (Preis je Dose) mit 5 Anwendungen; Naniten beseitigen Rückstände wie Sprengstoff, Drogen oder DNA auf je einem Quadratmeter (RK S. 38).</note>
+        <source>RC</source>
+        <page>38</page>
+    </item>
+    <item>
+        <name>Vakuumversiegler</name>
+        <category>Chemsniffer-Abwehr</category>
+        <rating>1-6</rating>
+        <avail>2</avail>
+        <cost>Rating * 100</cost>
+        <note>Versiegelt bis Stufe × 2 kg Material luftdicht in Plastik, etwa gegen chemische Scanner (RK S. 38).</note>
+        <source>RC</source>
+        <page>38</page>
+    </item>
+    <item>
+        <name>MDA-Auskleidung</name>
+        <category>Magnetdiffusionsabschirmung</category>
+        <avail>8</avail>
+        <legality>V</legality>
+        <cost>500</cost>
+        <note>Kleidet Behälter oder Fächer aus und schirmt den Inhalt gegen MAD-Scanner ab; Preis je 10 cm², Menge = Anzahl der 10-cm²-Stücke (RK S. 38).</note>
+        <source>RC</source>
+        <page>38</page>
+    </item>
+    <item>
+        <name>MDA-Ummantelung</name>
+        <category>Magnetdiffusionsabschirmung</category>
+        <rating>1-3</rating>
+        <avail>Rating * 5</avail>
+        <legality>V</legality>
+        <cost>Rating * 300</cost>
+        <unit>m²</unit>
+        <note>Hülle für einzelne Gegenstände: Mindestwurf der Scannerprobe + Stufe; klobig, Wahrnehmung +1 Würfel je Stufe zum Bemerken; Preis je m² (RK S. 38).</note>
+        <source>RC</source>
+        <page>38</page>
+    </item>
+
 </gear>

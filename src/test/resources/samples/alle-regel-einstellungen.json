@@ -820,7 +820,12 @@
     "level" : "HIGH",
     "months" : 1,
     "missedMonths" : 0,
-    "debt" : 0
+    "debt" : 0,
+    "advanced" : false,
+    "grades" : { },
+    "qualities" : [ ],
+    "roommates" : 0,
+    "gradesBeforeArrears" : null
   },
   "reputation" : {
     "streetCredBonus" : 0,

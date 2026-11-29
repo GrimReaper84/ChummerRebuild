@@ -109,16 +109,30 @@ public final class StreetGearTabBuilder {
     }
   }
 
+  /** Der erweiterte Teil (RK S. 160–172) samt Mitbewohnern, je Aufbau neu für genau diesen Charakter. */
+  private @NonNull LifestyleAdvancedSection advanced(@NonNull Character character) {
+    return new LifestyleAdvancedSection(host, () -> onLifestyleChanged(character));
+  }
+
   private void fillLifestyleInCreationMode(@NonNull MigPane grid, @NonNull Character character) {
     Lifestyle lifestyle = character.getEquipment().getLifestyle();
     LifestyleLevel level = lifestyle.getLevel();
-    addLifestyleRow(grid, 0, "Stufe:", buildLifestyleLevelBox(character));
-    addLifestyleRow(grid, 1, "Monate im Voraus:", buildLifestyleMonthsStepper(character));
-    addLifestyleCostRows(grid, 2, character);
-    addLifestyleRow(grid, 4, "Startkapital-Wurf:", new Label(
-        level.getDice() + "W6 × " + SpendCurrency.NUYEN.formatAmount(level.getMultiplier())));
+    LifestyleAdvancedSection section = advanced(character);
+    int row = section.addModeRow(grid, 0, character);
+    if (lifestyle.isAdvanced()) {
+      row = section.addAdvancedRows(grid, row, character);
+    } else {
+      addLifestyleRow(grid, row++, "Stufe:", buildLifestyleLevelBox(character));
+    }
+    addLifestyleRow(grid, row++, "Monate im Voraus:", buildLifestyleMonthsStepper(character));
+    row = section.addRoommatesRow(grid, row, character);
+    addLifestyleCostRows(grid, row, character);
+    row += 2;
+    addLifestyleRow(grid, row++, "Startkapital-Wurf:", new Label((lifestyle.isAdvanced()
+        ? level.getDisplayName() + ": " : "") + level.getDice() + "W6 × "
+        + SpendCurrency.NUYEN.formatAmount(level.getMultiplier())));
     if (character.getDebtStartingNuyen() > 0) {
-      addLifestyleRow(grid, 5, "Verschuldet:", new Label("+%s Startgeld, Schulden ab Abschluss %s".formatted(
+      addLifestyleRow(grid, row, "Verschuldet:", new Label("+%s Startgeld, Schulden ab Abschluss %s".formatted(
           Numbers.nuyen(character.getDebtStartingNuyen()), Numbers.nuyen(character.getQualityDebt()))));
     }
     addLifestyleHint("Die Stufe bestimmt beim Abschluss den Startkapital-Wurf; nicht ausgegebene "
@@ -153,6 +167,89 @@ public final class StreetGearTabBuilder {
   private void fillLifestyleInCareerMode(@NonNull MigPane grid, @NonNull Character character) {
     Lifestyle lifestyle = character.getEquipment().getLifestyle();
     LifestyleLevel current = lifestyle.getLevel();
+    LifestyleAdvancedSection section = advanced(character);
+    boolean funded = lifestyle.isFunded();
+    int row = 0;
+    if (lifestyle.isAdvanced()) {
+      row = section.addAdvancedRows(grid, row, character);
+    } else {
+      addLifestyleRow(grid, row++, "Stufe:", buildCareerLevelRow(character));
+    }
+
+    Button pay = new Button("Monat bezahlen");
+    pay.getStyleClass().add(STYLE_BTN_SECONDARY);
+    pay.setDisable(lifestyle.getMonthlyCost() == 0 && !funded);
+    pay.setOnAction(_ -> {
+      String label = "Lebensstil " + (lifestyle.isAdvanced() ? lifestyle.getPoints() + " LP" : current.getDisplayName())
+          + " (Monat " + (lifestyle.getMonths() + 1) + ")"
+          + interestText(character);
+      if (!host.services().nuyenChargeFailed(character, LogCategory.LIFESTYLE, label, lifestyle.getMonthlyCost())) {
+        character.payLifestyleMonth();
+        onLifestyleChanged(character);
+      }
+    });
+    if (funded) {
+      blockForTrustFund(pay);
+    }
+    HBox monthsRow = new HBox(8, new Label(String.valueOf(lifestyle.getMonths())), pay);
+    monthsRow.setAlignment(Pos.CENTER_LEFT);
+    addLifestyleRow(grid, row++, "Bezahlte Monate:", monthsRow);
+    row = section.addRoommatesRow(grid, row, character);
+    addLifestyleCostRows(grid, row, character);
+    row += 2;
+    if (character.getQualityDebt() > 0) {
+      addQualityDebtRow(grid, row++, character);
+    }
+    addTrustFundHint(character);
+    if (!character.getRuleOptions().isMissedLifestylePayments()) {
+      addLifestyleHint("Versäumte Zahlungen regelt der Spielleiter (GRW S. 312).");
+      return;
+    }
+    Button skip = new Button(lifestyle.isAdvanced() ? "Nicht voll bezahlt" : "Monat aussetzen");
+    skip.getStyleClass().add(STYLE_BTN_SECONDARY);
+    skip.setDisable(lifestyle.getMonthlyCost() == 0 && !funded);
+    skip.setOnAction(_ -> {
+      if (lifestyle.isAdvanced()) {
+        section.openArrearsDialog(character, interestText(character));
+      } else {
+        skipLifestyleMonth(character);
+      }
+    });
+    if (funded) {
+      blockForTrustFund(skip);
+    }
+    monthsRow.getChildren().add(skip);
+    if (lifestyle.getMissedMonths() > 0) {
+      addLifestyleRow(grid, row++, "Rückstand:", new Label(lifestyle.getMissedMonths() + " Monat"
+          + (lifestyle.getMissedMonths() == 1 ? "" : "e") + " in Folge"));
+    }
+    if (lifestyle.getDebt() > 0) {
+      Button payDebt = new Button("Schulden tilgen");
+      payDebt.getStyleClass().add(STYLE_BTN_SECONDARY);
+      if (lifestyle.getGradesBeforeArrears() != null) {
+        payDebt.setTooltip(new Tooltip("Stellt den Lebensstil von vor dem Verzug wieder her (RK S. 168)"));
+      }
+      payDebt.setOnAction(_ -> {
+        if (!host.services().nuyenChargeFailed(character, LogCategory.LIFESTYLE, "Schulden aus Lebensstil getilgt",
+            lifestyle.getDebt())) {
+          lifestyle.payDebt();
+          onLifestyleChanged(character);
+        }
+      });
+      HBox debtRow = new HBox(8, new Label(Numbers.nuyen(lifestyle.getDebt())), payDebt);
+      debtRow.setAlignment(Pos.CENTER_LEFT);
+      addLifestyleRow(grid, row, "Schulden:", debtRow);
+    }
+    addLifestyleHint(lifestyle.isAdvanced()
+        ? "„Nicht voll bezahlt“ folgt RK S. 168: unbezahlte LP × 2 Würfel, jeder Erfolg senkt den Lebensstil um 1 LP."
+        : "„Monat aussetzen“ würfelt nach GRW S. 312: Ein Wurf bis zur Zahl der ausgesetzten Monate in "
+        + "Folge senkt den Lebensstil um eine Stufe, ein Monat der alten Stufe wird Schuld.");
+  }
+
+  /** Stufenauswahl mit „Stufe wechseln“ (einfacher Lebensstil, Karriere): bucht den ersten Monat der neuen Stufe. */
+  private @NonNull HBox buildCareerLevelRow(@NonNull Character character) {
+    Lifestyle lifestyle = character.getEquipment().getLifestyle();
+    LifestyleLevel current = lifestyle.getLevel();
     ComboBox<LifestyleLevel> levelBox = new ComboBox<>();
     levelBox.getItems().setAll(LifestyleLevel.values());
     levelBox.setConverter(new LifestyleLevelStringConverter());
@@ -182,63 +279,7 @@ public final class StreetGearTabBuilder {
     }
     HBox levelRow = new HBox(8, levelBox, change);
     levelRow.setAlignment(Pos.CENTER_LEFT);
-    addLifestyleRow(grid, 0, "Stufe:", levelRow);
-
-    Button pay = new Button("Monat bezahlen");
-    pay.getStyleClass().add(STYLE_BTN_SECONDARY);
-    pay.setDisable(lifestyle.getMonthlyCost() == 0 && !funded);
-    pay.setOnAction(_ -> {
-      String label = "Lebensstil " + current.getDisplayName() + " (Monat " + (lifestyle.getMonths() + 1) + ")"
-          + interestText(character);
-      if (!host.services().nuyenChargeFailed(character, LogCategory.LIFESTYLE, label, lifestyle.getMonthlyCost())) {
-        character.payLifestyleMonth();
-        onLifestyleChanged(character);
-      }
-    });
-    if (funded) {
-      blockForTrustFund(pay);
-    }
-    HBox monthsRow = new HBox(8, new Label(String.valueOf(lifestyle.getMonths())), pay);
-    monthsRow.setAlignment(Pos.CENTER_LEFT);
-    addLifestyleRow(grid, 1, "Bezahlte Monate:", monthsRow);
-    addLifestyleCostRows(grid, 2, character);
-    if (character.getQualityDebt() > 0) {
-      addQualityDebtRow(grid, character);
-    }
-    addTrustFundHint(character);
-    if (!character.getRuleOptions().isMissedLifestylePayments()) {
-      addLifestyleHint("Versäumte Zahlungen regelt der Spielleiter (GRW S. 312).");
-      return;
-    }
-    Button skip = new Button("Monat aussetzen");
-    skip.getStyleClass().add(STYLE_BTN_SECONDARY);
-    skip.setDisable(lifestyle.getMonthlyCost() == 0 && !funded);
-    skip.setOnAction(_ -> skipLifestyleMonth(character));
-    if (funded) {
-      blockForTrustFund(skip);
-    }
-    monthsRow.getChildren().add(skip);
-    int row = 5;
-    if (lifestyle.getMissedMonths() > 0) {
-      addLifestyleRow(grid, row++, "Rückstand:", new Label(lifestyle.getMissedMonths() + " Monat"
-          + (lifestyle.getMissedMonths() == 1 ? "" : "e") + " in Folge"));
-    }
-    if (lifestyle.getDebt() > 0) {
-      Button payDebt = new Button("Schulden tilgen");
-      payDebt.getStyleClass().add(STYLE_BTN_SECONDARY);
-      payDebt.setOnAction(_ -> {
-        if (!host.services().nuyenChargeFailed(character, LogCategory.LIFESTYLE, "Schulden aus Lebensstil getilgt",
-            lifestyle.getDebt())) {
-          lifestyle.payDebt();
-          onLifestyleChanged(character);
-        }
-      });
-      HBox debtRow = new HBox(8, new Label(Numbers.nuyen(lifestyle.getDebt())), payDebt);
-      debtRow.setAlignment(Pos.CENTER_LEFT);
-      addLifestyleRow(grid, row, "Schulden:", debtRow);
-    }
-    addLifestyleHint("„Monat aussetzen“ würfelt nach GRW S. 312: Ein Wurf bis zur Zahl der ausgesetzten Monate in "
-        + "Folge senkt den Lebensstil um eine Stufe, ein Monat der alten Stufe wird Schuld.");
+    return levelRow;
   }
 
   /** „; Zinsen Verschuldet +2.250 ¥“ für die Buchung eines Lebensstil-Ereignisses, leer ohne Restschuld. */
@@ -251,14 +292,14 @@ public final class StreetGearTabBuilder {
    * Restschuld aus Verschuldet (RK S. 116) mit Tilgung eines frei wählbaren Betrags; der Zins kommt mit jedem
    * Lebensstil-Ereignis dazu (Monat bezahlen, aussetzen, Stufe wechseln; Nutzerentscheidung 2026-11-29).
    */
-  private void addQualityDebtRow(@NonNull MigPane grid, @NonNull Character character) {
+  private void addQualityDebtRow(@NonNull MigPane grid, int gridRow, @NonNull Character character) {
     Button payDebt = new Button("Tilgen");
     payDebt.getStyleClass().add(STYLE_BTN_SECONDARY);
     payDebt.setTooltip(new Tooltip("Je Lebensstil-Monat kommen 10 % Zinsen dazu (RK S. 116)"));
     payDebt.setOnAction(_ -> askDebtPayment(character));
     HBox row = new HBox(8, new Label(Numbers.nuyen(character.getQualityDebt())), payDebt);
     row.setAlignment(Pos.CENTER_LEFT);
-    addLifestyleRow(grid, 4, "Schulden (Verschuldet):", row);
+    addLifestyleRow(grid, gridRow, "Schulden (Verschuldet):", row);
   }
 
   private void askDebtPayment(@NonNull Character character) {
@@ -361,7 +402,8 @@ public final class StreetGearTabBuilder {
     return box;
   }
 
-  private static void addLifestyleRow(@NonNull MigPane grid, int row, @NonNull String caption,
+  /** Zeile „Beschriftung: Inhalt“ des Lebensstil-Bereichs (auch für {@link LifestyleAdvancedSection}). */
+  static void addLifestyleRow(@NonNull MigPane grid, int row, @NonNull String caption,
       @NonNull Node control) {
     Label captionLabel = new Label(caption);
     captionLabel.getStyleClass().add(STYLE_ATTR_NAME);

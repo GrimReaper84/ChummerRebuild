@@ -39,6 +39,11 @@ import de.shalorian.chummer.model.character.reputation.ReputationScore;
 import de.shalorian.chummer.model.character.quality.CharacterQuality;
 import de.shalorian.chummer.model.character.quality.QualityBonusType;
 import de.shalorian.chummer.model.character.equipment.Availability;
+import de.shalorian.chummer.model.character.lifestyle.Lifestyle;
+import de.shalorian.chummer.model.character.lifestyle.LifestyleArrears;
+import de.shalorian.chummer.model.character.lifestyle.LifestyleCategory;
+import de.shalorian.chummer.model.character.lifestyle.LifestyleGrade;
+import de.shalorian.chummer.model.character.lifestyle.LifestyleQualityData;
 import de.shalorian.chummer.model.character.lifestyle.LifestyleLevel;
 import de.shalorian.chummer.model.character.lifestyle.MissedPaymentResult;
 import de.shalorian.chummer.model.character.quality.QualityData;
@@ -128,6 +133,12 @@ public class Character {
   private static final String PERCEPTION_SKILL = "Wahrnehmung";
   /** Sperrgründe metagenetischer Gaben bzw. Handicaps (RK S. 117, 124). */
   private static final String DRAKE_GROUP = "Drake";
+  private static final String SIN_HUMAN_GROUP = "SIN-Mensch";
+  /** Kürzel des Runner-Kompendiums in {@code books.xml}. */
+  private static final String RUNNER_COMPENDIUM = "RC";
+  private static final String FAKE_SIN = "Gefälschte SIN";
+  /** Höchste LP-Summe eines Lebensstils ohne SIN (RK S. 168). */
+  private static final int MAX_LIFESTYLE_POINTS_WITHOUT_SIN = 7;
   private static final String VENDETTA_REASON = "Erfordert einen Feind mit Feindschaftsstufe 4 oder mehr (RK S. 115)";
   /** Mindest-Feindschaftsstufe für Vendetta (RK S. 115). */
   private static final int VENDETTA_MIN_ENMITY = 4;
@@ -1248,6 +1259,68 @@ public class Character {
   /** Wechselt im Karrieremodus die Lebensstilstufe (erster Monat bezahlt) und schlägt den Monatszins auf. */
   public void changeLifestyleLevel(@NonNull LifestyleLevel level) {
     equipment.getLifestyle().changeLevel(level);
+    addQualityDebtInterest();
+  }
+
+  /**
+   * Warum Modus, Kategorien und Lebensstilgaben gerade fest sind, oder {@code null}: ein Treuhandfonds legt den
+   * Lebensstil auf seiner Stufe fest (RK S. 107).
+   */
+  public @Nullable String getLifestyleLockReason() {
+    return equipment.getLifestyle().isFunded() ? "Ein Treuhandfonds legt den Lebensstil fest (RK S. 107)" : null;
+  }
+
+  /**
+   * Hinweise zu SIN und Lebensstil (RK S. 168), nur mit Runner-Kompendium und ohne Handicap SIN-Mensch: ohne gefälschte
+   * SIN höchstens {@value #MAX_LIFESTYLE_POINTS_WITHOUT_SIN} LP; mit gefälschter SIN der Stufe s jede Kategorie
+   * höchstens s + 1 LP (maßgeblich ist die höchste Stufe). Nur Hinweis, keine Sperre.
+   */
+  public @NonNull List<String> getLifestyleSinHints() {
+    boolean legalSin = qualities.stream().anyMatch(q -> SIN_HUMAN_GROUP.equals(q.data().rules().group()));
+    if (!ruleOptions.isBookEnabled(RUNNER_COMPENDIUM) || legalSin) {
+      return List.of();
+    }
+    Lifestyle lifestyle = equipment.getLifestyle();
+    int fakeSin = equipment.getGear().stream().filter(g -> FAKE_SIN.equals(g.getName()))
+        .mapToInt(Gear::getRating).max().orElse(0);
+    if (fakeSin == 0) {
+      return lifestyle.getPoints() > MAX_LIFESTYLE_POINTS_WITHOUT_SIN
+          ? List.of("Ohne SIN höchstens %d LP Lebensstil, gewählt %d LP (RK S. 168)"
+              .formatted(MAX_LIFESTYLE_POINTS_WITHOUT_SIN, lifestyle.getPoints()))
+          : List.of();
+    }
+    List<String> above = Arrays.stream(LifestyleCategory.values())
+        .filter(c -> lifestyle.getGrade(c).getPoints() > fakeSin + 1)
+        .map(LifestyleCategory::getDisplayName).toList();
+    return above.isEmpty() ? List.of() : List.of("Mit gefälschter SIN (Stufe %d) Kategorien höchstens %d LP: %s (RK S. 168)"
+        .formatted(fakeSin, fakeSin + 1, String.join(", ", above)));
+  }
+
+  /** Ändert im Karrieremodus den erweiterten Lebensstil (erster Monat bezahlt) und schlägt den Monatszins auf. */
+  public void changeLifestyleAdvanced(@NonNull Map<LifestyleCategory, LifestyleGrade> grades,
+      @NonNull List<LifestyleQualityData> lifestyleQualities) {
+    equipment.getLifestyle().changeAdvanced(grades, lifestyleQualities);
+    addQualityDebtInterest();
+  }
+
+  /**
+   * Warum die Kategorien bei einem Verzug mit {@code successes} Erfolgen nicht auf diese Zielstufen sinken können, oder
+   * {@code null}: jeder Erfolg kostet 1 LP (RK S. 168), außer der Lebensstil kann nicht weiter sinken.
+   */
+  public @Nullable String getArrearsLoweringProblem(int successes,
+      @NonNull Map<LifestyleCategory, LifestyleGrade> targets) {
+    Lifestyle lifestyle = equipment.getLifestyle();
+    int lost = lifestyle.pointsLostBy(targets);
+    boolean moreLowerable = Arrays.stream(LifestyleCategory.values())
+        .anyMatch(c -> targets.getOrDefault(c, lifestyle.getGrade(c)).lower(c) != null);
+    return lost < successes && moreLowerable
+        ? "Noch %d von %d LP zu senken".formatted(successes - lost, successes) : null;
+  }
+
+  /** Wendet einen nicht voll bezahlten Monat im erweiterten Lebensstil an (RK S. 168) und schlägt den Monatszins auf. */
+  public void lapseLifestyleMonth(@NonNull LifestyleArrears arrears,
+      @NonNull Map<LifestyleCategory, LifestyleGrade> targets) {
+    equipment.getLifestyle().applyArrears(arrears, targets);
     addQualityDebtInterest();
   }
 
@@ -3045,7 +3118,7 @@ public class Character {
     }
     QualityData data = QualityDataLoader.findByName(gift);
     return data == null ? "Aus der Gabe " + gift : "Aus der Gabe %s (%s S. %d)".formatted(gift,
-        "RC".equals(data.source()) ? "RK" : "GRW", data.page());
+        RUNNER_COMPENDIUM.equals(data.source()) ? "RK" : "GRW", data.page());
   }
 
   /**
@@ -3541,6 +3614,11 @@ public class Character {
     }
     equipment.getWeapons().forEach(weapon -> addWeaponSources(weapon, owned));
     equipment.getGear().forEach(gear -> addGearSources(gear, owned));
+    Lifestyle lifestyle = equipment.getLifestyle();
+    if (lifestyle.isAdvanced()) {
+      owned.add(() -> RUNNER_COMPENDIUM); // erweiterter Lebensstil (RK S. 160)
+      owned.addAll(lifestyle.getQualities());
+    }
     for (Vehicle vehicle : equipment.getVehicles()) {
       owned.add(vehicle.getData());
       vehicle.getGear().forEach(gear -> addGearSources(gear, owned));

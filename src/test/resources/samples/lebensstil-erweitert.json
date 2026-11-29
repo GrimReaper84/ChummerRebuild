@@ -1,0 +1,118 @@
+{
+  "name" : "Lebensstil erweitert",
+  "metatype" : "Mensch",
+  "critter" : null,
+  "critterPowers" : [ ],
+  "critterWeaknesses" : [ ],
+  "critterSkills" : { },
+  "created" : true,
+  "nuyenBP" : 0,
+  "qualityDebt" : 0,
+  "physicalDamage" : 0,
+  "stunDamage" : 0,
+  "selectedQualities" : [ ],
+  "attributes" : {
+    "STR" : 1,
+    "AGI" : 1,
+    "LOG" : 1,
+    "BOD" : 1,
+    "WIL" : 1,
+    "CHA" : 1,
+    "INT" : 1,
+    "REA" : 1
+  },
+  "edge" : 2,
+  "edgeBurned" : 0,
+  "edgeSpent" : 0,
+  "magic" : null,
+  "resonance" : null,
+  "skills" : [ ],
+  "knowledgeSkills" : [ {
+    "name" : "Englisch",
+    "category" : "LANGUAGE",
+    "rating" : 0,
+    "nativeLanguage" : true,
+    "specialization" : null
+  } ],
+  "contacts" : [ ],
+  "enemies" : [ ],
+  "decoupledGroups" : [ ],
+  "karmaLog" : [ ],
+  "nuyenLog" : [ {
+    "description" : "Startkapital (Lebensstil Unterschicht)",
+    "amount" : 950,
+    "date" : "2072-03-01",
+    "category" : "START"
+  } ],
+  "biography" : {
+    "alias" : "",
+    "sex" : "",
+    "age" : "",
+    "eyes" : "",
+    "height" : "",
+    "weight" : "",
+    "skin" : "",
+    "hair" : "",
+    "description" : "",
+    "background" : "",
+    "concept" : "",
+    "notes" : "",
+    "playerName" : "",
+    "gameNotes" : "",
+    "portrait" : null
+  },
+  "tradition" : "HERMETIC",
+  "spellNames" : [ ],
+  "complexForms" : [ ],
+  "adeptPowers" : [ ],
+  "adeptMagic" : 0,
+  "initiation" : {
+    "grade" : 0,
+    "techniques" : [ ]
+  },
+  "spirits" : [ ],
+  "gmFreeSpells" : [ ],
+  "cyberware" : [ ],
+  "armor" : [ ],
+  "weapons" : [ ],
+  "gear" : [ ],
+  "vehicles" : [ ],
+  "lifestyle" : {
+    "gmFreeNuyen" : 0,
+    "level" : "LOW",
+    "months" : 1,
+    "missedMonths" : 0,
+    "debt" : 2560,
+    "advanced" : true,
+    "grades" : {
+      "COMFORT" : "SQUATTER",
+      "ENTERTAINMENT" : "LOW",
+      "NECESSITIES" : "MIDDLE",
+      "NEIGHBORHOOD" : "LOW",
+      "SECURITY" : "MIDDLE"
+    },
+    "qualities" : [ "Freier Matrixzugang", "Fluchtweg", "Neugierige Nachbarn" ],
+    "roommates" : 2,
+    "gradesBeforeArrears" : {
+      "COMFORT" : "SQUATTER",
+      "ENTERTAINMENT" : "MIDDLE",
+      "NECESSITIES" : "MIDDLE",
+      "NEIGHBORHOOD" : "LOW",
+      "SECURITY" : "MIDDLE"
+    }
+  },
+  "reputation" : {
+    "streetCredBonus" : 0,
+    "notorietyBonus" : 0,
+    "burnedStreetCred" : 0,
+    "awarenessAdjustment" : 0
+  },
+  "rules" : {
+    "limbArmorAverage" : false,
+    "lateAwakening" : false,
+    "missedLifestylePayments" : true,
+    "decoupleAtCreation" : false,
+    "removeIncludedParts" : false,
+    "books" : [ "RC" ]
+  }
+}

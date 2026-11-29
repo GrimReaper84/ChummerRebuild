@@ -3,8 +3,8 @@ package de.shalorian.chummer.model.character.gear;
 import org.jspecify.annotations.NonNull;
 
 /**
- * Ausrüstungskategorie = Tabelle der Ausrüstungsliste im SR4-Grundregelwerk, in Buchreihenfolge
- * (S. 368–395; die Seite steht je Eintrag in {@code gear.xml}). Der Anzeigename ist die
+ * Ausrüstungskategorie = Tabelle der Ausrüstungsliste im SR4-Grundregelwerk, in Buchreihenfolge; Tabellen aus
+ * Zusatzbänden stehen im passenden Bereich (S. 368–395; die Seite steht je Eintrag in {@code gear.xml}). Der Anzeigename ist die
  * Tabellenüberschrift und zugleich der Wert von {@code <category>} in {@code gear.xml}; wo die
  * Überschrift allein mehrdeutig ist, ist der Bereich vorangestellt ("Elektronik-Zubehör" statt
  * "Zubehör"). Die Zauberformeln stehen im GRW unter "Spruchkategorie".
@@ -53,6 +53,10 @@ public enum GearCategory {
   SECURITY_DEVICES("Sicherheitsgeräte", GearArea.SECURITY),
   MAGLOCK_OPTIONS("Magschloss-Zusätze", GearArea.SECURITY),
   RESTRAINTS("Handschellen", GearArea.SECURITY),
+  // Runner-Kompendium S. 38 (Grenz- und Sicherheitskontrollen überwinden), im Bereich Sicherheit
+  ANTI_MAD("Anti-MAD-Systeme", GearArea.SECURITY),
+  CHEMSNIFFER_DEFENSE("Chemsniffer-Abwehr", GearArea.SECURITY),
+  MAGNETIC_DIFFUSION_SHIELDING("Magnetdiffusionsabschirmung", GearArea.SECURITY),
   BREAKING_AND_ENTERING("Einbruchswerkzeug", GearArea.BREAKING_AND_ENTERING),
   DRUGS("Drogen", GearArea.CHEMICALS_AND_DRUGS),
   CHEMICALS("Chemikalien", GearArea.CHEMICALS_AND_DRUGS),

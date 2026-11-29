@@ -116,6 +116,8 @@
 | Effekte: Außergewöhnliches Attribut, Glück, Talentiert (bis 7, letzter Schritt doppelt), Inkompetenz, Gruppensperren Ungebildet/Ungehobelt/Körperliche Schwäche, Abhängigkeit (Ausgebrannt) Essenz −1 | ✅ | 2026-11-12; seit dem Würfelpool-Feature auch Hohe/Niedrige Schmerztoleranz, Überlebenswille, Astralzugang (Zauberer). Situative Würfelpool- und Matrix-Wirkungen nur als Hinweis |
 | Runner-Kompendium Paket 1: allgemeine Gaben/Handicaps (RK S. 102–116) | ✅ | **2026-11-29** (ADR-073): Buch `RC`, 121 Einträge; Zahlenwirkungen über `QualityModifier` (Fertigkeits- und Wissensboni mit modifiziertem Maximum GRW S. 91, Pools, Analphabet, Blitzreflexe, Knallhart, Zweisprachig, Reiche Eltern, Verschuldet mit Zins, Treuhandfonds, Spezialausrüstung); Karma-Kosten am modifizierten Wert |
 | RK Paket 4: Gruppen- und virtuelle Connections, Feinde, Mafiasoldat, Vendetta (S. 106, 110, 115, 132–141) | ✅ | **2026-11-29** (ADR-076): Art und Modifikatoren mit BP nach modifizierter Stufe, Grenze 14; Feinde als Liste mit Handicap Feind (≤ 25 GP) und Schlechtem Ruf; Mafiasoldat-Connection 8/4 gratis; Vendetta nur mit Feind ab Stufe 4 |
+| RK Paket 5a: erweiterter Lebensstil, Lebensstilgaben, Mitbewohner, SIN-Hinweis, Kleinausrüstung (S. 37–38, 158–173) | ✅ | **2026-11-29** (ADR-077): einfach/erweitert je Charakter, fünf Kategorien mit LP-Kostentabelle, 68 Lebensstilgaben/-handicaps, Verzug nach RK S. 168, Mitbewohner +10 % auch ohne RK, Grenzkontroll-Ausrüstung und Haushaltsdrohnen |
+| RK Paket 5b: mehrere Lebensstile, permanenter Kauf (GRW S. 312, RK S. 167) | ❌ | Plan `docs/plaene/rk_paket5b_lebensstile_permanent_plan.md` |
 | RK: Optionalregeln Connections (variable Stufe, Pflege, Fraktionen, S. 138–141), Beispielconnections | ❌ | Bewusst draußen (Plan Paket 4) |
 | RK Paket 3: Wechselbälger, Ruhende Metagene, Drakes, Latente Dracomorphose (S. 77–81) | ✅ | **2026-11-29** (ADR-075): Wechselbalg-Rahmen außerhalb der 35 GP mit Pflicht beim Abschluss, zulässige GRW-/RK-Einträge (S. 117); Drake außerhalb der 35 GP, Magie 1, Askennen/Astralkampf, ohne Tradition keine Initiation und Foki, Werte der Drake-Gestalt als Hinweis |
 | RK: SURGE und Dracomorphose im Spiel | ❌ | Von Hand im Spielleiter-Modus (Nutzerentscheidung) |
@@ -418,7 +420,7 @@ Stand 2026-11-19, aus den Tabellen oben gezählt (❌ sind überwiegend bewusst 
 
 **Roadmap bis zum ersten Release (Nutzerentscheidung 2026-11-13, Reihenfolge fest; Punkt 9 ergänzt 2026-11-15, ab Punkt 11
 angepasst nach der GRW-Bestandsaufnahme 2026-11-15; Drogen/Toxine/Granaten ans Ende gestellt):** Die Punkte 1–5 der
-README-Roadmap sind erledigt; es folgen:
+README-Roadmap sind erledigt; es folgten (Stand: mit Release 1.0.0 abgeschlossen bis auf das optionale Punkt 15):
 
 6. ✅ **Matrix und Kommlinks (2026-11-13, ADR-054):** Hardware-Aufrüstungen (S. 260/261) und Firewall/System (S. 376), Programme einem
    Kommlink zuordnen, Matrix-Initiative (S. 265/276/279, Abschnitt 16) mit Sim-Modul (Abschnitt 10), Lebende
@@ -450,15 +452,16 @@ README-Roadmap sind erledigt; es folgen:
 17. ✅ **Mehrere Charaktere gleichzeitig öffnen (2026-11-19, ADR-066):** Tabs im Hauptfenster, Stern und Rückfrage
     „Speichern / Verwerfen / Abbrechen“ bei ungespeicherten Änderungen, bereits offene Datei → ihr Tab.
 
-**Release:** Das erste Release (Tag `v1.0.0`) kommt erst, wenn alle Funktionen des Grundregelwerks umgesetzt sind
-(Nutzerentscheidung 2026-11-11); die Release-Technik steht seit ADR-043. Vor dem Tag: erster Lauf von `release.yml` auf
-Windows und macOS (bisher nur Linux lokal gebaut), Installer und portables ZIP einmal von Hand starten, die UI
-nach `docs/beta_checkliste.md` durchklicken (Beta-Menü mit `./gradlew run`).
+**Release 1.0.0 (2026-11-24):** veröffentlicht, als das Grundregelwerk weitgehend umgesetzt war (Release-Technik
+ADR-043). Punkt 15 (Drogen, Toxine, Granaten) bleibt optional offen.
 
-**Nach dem Release:** Als erster Punkt kommt die **Erschaffung mit Karma** statt BP (Nutzerentscheidung 2026-11-19):
-Erschaffungsart im Dialog „Neu“ wählbar, Kosten nach Karma statt BP, eigene Grenzen. Die Regeln stehen im
-Runner-Kompendium (Seiten beim Planen am Buch prüfen), das C#-Original kennt die Erschaffungsart. Dafür muss das
-Buch über die Regelwerk-Auswahl (ADR-061) zuschaltbar sein.
+**Version 1.1 (in Arbeit):** Fertigkeiten-Tab (ADR-072) und das Runner-Kompendium als erster Zusatzband: Pakete 1–4
+und 5a fertig (ADR-073 bis ADR-077), offen Paket 5b (mehrere Lebensstile, permanenter Kauf). Vor dem Tag `v1.1.0`:
+Version in `gradle.properties` hochsetzen, `docs/beta_checkliste.md` (Abschnitte 4a–4e) durchklicken.
+
+**Danach:** die **Erschaffung mit Karma** statt BP (Nutzerentscheidung 2026-11-19): Erschaffungsart im Dialog „Neu“
+wählbar, Kosten nach Karma statt BP, eigene Grenzen. Die Regeln stehen im Runner-Kompendium (Seiten beim Planen am
+Buch prüfen), das C#-Original kennt die Erschaffungsart; das Buch ist seit ADR-073 zuschaltbar.
 
 **Danach (zurückgestellt, Reihenfolge offen):** Fahrzeugkampf-Manöver (Abschnitt 14), Zubehör an
 Fahrzeugwaffen, Lagerorte und Eigennamen für Ausrüstung, Waffen, Rüstung und Fahrzeuge (Abschnitte 13/14),
@@ -471,7 +474,7 @@ Regelwerk-Auswahl (ADR-061; Kandidaten: Waffenmodifikationen, Lebensstil-Ausbaus
   2. Straßenmagie (Traditionen, Mentorgeister, Metamagie, Geasa), 3. Arsenal 2070 (Waffen, Ausrüstung,
   Modifikationen), 4. Vernetzt (Matrix, Echos, Sprites; rückt vor, sobald jemand Hacker spielt), 5. Bodytech; danach
   Parazoologie (mehr Critter in der Vorlagenliste), Fronteinsatz, Parabotanik. Quellen sind die deutschen Ausgaben.
-- **Runner-Kompendium (Stand 2026-11-29, Pakete 1 und 2 fertig, ADR-073/074):** Inventar in `docs/analysen/runners_kompendium_inventar.md` (lokal), Text per
+- **Runner-Kompendium (Stand 2026-11-30, Pakete 1–4 und 5a fertig, ADR-073 bis ADR-077):** Inventar in `docs/analysen/runners_kompendium_inventar.md` (lokal), Text per
   eigener OCR in `docs/rulebooks/runners_kompendium*.txt`, PDF-Seite = Buchseite. Kürzel `RC`. Pakete in dieser
   Reihenfolge: 1. `books.xml`-Eintrag + allgemeine Gaben/Handicaps, 2. Metavarianten mit metagenetischen
   Gaben/Handicaps (holt ADR-047 für RK-Charaktere zurück), 3. Wechselbälger und Drakes, 4. Connections (Gruppen,

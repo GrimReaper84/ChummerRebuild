@@ -580,6 +580,40 @@ erweiterbar. Nutzerentscheidungen 2026-11-29, `docs/plaene/archiv/rk_paket2_meta
 **Warum:** Paket 4 des Runner-Kompendiums. Nutzerentscheidungen 2026-11-29,
 `docs/plaene/archiv/rk_paket4_connections_plan.md`.
 
+### ADR-077: Erweiterter Lebensstil, Lebensstilgaben, Mitbewohner (2026-11-29)
+- **Einfach oder erweitert:** Mit aktivem Runner-Kompendium ist der Lebensstil je Charakter einfach (GRW-Stufe) oder
+  erweitert (RK S. 160–166).
+  - Erweitert gibt es fünf Kategorien (`LifestyleCategory`) mit Stufen (`LifestyleGrade`, Wohngegend zusätzlich
+    Z-Zone/Barrens 0 und Luxus-AAA 7 LP) und Lebensstilgaben (`lifestyle_qualities.xml`, 31 Gaben und 37 Handicaps,
+    S. 169–173).
+  - Die LP-Summe ergibt über `LifestylePoints` (Tabelle S. 160) die Kosten.
+  - `Lifestyle.getLevel()` liefert erweitert die höchste GRW-Stufe, deren LP-Summe die eigene nicht übersteigt.
+    Startkapital, Bogen und Abschluss bleiben so unverändert.
+  - Der Wechsel nach erweitert behält die Kosten; der Wechsel zurück verliert die Lebensstilgaben. Der Modus ist nur
+    bei der Erschaffung wählbar; in der Karriere ändert „Lebensstil ändern“ mit Buchung.
+  - Ein Treuhandfonds legt auch den erweiterten Lebensstil auf seine Stufe fest.
+- **Mitbewohner (beide Modi, GRW S. 312, RK S. 167):** +10 % je Person, addiert mit den Prozenten aus Gaben (Ogermagen).
+- **Zahlungsverzug erweitert (RK S. 168):**
+  - Gezahlter Betrag → gedeckte LP. Bei Prozenten (Mitbewohner, Ogermagen) wird der Betrag erst auf Grundkosten
+    umgerechnet, weil die Tabelle für Grundkosten gilt (das RK regelt das nicht). Unbezahlte LP × 2 Würfel, Vermieter
+    ±2; die Erfolge sind editierbar.
+  - Der Nutzer wählt je Kategorie die neue Stufe, bis jeder Erfolg 1 LP gekostet hat (mehr wegen der Stufensprünge ist
+    erlaubt, weniger nur, wenn nichts mehr tiefer kann); die Lebensstilgaben bleiben.
+  - Der Rest des Monats wird Schuld, die bezahlten Monate bleiben wie beim GRW-Aussetzen. Tilgen stellt die Kategorien
+    von vor dem Verzug wieder her.
+  - Der einfache Modus behält GRW S. 312.
+- **Karriere:** Kategorien und Lebensstilgaben ändern sich mit „Lebensstil ändern“ wie ein Stufenwechsel (erster Monat
+  gebucht). Mitbewohner gelten ab dem nächsten Monat; ihre Änderung steht als Log-Eintrag ohne Betrag (Rückgängig).
+- **SIN-Hinweise (RK S. 168):** Nur Statushinweis, nur mit RK und ohne Handicap SIN-Mensch. Ohne gefälschte SIN
+  höchstens 7 LP; mit gefälschter SIN der Stufe s jede Kategorie höchstens s + 1 LP.
+- **Kleinausrüstung:** Grenzkontroll-Ausrüstung RK S. 38 (drei neue Kategorien im Bereich Sicherheit) sowie die
+  Haushaltsdrohnen (S. 159) und der Renraku Infiltrator (S. 38) stehen mit Quelle RC im Katalog.
+  - Post-Mortem-Modifikationen und die MDA-Subdermalschicht fehlen, weil es keine Cybergliedmaßen gibt (ADR-048).
+  - Die Haushalts-Autosofts stehen nur in der Notiz, weil sie keine GRW-Autosofts sind.
+
+**Warum:** Paket 5a des Runner-Kompendiums (Version 1.1). Nutzerentscheidungen 2026-11-29,
+`docs/plaene/archiv/rk_paket5a_erweiterter_lebensstil_plan.md`; mehrere Lebensstile und permanenter Kauf folgen mit 5b.
+
 ## Architektur und Code
 
 ### ADR-010: Ein Top-Level-Typ pro Datei (2026-08-06)
