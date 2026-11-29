@@ -93,7 +93,8 @@ public class QualityDataLoader {
         childTexts(el, "requires"),
         childTexts(el, "excludes"),
         childTexts(el, "metatypes"),
-        firstChild(el, "metatype") != null);
+        firstChild(el, "metatype") != null,
+        firstChild(el, "metagenetic") != null);
 
     String levelText = childText(el, "level");
     int level = levelText.isEmpty() ? 1 : Integer.parseInt(levelText);

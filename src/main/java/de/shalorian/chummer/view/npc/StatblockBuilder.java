@@ -14,7 +14,6 @@ import de.shalorian.chummer.model.character.cyberware.EquipmentKind;
 import de.shalorian.chummer.model.character.equipment.Equipment;
 import de.shalorian.chummer.model.character.magic.SpellData;
 import de.shalorian.chummer.model.character.metatype.MetatypeData;
-import de.shalorian.chummer.model.character.metatype.MetatypeDataLoader;
 import de.shalorian.chummer.model.character.quality.CharacterQuality;
 import de.shalorian.chummer.model.character.quality.QualitySource;
 import de.shalorian.chummer.model.character.quality.QualityType;
@@ -32,7 +31,7 @@ import de.shalorian.chummer.model.critter.CritterWeaknessDataLoader;
 import de.shalorian.chummer.model.critter.NaturalWeapon;
 import de.shalorian.chummer.model.npc.NpcStatblock;
 import de.shalorian.chummer.utils.Numbers;
-import de.shalorian.chummer.view.converter.MetatypeStringConverter;
+import de.shalorian.chummer.view.converter.MetatypeListCell;
 import de.shalorian.chummer.view.dialog.AdeptPowerSelectDialogController;
 import de.shalorian.chummer.view.dialog.ArmorSelectDialogController;
 import de.shalorian.chummer.view.dialog.CyberwareSelectDialogController;
@@ -148,8 +147,8 @@ final class StatblockBuilder {
       return styled(new Label(c.getMetatype().name()), "key-caption");
     }
     ComboBox<MetatypeData> box = new ComboBox<>();
-    box.getItems().setAll(MetatypeDataLoader.getAllMetatypes());
-    box.setConverter(new MetatypeStringConverter());
+    box.getItems().setAll(c.getSelectableMetatypes());
+    MetatypeListCell.install(box);
     box.setValue(c.getMetatype());
     box.valueProperty().addListener((_, _, value) -> {
       if (value != null && !value.equals(c.getMetatype())) {

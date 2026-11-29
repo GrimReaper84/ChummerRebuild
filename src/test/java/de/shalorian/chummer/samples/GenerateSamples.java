@@ -1,6 +1,7 @@
 package de.shalorian.chummer.samples;
 
 import de.shalorian.chummer.model.character.Character;
+import de.shalorian.chummer.model.character.metatype.MetatypeDataLoader;
 import de.shalorian.chummer.model.character.LogCategory;
 import de.shalorian.chummer.model.character.LogEntry;
 import de.shalorian.chummer.model.character.attribute.AttributeType;
@@ -65,6 +66,7 @@ public final class GenerateSamples {
     samples.put("rigger-ausbau", rigger());
     samples.put("ueberzogene-erschaffung", overspent());
     samples.put("alle-regel-einstellungen", allRules());
+    samples.put("metavariante-haruman", metavariant());
     return samples;
   }
 
@@ -179,6 +181,23 @@ public final class GenerateSamples {
     options.setDecoupleAtCreation(true);
     options.setRemoveIncludedParts(true);
     options.setBookEnabled("SM", true);
+    return c;
+  }
+
+  /**
+   * Haruman (Zwerg-Metavariante, RK S. 75) mit Runner-Kompendium: angeborene Fähigkeiten, gekaufte metagenetische
+   * Gabe Hellhörig und eine allgemeine RK-Gabe (ADR-073/074).
+   */
+  private static Character metavariant() {
+    Character c = new Character("Metavariante Haruman", MetatypeDataLoader.find("Haruman"));
+    c.getRuleOptions().setBookEnabled("RC", true);
+    c.addQuality(Objects.requireNonNull(QualityDataLoader.findByName("Hellhörig")), false);
+    c.addQuality(Objects.requireNonNull(QualityDataLoader.findByName("Katzenhaft")), false);
+    c.getAttribute(AttributeType.AGI).setValue(5);
+    c.getSkill("Klettern").setRating(3);
+    c.getSkill("Infiltration").setRating(4);
+    c.setNativeLanguage("Hindi");
+    c.setNuyenBP(10);
     return c;
   }
 

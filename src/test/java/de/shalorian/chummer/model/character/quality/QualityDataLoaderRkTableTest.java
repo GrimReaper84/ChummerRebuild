@@ -90,12 +90,87 @@ class QualityDataLoaderRkTableTest {
       Map.entry("Verschwundener Angehöriger", new Object[] {Set.of(116), Set.of(-5)}),
       Map.entry("Vorurteil", new Object[] {Set.of(116), Set.of(-5, -10, -15, -20, -25)}));
 
+  private static final Map<String, Object[]> METAGENETIC = Map.ofEntries(
+      Map.entry("Abwehrsekret", new Object[] {Set.of(118), Set.of(5)}),
+      Map.entry("Affenfüße", new Object[] {Set.of(118), Set.of(5)}),
+      Map.entry("Arkaner Blitzableiter", new Object[] {Set.of(118), Set.of(25)}),
+      Map.entry("Ätzender Speichel", new Object[] {Set.of(118), Set.of(10)}),
+      Map.entry("Beuteltiertasche", new Object[] {Set.of(118), Set.of(5)}),
+      Map.entry("Biosonar", new Object[] {Set.of(118), Set.of(25)}),
+      Map.entry("Böse Ausstrahlung", new Object[] {Set.of(118), Set.of(5)}),
+      Map.entry("Dermalablagerungen", new Object[] {Set.of(118), Set.of(10)}),
+      Map.entry("Elektrosinn", new Object[] {Set.of(118), Set.of(10)}),
+      Map.entry("Erweitertes Gehörspektrum", new Object[] {Set.of(118), Set.of(5)}),
+      Map.entry("Fangzähne", new Object[] {Set.of(119), Set.of(5)}),
+      Map.entry("Froschzunge", new Object[] {Set.of(119), Set.of(10)}),
+      Map.entry("Funktionaler Schwanz", new Object[] {Set.of(119), Set.of(5, 10)}),
+      Map.entry("Geckohände", new Object[] {Set.of(119), Set.of(10)}),
+      Map.entry("Glamour", new Object[] {Set.of(119), Set.of(15)}),
+      Map.entry("Gleichgewichtsrezeptor", new Object[] {Set.of(119), Set.of(5)}),
+      Map.entry("Hautveränderung", new Object[] {Set.of(119), Set.of(5, 10, 15)}),
+      Map.entry("Hellhörig", new Object[] {Set.of(120), Set.of(5)}),
+      Map.entry("Infrarotsicht", new Object[] {Set.of(120), Set.of(5)}),
+      Map.entry("Jacobson-Organ", new Object[] {Set.of(120), Set.of(10)}),
+      Map.entry("Kiemen", new Object[] {Set.of(120), Set.of(5)}),
+      Map.entry("Klauen", new Object[] {Set.of(120), Set.of(5, 10)}),
+      Map.entry("Klimaanpassung", new Object[] {Set.of(120), Set.of(10)}),
+      Map.entry("Knochenlanzen", new Object[] {Set.of(120), Set.of(5)}),
+      Map.entry("Magnetsinn", new Object[] {Set.of(121), Set.of(5)}),
+      Map.entry("Metagenetische Verbesserung", new Object[] {Set.of(121), Set.of(20)}),
+      Map.entry("Metamenschliche Merkmale", new Object[] {Set.of(121), Set.of(5)}),
+      Map.entry("Natürliches Gift", new Object[] {Set.of(121), Set.of(10)}),
+      Map.entry("Ogermagen", new Object[] {Set.of(121), Set.of(5)}),
+      Map.entry("Ölige Haut", new Object[] {Set.of(121), Set.of(5)}),
+      Map.entry("Photometabolismus", new Object[] {Set.of(121), Set.of(5)}),
+      Map.entry("Restlichtverstärkung", new Object[] {Set.of(121), Set.of(5)}),
+      Map.entry("Rundumsicht", new Object[] {Set.of(122), Set.of(10)}),
+      Map.entry("Rüssel", new Object[] {Set.of(122), Set.of(10)}),
+      Map.entry("Satyrbeine", new Object[] {Set.of(122), Set.of(10)}),
+      Map.entry("Schnabel", new Object[] {Set.of(122), Set.of(5, 10)}),
+      Map.entry("Schnelligkeit", new Object[] {Set.of(122), Set.of(5)}),
+      Map.entry("Schwimmhäute", new Object[] {Set.of(122), Set.of(5)}),
+      Map.entry("Shiva-Arme", new Object[] {Set.of(122), Set.of(15, 25)}),
+      Map.entry("Spitze Hörner", new Object[] {Set.of(123), Set.of(5)}),
+      Map.entry("Tarnung", new Object[] {Set.of(123), Set.of(5, 10)}),
+      Map.entry("Temperatursinn", new Object[] {Set.of(123), Set.of(5)}),
+      Map.entry("Tierbehaarung", new Object[] {Set.of(123), Set.of(5, 10)}),
+      Map.entry("Unterwassersicht", new Object[] {Set.of(123), Set.of(5)}),
+      Map.entry("Verlängerte Gliedmaßen", new Object[] {Set.of(123), Set.of(5)}),
+      Map.entry("Verlängerte Hauer", new Object[] {Set.of(123), Set.of(10)}),
+      Map.entry("Zweites Herz", new Object[] {Set.of(123), Set.of(10)}),
+      Map.entry("Astrale Verunreinigung", new Object[] {Set.of(124), Set.of(-10, -15)}),
+      Map.entry("Auffällige Hautpigmentierung", new Object[] {Set.of(124), Set.of(-5)}),
+      Map.entry("Außergewöhnliche Augen", new Object[] {Set.of(124), Set.of(-5)}),
+      Map.entry("Behindertes Attribut", new Object[] {Set.of(124), Set.of(-5)}),
+      Map.entry("Berserker", new Object[] {Set.of(124), Set.of(-10)}),
+      Map.entry("Biolumineszenz", new Object[] {Set.of(124), Set.of(-5)}),
+      Map.entry("Dornen", new Object[] {Set.of(124), Set.of(-10)}),
+      Map.entry("Drittes Auge", new Object[] {Set.of(125), Set.of(-5)}),
+      Map.entry("Federn", new Object[] {Set.of(125), Set.of(-5)}),
+      Map.entry("Fettsucht", new Object[] {Set.of(125), Set.of(-15)}),
+      Map.entry("Insektoide Merkmale", new Object[] {Set.of(125), Set.of(-5)}),
+      Map.entry("Kopffüßer", new Object[] {Set.of(126), Set.of(-10)}),
+      Map.entry("Kurze Arme", new Object[] {Set.of(126), Set.of(-5)}),
+      Map.entry("Missbildungen", new Object[] {Set.of(126), Set.of(-5, -25)}),
+      Map.entry("Nachtaktiv", new Object[] {Set.of(126), Set.of(-10)}),
+      Map.entry("Neotenie", new Object[] {Set.of(126), Set.of(-10)}),
+      Map.entry("Progerie", new Object[] {Set.of(126), Set.of(-30)}),
+      Map.entry("Schlechtes Heilfleisch", new Object[] {Set.of(126), Set.of(-10)}),
+      Map.entry("Schuppen", new Object[] {Set.of(126), Set.of(-5)}),
+      Map.entry("Stimmungshaar", new Object[] {Set.of(127), Set.of(-5)}),
+      Map.entry("Stinkdrüsen", new Object[] {Set.of(127), Set.of(-10)}),
+      Map.entry("Stummelschwanz", new Object[] {Set.of(127), Set.of(-5)}),
+      Map.entry("Symbiose", new Object[] {Set.of(127), Set.of(-10)}),
+      Map.entry("Tierschreck", new Object[] {Set.of(127), Set.of(-5)}),
+      Map.entry("Ungewöhnliches Haar", new Object[] {Set.of(127), Set.of(-5)}),
+      Map.entry("Zyklopenauge", new Object[] {Set.of(127), Set.of(-10)}));
+
   @Test
   void runnerCompendiumQualitiesMatchTheOverview() {
     Map<String, Set<Integer>> bps = new TreeMap<>();
     Map<String, Set<Integer>> pages = new TreeMap<>();
     for (QualityData q : QualityDataLoader.getAllQualities().values()) {
-      if (!"RC".equals(q.source())) {
+      if (!"RC".equals(q.source()) || q.rules().metagenetic()) {
         continue;
       }
       String base = baseName(q.name());
@@ -115,7 +190,36 @@ class QualityDataLoaderRkTableTest {
   @Test
   void runnerCompendiumHasNoNameClashWithTheCoreBook() {
     assertEquals(121, QualityDataLoader.getAllQualities().values().stream()
-        .filter(q -> "RC".equals(q.source())).count());
+        .filter(q -> "RC".equals(q.source()) && !q.rules().metagenetic()).count());
+  }
+
+  /**
+   * Metagenetische Gaben und Handicaps (Übersicht „Surge-Gaben“/„Surge-Handicaps“ S. 129–130, am Seitenbild geprüft):
+   * je Grundeintrag Seiten und mögliche GP. Restlichtverstärkung und Infrarotsicht heißen „… (metagenetisch)“, weil die
+   * gleichnamigen GRW-Fähigkeiten der Metatypen schon im Katalog stehen.
+   */
+  @Test
+  void metageneticQualitiesMatchTheOverview() {
+    Map<String, Set<Integer>> bps = new TreeMap<>();
+    Map<String, Set<Integer>> pages = new TreeMap<>();
+    for (QualityData q : QualityDataLoader.getAllQualities().values()) {
+      if (!q.rules().metagenetic()) {
+        continue;
+      }
+      assertEquals("RC", q.source(), q.name());
+      String base = baseName(q.name());
+      assertTrue(METAGENETIC.containsKey(base), "nicht in der Übersicht: " + q.name());
+      assertFalse(q.note().isEmpty(), "Kurzwirkung fehlt: " + q.name());
+      bps.computeIfAbsent(base, _ -> new TreeSet<>()).add(q.bp());
+      pages.computeIfAbsent(base, _ -> new TreeSet<>()).add(q.page());
+    }
+    assertEquals(METAGENETIC.keySet(), bps.keySet());
+    METAGENETIC.forEach((name, expected) -> {
+      assertEquals(new TreeSet<>((Set<?>) expected[0]), pages.get(name), name + " Seite");
+      assertEquals(new TreeSet<>((Set<?>) expected[1]), bps.get(name), name + " GP");
+    });
+    assertEquals(47, bps.keySet().stream().filter(n -> bps.get(n).iterator().next() > 0).count());
+    assertEquals(26, bps.keySet().stream().filter(n -> bps.get(n).iterator().next() < 0).count());
   }
 
   /** Grundname ohne Stufe („Knallhart 2“) und ohne Variante in Klammern („Vorurteil (allgemein, offen)“). */

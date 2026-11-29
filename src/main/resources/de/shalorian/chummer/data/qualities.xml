@@ -9,6 +9,8 @@
     <requires> mindestens eine der Gaben; <excludes> nicht zusammen mit diesen Gaben; <metatypes> nur für diese
     Metatypen (Varianten zählen zu ihrem Grundmetatyp); <metatype/> nur durch den Metatyp, nicht wählbar;
     <notoriety> Beitrag zum Schlechten Ruf, +1 je Handicap bzw. −1 je Gabe der Liste S. 308.
+    <metagenetic/> metagenetische Gabe bzw. Handicap des Runner-Kompendiums (S. 117, 124): Gaben nur mit Metavariante,
+    Handicaps nur durch die Spielleitung wählbar, beide nicht mit Karma abbaubar.
     <modifier kind=".." target=".." value=".."/> in <bonus>: Wirkung mit Ziel und Zahl (QualityModifierKind), Ziel
     "select" = Auswahl beim Kauf, "group:<Gruppe>" = alle Fertigkeiten der Gruppe.
     Runner-Kompendium (RC): Seiten des RK, Einträge am Seitenbild S. 102-116 und der Übersicht S. 129 geprüft.
@@ -2077,6 +2079,960 @@
         <note>Vorurteil gegen eine kleine Gruppe; bei Konfrontation Mindestwurf 3.</note>
         <select label="Gruppe">text</select>
         <multiple/>
+        <bonus/>
+    </quality>
+
+    <!-- ── Runner-Kompendium: metagenetische Gaben (RK S. 118-123) und Handicaps (S. 124-127), am Seitenbild geprüft.
+         Nur mit Metavariante (Gaben) bzw. durch die Spielleitung (Handicaps), nicht mit Karma abbaubar (S. 117, 124). ── -->
+    <quality>
+        <name>Abwehrsekret</name>
+        <bp>5</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>118</page>
+        <note>Erregt sondert die Haut ein reizendes Sekret ab: wer sie ungeschützt berührt, hat 24 Stunden −1 auf alle Proben (Medizin + Logik (2) hilft); wirkt nicht gegen Geister.</note>
+        <metagenetic/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Affenfüße</name>
+        <bp>5</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>118</page>
+        <note>Greiffüße: +2 auf Klettern, auf Akrobatik ohne Sprünge und auf Bewegung in Mikrogravitation; braucht angepasste Schuhe.</note>
+        <metagenetic/>
+        <bonus><modifier kind="skill_dice" target="Klettern" value="2"/></bonus>
+    </quality>
+    <quality>
+        <name>Arkaner Blitzableiter</name>
+        <bp>25</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>118</page>
+        <note>Kraftbasierte Effekte von Zaubern wirken auf ihn nur mit halber Kraft (abgerundet), der Zauberer kann Erfolge zur Verstärkung nutzen.</note>
+        <excludes><quality>Magieresistenz 1</quality><quality>Magieresistenz 2</quality><quality>Magieresistenz 3</quality><quality>Magieresistenz 4</quality></excludes>
+        <metagenetic/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Ätzender Speichel</name>
+        <bp>10</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>118</page>
+        <note>Spucken mit Exotische Fernkampfwaffe: Spucken + Geschicklichkeit, Reichweite KON Meter, Säureschaden 4 gegen halbe Stoßpanzerung; einmal je Kampf.</note>
+        <metagenetic/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Beuteltiertasche</name>
+        <bp>5</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>118</page>
+        <note>Beutel an Brust oder Bauch, wirkt wie eine Hauttasche (GRW S. 393).</note>
+        <metagenetic/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Biosonar</name>
+        <bp>25</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>118</page>
+        <note>Echoortung über Ultraschallrufe; wirkt wie Echoortungs-, Frequenzanpassungs- und Gehörverbesserungs-Bioware zusammen.</note>
+        <metagenetic/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Böse Ausstrahlung</name>
+        <bp>5</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>118</page>
+        <note>Wirkt bedrohlich: +3 auf Einschüchtern und Versuche, Furcht zu erzeugen.</note>
+        <metagenetic/>
+        <bonus><modifier kind="skill_dice" target="Einschüchtern" value="3"/></bonus>
+    </quality>
+    <quality>
+        <name>Dermalablagerungen</name>
+        <bp>10</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>118</page>
+        <note>Natürliche Panzerung 1/1, kumulativ mit getragener Panzerung.</note>
+        <metagenetic/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Elektrosinn</name>
+        <bp>10</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>118</page>
+        <note>Spürt elektrische Felder bis Essenz Meter; ohne Resonanz mit Intuition statt Resonanz.</note>
+        <metagenetic/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Erweitertes Gehörspektrum (Ultraschall)</name>
+        <bp>5</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>118</page>
+        <note>Hört Ultraschall und kann Geräusche darin mit Wahrnehmung bemerken; immer eingeschaltet, kann ablenken.</note>
+        <group>Erweitertes Gehörspektrum</group>
+        <metagenetic/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Erweitertes Gehörspektrum (Infraschall)</name>
+        <bp>5</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>118</page>
+        <note>Hört Infraschall und kann Geräusche darin mit Wahrnehmung bemerken; immer eingeschaltet, kann ablenken.</note>
+        <group>Erweitertes Gehörspektrum</group>
+        <metagenetic/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Fangzähne</name>
+        <bp>5</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>119</page>
+        <note>Biss mit Waffenloser Kampf, Reichweite −1, Schaden (STR/2 − 1)K; nicht mit Reißzahnimplantaten.</note>
+        <metagenetic/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Froschzunge</name>
+        <bp>10</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>119</page>
+        <note>Klebrige Schnellzunge greift leichte Gegenstände (bis STR × 100 g); mit Gift über Exotische Nahkampfwaffe: Froschzunge.</note>
+        <metagenetic/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Funktionaler Schwanz (Balanceschwanz)</name>
+        <bp>5</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>119</page>
+        <note>Unwillkürlicher Schwanz hilft beim Gleichgewicht wie ein Balanceschwanz. Nicht mit anderen Schwanzmodifikationen.</note>
+        <group>Funktionaler Schwanz</group>
+        <excludes><quality>Stummelschwanz</quality></excludes>
+        <metagenetic/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Funktionaler Schwanz (Greifschwanz)</name>
+        <bp>10</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>119</page>
+        <note>Bewusst steuerbar, greift und trägt das Körpergewicht; Feinmotorik −2, kein zusätzlicher Angriff. Nicht mit anderen Schwanzmodifikationen.</note>
+        <group>Funktionaler Schwanz</group>
+        <excludes><quality>Stummelschwanz</quality></excludes>
+        <metagenetic/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Funktionaler Schwanz (Ruderschwanz)</name>
+        <bp>5</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>119</page>
+        <note>+2 auf Schwimmen, Schwimmrate um die Hälfte höher. Nicht mit anderen Schwanzmodifikationen.</note>
+        <group>Funktionaler Schwanz</group>
+        <excludes><quality>Stummelschwanz</quality></excludes>
+        <metagenetic/>
+        <bonus><modifier kind="skill_dice" target="Schwimmen" value="2"/></bonus>
+    </quality>
+    <quality>
+        <name>Funktionaler Schwanz (Stachelschwanz)</name>
+        <bp>10</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>119</page>
+        <note>Waffe mit Exotische Nahkampfwaffe: Stachelschwanz, Reichweite 1, Schaden (STR/2 + 2)K. Nicht mit anderen Schwanzmodifikationen.</note>
+        <group>Funktionaler Schwanz</group>
+        <excludes><quality>Stummelschwanz</quality></excludes>
+        <metagenetic/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Geckohände</name>
+        <bp>10</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>119</page>
+        <note>Haftende Handflächen zum Klettern an senkrechten Flächen, wie die Bioware Geckohände.</note>
+        <metagenetic/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Glamour</name>
+        <bp>15</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>119</page>
+        <note>Übernatürlich anziehend: +3 auf alle sozialen Fertigkeiten außer Einschüchtern; leicht wiederzuerkennen wie Auffälliger Stil.</note>
+        <metagenetic/>
+        <bonus><modifier kind="skill_dice" target="group:Einfluss" value="3"/><modifier kind="skill_dice" target="Unterricht" value="3"/></bonus>
+    </quality>
+    <quality>
+        <name>Gleichgewichtsrezeptor</name>
+        <bp>5</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>119</page>
+        <note>+1 auf alle Proben, bei denen das Gleichgewicht zählt (Klettern, schmale Grate, Landen).</note>
+        <metagenetic/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Hautveränderung (Borkenhaut)</name>
+        <bp>10</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>119</page>
+        <note>+2 Stoßpanzerung, kumulativ mit getragener Panzerung. Nicht mit anderen Hautmodifikationen.</note>
+        <group>Hautveränderung</group>
+        <metagenetic/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Hautveränderung (Drachenhaut)</name>
+        <bp>10</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>119</page>
+        <note>+2 auf Widerstand gegen Feuerschaden, −2 auf Wahrnehmung von Hitze. Nicht mit anderen Hautmodifikationen.</note>
+        <group>Hautveränderung</group>
+        <metagenetic/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Hautveränderung (Elefantenhaut)</name>
+        <bp>10</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>119</page>
+        <note>Natürliche Panzerung 2/5, nicht mit getragener Panzerung, zählt zur Behinderung. Nicht mit anderen Hautmodifikationen.</note>
+        <group>Hautveränderung</group>
+        <metagenetic/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Hautveränderung (Granithaut)</name>
+        <bp>15</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>119</page>
+        <note>Natürliche Panzerung 3/3 (verstärkter Panzer), nicht mit getragener Panzerung, zählt zur Behinderung. Nicht mit anderen Hautmodifikationen.</note>
+        <group>Hautveränderung</group>
+        <metagenetic/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Hautveränderung (Walhaut)</name>
+        <bp>5</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>119</page>
+        <note>+2 auf Widerstand gegen Kälteschaden, −2 auf Wahrnehmung von Kälte. Nicht mit anderen Hautmodifikationen.</note>
+        <group>Hautveränderung</group>
+        <metagenetic/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Hellhörig</name>
+        <bp>5</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>120</page>
+        <note>+1 auf alle Wahrnehmungsproben über das Gehör; kann durch Geräusche abgelenkt werden.</note>
+        <metagenetic/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Infrarotsicht (metagenetisch)</name>
+        <bp>5</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>120</page>
+        <note>Natürliche Infrarotsicht wie bei Zwergen und Trollen.</note>
+        <metagenetic/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Jacobson-Organ</name>
+        <bp>10</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>120</page>
+        <note>+3 auf Wahrnehmung über Geruch, +2 auf soziale Proben; starke Gerüche stören (bis −2).</note>
+        <metagenetic/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Kiemen</name>
+        <bp>5</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>120</page>
+        <note>Atmet unter Wasser wie mit dem Bioimplantat Kiemen.</note>
+        <metagenetic/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Klauen</name>
+        <bp>5</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>120</page>
+        <note>Klauen für Waffenlosen Kampf, Schaden (STR/2)K; Grabklauen −1 im Nahkampf, +2 beim Graben. Nicht mit Cyberwaffen oder Cybergliedmaßen.</note>
+        <group>Klauen</group>
+        <metagenetic/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Klauen (einziehbar)</name>
+        <bp>10</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>120</page>
+        <note>Wie Klauen, aber verborgen einziehbar wie Cyberklauen.</note>
+        <group>Klauen</group>
+        <metagenetic/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Klimaanpassung (Wüste)</name>
+        <bp>10</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>120</page>
+        <note>+1 auf Survival und auf Widerstand gegen Hitze; nicht mit Dermalpanzerung oder Hautmodifikationen der Bioware.</note>
+        <group>Klimaanpassung</group>
+        <metagenetic/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Klimaanpassung (Arktis)</name>
+        <bp>10</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>120</page>
+        <note>+1 auf Survival und auf Widerstand gegen Kälte; nicht mit Dermalpanzerung oder Hautmodifikationen der Bioware.</note>
+        <group>Klimaanpassung</group>
+        <metagenetic/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Knochenlanzen</name>
+        <bp>5</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>120</page>
+        <note>Knochenspitzen durch die Haut: waffenloser Schaden +2; Panzerung und Kleidung nur angepasst (+50 % Preis).</note>
+        <metagenetic/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Magnetsinn</name>
+        <bp>5</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>121</page>
+        <note>Spürt Magnetfelder bis 5 m mit Wahrnehmung + Intuition und kennt immer den magnetischen Norden.</note>
+        <metagenetic/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Metagenetische Verbesserung</name>
+        <bp>20</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>121</page>
+        <note>Minimum und Maximum eines Körperlichen oder Geistigen Attributs +1; je Attribut einmal, mit Außergewöhnliches Attribut kombinierbar.</note>
+        <select label="Attribut">attribute</select>
+        <multiple/>
+        <metagenetic/>
+        <bonus><modifier kind="attribute_min" target="select" value="1"/><modifier kind="attribute_max" target="select" value="1"/></bonus>
+    </quality>
+    <quality>
+        <name>Metamenschliche Merkmale</name>
+        <bp>5</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>121</page>
+        <note>Mensch mit Merkmalen eines Metatyps; kann als Angehöriger dieses Metatyps durchgehen.</note>
+        <select label="Metatyp">text</select>
+        <metatypes><metatype>Mensch</metatype></metatypes>
+        <metagenetic/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Natürliches Gift</name>
+        <bp>10</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>121</page>
+        <note>Erzeugt ein natürliches Toxin (selbst immun), ausgeatmet, gespuckt oder mit Fangzähnen injiziert.</note>
+        <excludes><quality>Ätzender Speichel</quality></excludes>
+        <metagenetic/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Ogermagen</name>
+        <bp>5</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>121</page>
+        <note>Verdaut fast alles: Lebensstilkosten −20 %, +2 auf Widerstand gegen eingenommene Toxine.</note>
+        <metagenetic/>
+        <bonus><modifier kind="lifestyle_cost_percent" value="-20"/></bonus>
+    </quality>
+    <quality>
+        <name>Ölige Haut</name>
+        <bp>5</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>121</page>
+        <note>Schmieriger Hautfilm: Ringen und Festhalten gegen ihn −2, sofern er überwiegend unbekleidet ist.</note>
+        <metagenetic/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Photometabolismus</name>
+        <bp>5</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>121</page>
+        <note>Ergänzt die Ernährung durch Licht: Lebensstilkosten −10 %; nachts unwohl.</note>
+        <excludes><quality>Nachtaktiv</quality></excludes>
+        <metagenetic/>
+        <bonus><modifier kind="lifestyle_cost_percent" value="-10"/></bonus>
+    </quality>
+    <quality>
+        <name>Restlichtverstärkung (metagenetisch)</name>
+        <bp>5</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>121</page>
+        <note>Natürliche Restlichtverstärkung, sieht bei Sternenlicht normal.</note>
+        <metagenetic/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Rundumsicht</name>
+        <bp>10</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>122</page>
+        <note>360-Grad-Gesichtsfeld; −1 auf alle Proben in Bewegung; nicht mit Augenimplantaten.</note>
+        <metagenetic/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Rüssel</name>
+        <bp>10</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>122</page>
+        <note>Greifender Rüssel für Feinmotorik (−2) und Schläge mit Exotische Nahkampfwaffe: Rüssel; Stärke wie STR.</note>
+        <metagenetic/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Satyrbeine</name>
+        <bp>10</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>122</page>
+        <note>Tierbeine: Gehen und Laufen +50 %, +2 Stärke für Tritte, +2 auf Akrobatik.</note>
+        <metagenetic/>
+        <bonus><modifier kind="skill_dice" target="Akrobatik" value="2"/><modifier kind="movement_percent" value="50"/></bonus>
+    </quality>
+    <quality>
+        <name>Schnabel</name>
+        <bp>5</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>122</page>
+        <note>Schnabel statt Mund: Lebensstilkosten −10 %, +1 auf Widerstand gegen eingenommene Toxine.</note>
+        <group>Schnabel</group>
+        <metagenetic/>
+        <bonus><modifier kind="lifestyle_cost_percent" value="-10"/></bonus>
+    </quality>
+    <quality>
+        <name>Schnabel (Greifvogel)</name>
+        <bp>10</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>122</page>
+        <note>Wie Schnabel, zusätzlich Angriff mit Waffenloser Kampf, Reichweite 0, Schaden (STR/2)K.</note>
+        <group>Schnabel</group>
+        <metagenetic/>
+        <bonus><modifier kind="lifestyle_cost_percent" value="-10"/></bonus>
+    </quality>
+    <quality>
+        <name>Schnelligkeit</name>
+        <bp>5</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>122</page>
+        <note>Gehen und Laufen +50 %.</note>
+        <metagenetic/>
+        <bonus><modifier kind="movement_percent" value="50"/></bonus>
+    </quality>
+    <quality>
+        <name>Schwimmhäute</name>
+        <bp>5</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>122</page>
+        <note>+2 auf Schwimmen, −1 auf feinmotorische Verrichtungen mit den Händen.</note>
+        <metagenetic/>
+        <bonus><modifier kind="skill_dice" target="Schwimmen" value="2"/></bonus>
+    </quality>
+    <quality>
+        <name>Shiva-Arme 1</name>
+        <bp>15</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>122</page>
+        <level>1</level>
+        <note>Ein zusätzliches Armpaar; mehrere Waffen mit geteiltem Pool, Beidhändigkeit je nicht dominanter Hand.</note>
+        <group>Shiva-Arme</group>
+        <metagenetic/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Shiva-Arme 2</name>
+        <bp>25</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>122</page>
+        <level>2</level>
+        <note>Zwei zusätzliche Armpaare (sechs Arme); sonst wie ein Paar.</note>
+        <group>Shiva-Arme</group>
+        <metagenetic/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Spitze Hörner</name>
+        <bp>5</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>123</page>
+        <note>Hörner als Waffe mit Exotische Nahkampfwaffe: Hörner, Reichweite −1, Schaden (STR/2 + 1)K.</note>
+        <metagenetic/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Tarnung</name>
+        <bp>5</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>123</page>
+        <note>Haut und Haare passen sich langsam dem Hintergrund an (bis 4 Stunden).</note>
+        <group>Tarnung</group>
+        <metagenetic/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Tarnung (dynamische Färbung)</name>
+        <bp>10</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>123</page>
+        <note>Färbung folgt dem Hintergrund auch in Bewegung: Vorteil bei Infiltration (nackt +2, bewegungslos +4).</note>
+        <group>Tarnung</group>
+        <metagenetic/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Temperatursinn</name>
+        <bp>5</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>123</page>
+        <note>Wärmerezeptoren nahe den Riechorganen nehmen Wärmestrahlung wahr, wie die Bioware Thermorezeptoren.</note>
+        <metagenetic/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Tierbehaarung (Isolierendes Fell)</name>
+        <bp>5</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>123</page>
+        <note>+3 auf Survival und Schwimmen in kalter Umgebung. Gilt als Ungewöhnliches Haar; nicht mit Federn oder Schuppen.</note>
+        <group>Tierbehaarung</group>
+        <excludes><quality>Federn</quality><quality>Schuppen</quality></excludes>
+        <metagenetic/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Tierbehaarung (Stacheln)</name>
+        <bp>10</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>123</page>
+        <note>Stacheln für Exotische Waffe: Stacheln; wer ihn festhält, nimmt Schaden (STR/2 + 1)K. Gilt als Ungewöhnliches Haar; nicht mit Federn oder Schuppen.</note>
+        <group>Tierbehaarung</group>
+        <excludes><quality>Federn</quality><quality>Schuppen</quality></excludes>
+        <metagenetic/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Tierbehaarung (Tarnfell)</name>
+        <bp>5</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>123</page>
+        <note>+1 auf Heimlichkeit bei schwacher Beleuchtung. Gilt als Ungewöhnliches Haar; nicht mit Federn oder Schuppen.</note>
+        <group>Tierbehaarung</group>
+        <excludes><quality>Federn</quality><quality>Schuppen</quality></excludes>
+        <metagenetic/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Unterwassersicht</name>
+        <bp>5</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>123</page>
+        <note>Zusätzliche Augenmembran: sieht unter Wasser normal, keine Sichtmodifikatoren unter Wasser.</note>
+        <metagenetic/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Verlängerte Gliedmaßen</name>
+        <bp>5</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>123</page>
+        <note>Reichweite +1 im Nahkampf, kombinierbar mit natürlicher Reichweite; Kleidung +10 %.</note>
+        <metagenetic/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Verlängerte Hauer</name>
+        <bp>10</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>123</page>
+        <note>Hauer für Waffenlosen Kampf ohne Reichweitenabzug, Schaden (STR/2 + 1)K.</note>
+        <metagenetic/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Zweites Herz</name>
+        <bp>10</bp>
+        <category>Positive</category>
+        <source>RC</source>
+        <page>123</page>
+        <note>Höchstens 8 statt 6 Kästchen Erschöpfungsschaden.</note>
+        <metagenetic/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Astrale Verunreinigung</name>
+        <bp>-10</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>124</page>
+        <note>Erzeugt um sich eine Hintergrundstrahlung der Stufe 4 im Radius seiner Essenz in Metern.</note>
+        <group>Astrale Verunreinigung</group>
+        <metagenetic/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Astrale Verunreinigung (Erwachte)</name>
+        <bp>-15</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>124</page>
+        <note>Wie Astrale Verunreinigung, für Erwachte Charaktere; stört auch die eigene Magie.</note>
+        <group>Astrale Verunreinigung</group>
+        <metagenetic/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Auffällige Hautpigmentierung</name>
+        <bp>-5</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>124</page>
+        <note>Auffällig gefärbte Haut, leicht wiederzuerkennen; nicht mit Dermalverkleidung oder Hautmodifikationen der Bioware.</note>
+        <metagenetic/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Außergewöhnliche Augen</name>
+        <bp>-5</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>124</page>
+        <note>Ungewöhnliche Augenfarbe, oft für Cyberaugen gehalten; nicht mit Cyber- oder Biowareaugen.</note>
+        <metagenetic/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Behindertes Attribut</name>
+        <bp>-5</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>124</page>
+        <note>Maximum eines Körperlichen oder Geistigen Attributs −1, auch das modifizierte Maximum; je Attribut einmal.</note>
+        <select label="Attribut">attribute</select>
+        <multiple/>
+        <metagenetic/>
+        <bonus><modifier kind="attribute_max" target="select" value="-1"/></bonus>
+    </quality>
+    <quality>
+        <name>Berserker</name>
+        <bp>-10</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>124</page>
+        <note>Raserei bei Erregung (Selbstbeherrschung (3)): Körperliche Attribute +1, Geistige −1 für Willenskraft × 1W6 Kampfrunden.</note>
+        <metagenetic/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Biolumineszenz</name>
+        <bp>-5</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>124</page>
+        <note>Leuchtet schwach: im Dunkeln und bei Teilbeleuchtung entfallen Sichtmodifikatoren gegen ihn.</note>
+        <metagenetic/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Dornen</name>
+        <bp>-10</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>124</page>
+        <note>Dornen in der Haut: waffenloser Schaden +1, aber −1 auf alle Körperlichen Proben; braucht angepasste Kleidung.</note>
+        <metagenetic/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Drittes Auge</name>
+        <bp>-5</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>125</page>
+        <note>Ein drittes Auge auf der Stirn, mit Wahrnehmung (2) auch geschlossen zu entdecken.</note>
+        <excludes><quality>Zyklopenauge</quality></excludes>
+        <metagenetic/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Federn</name>
+        <bp>-5</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>125</page>
+        <note>Federn statt Körperhaar, ohne Schutzwirkung.</note>
+        <excludes><quality>Ungewöhnliches Haar</quality><quality>Schuppen</quality></excludes>
+        <metagenetic/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Fettsucht</name>
+        <bp>-15</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>125</page>
+        <note>Gehen und Laufen halbiert, −3 auf alle körperlichen Aktivitäten einschließlich Kampf, halbe Konstitution für Erschöpfung.</note>
+        <metagenetic/>
+        <bonus><modifier kind="movement_percent" value="-50"/></bonus>
+    </quality>
+    <quality>
+        <name>Insektoide Merkmale</name>
+        <bp>-5</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>125</page>
+        <note>Insektenhafte Merkmale lösen oft Feindseligkeit aus; Gegner greifen ihn zuerst an.</note>
+        <metagenetic/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Kopffüßer</name>
+        <bp>-10</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>126</page>
+        <note>Krakenartiger Kopf: −3 auf Widerstand gegen Schaden in Kopf und Oberkörper.</note>
+        <metagenetic/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Kurze Arme</name>
+        <bp>-5</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>126</page>
+        <note>Nahkampfwaffen Reichweite −1, −1 auf Proben mit Geschick der Arme oder Hände.</note>
+        <metagenetic/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Missbildungen (Gesicht)</name>
+        <bp>-5</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>126</page>
+        <note>Schwere Gesichtsdeformierung: −2 auf Wahrnehmung, doppelte soziale Mali.</note>
+        <group>Missbildungen</group>
+        <metagenetic/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Missbildungen (Körper)</name>
+        <bp>-25</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>126</page>
+        <note>Schwere körperliche Deformierung: −1 auf Körperliche Aktionsfertigkeiten, doppelte soziale Mali.</note>
+        <group>Missbildungen</group>
+        <metagenetic/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Nachtaktiv</name>
+        <bp>-10</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>126</page>
+        <note>Tagsüber sind alle Geistigen Attribute um 1 gesenkt.</note>
+        <excludes><quality>Photometabolismus</quality></excludes>
+        <metagenetic/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Neotenie</name>
+        <bp>-10</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>126</page>
+        <note>Kindliche Gestalt: Körperlicher Zustandsmonitor 6 statt 8 plus halbe Konstitution.</note>
+        <metagenetic/>
+        <bonus><modifier kind="physical_boxes" value="-2"/></bonus>
+    </quality>
+    <quality>
+        <name>Progerie</name>
+        <bp>-30</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>126</page>
+        <note>Beschleunigtes Altern, nur noch wenige Jahre zu leben; −3 auf alle Körperlichen Proben.</note>
+        <metagenetic/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Schlechtes Heilfleisch</name>
+        <bp>-10</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>126</page>
+        <note>−2 auf alle Heilungsproben für oder durch ihn, auch magische.</note>
+        <metagenetic/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Schuppen</name>
+        <bp>-5</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>126</page>
+        <note>Schuppige Haut ohne Schutzwirkung; nicht mit anderen Haut-Gaben oder -Handicaps.</note>
+        <metagenetic/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Stimmungshaar</name>
+        <bp>-5</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>127</page>
+        <note>Haarfarbe zeigt die Gefühle: Beobachter haben +2 auf Menschenkenntnis gegen ihn.</note>
+        <excludes><quality>Federn</quality><quality>Schuppen</quality><quality>Ungewöhnliches Haar</quality></excludes>
+        <metagenetic/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Stinkdrüsen</name>
+        <bp>-10</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>127</page>
+        <note>Fauler Geruch: +2 (unter Stress +3) für andere, ihn zu orten; −2 (−3) auf soziale Proben.</note>
+        <metagenetic/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Stummelschwanz</name>
+        <bp>-5</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>127</page>
+        <note>Kurzer Schwanz ohne Funktion; nicht mit Cyber- oder Biowareschwänzen.</note>
+        <metagenetic/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Symbiose</name>
+        <bp>-10</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>127</page>
+        <note>An seine Umgebung gebunden: +1 auf Natur-Fertigkeiten und soziale Proben dort; Umweltprobleme wirken wie eine leichte Allergie.</note>
+        <metagenetic/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Tierschreck</name>
+        <bp>-5</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>127</page>
+        <note>Tiere reagieren feindselig: −2 auf Versuche, sie zu beruhigen; Tiere greifen ihn zuerst an.</note>
+        <metagenetic/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Ungewöhnliches Haar</name>
+        <bp>-5</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>127</page>
+        <note>Haarfarbe oder -wuchs fallen auf; nicht mit anderen Haarmodifikationen.</note>
+        <select label="Ausprägung">text</select>
+        <metagenetic/>
+        <bonus/>
+    </quality>
+    <quality>
+        <name>Zyklopenauge</name>
+        <bp>-10</bp>
+        <category>Negative</category>
+        <source>RC</source>
+        <page>127</page>
+        <note>Nur ein Auge: −1 auf Kampfproben und präzise Technische bzw. Körperliche Proben; nicht mit Cyberauge auszugleichen.</note>
+        <metagenetic/>
         <bonus/>
     </quality>
 

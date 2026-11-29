@@ -94,10 +94,11 @@ public final class CheatSheetTabBuilder {
     Movement movement = ch.getMovement();
     Optional<DicePool> sprint = ch.getSprintPool();
     GridPane grid = columns(3);
+    String gifts = ch.getMovementNote().isEmpty() ? "" : "\nGaben: " + ch.getMovementNote();
     grid.add(withTooltip(figure(Numbers.integer(movement.walk()) + " m", "Gehen", false),
-        "je Kampfrunde, auf die Initiativedurchgänge verteilt (GRW S. 177)"), 0, 0);
+        "je Kampfrunde, auf die Initiativedurchgänge verteilt (GRW S. 177)" + gifts), 0, 0);
     grid.add(withTooltip(figure(Numbers.integer(movement.run()) + " m", "Laufen", false),
-        "je Kampfrunde; laufend −2 auf Proben außer Sturmangriff und Verteidigung"), 1, 0);
+        "je Kampfrunde; laufend −2 auf Proben außer Sturmangriff und Verteidigung" + gifts), 1, 0);
     grid.add(withTooltip(figure(sprint.map(p -> String.valueOf(p.dice())).orElse("–"), "Sprinten", false),
         "Einfache Handlung, Laufen + Stärke; +2 m Laufen je Erfolg"
             + sprint.map(p -> "\n" + p.breakdown()).orElse("")), 2, 0);

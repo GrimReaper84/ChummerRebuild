@@ -24,16 +24,26 @@
         <Label text="Name:" styleClass="field-label" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
         <TextField fx:id="nameField" promptText="Name"
                    GridPane.columnIndex="1" GridPane.rowIndex="0"/>
-        <Label fx:id="metatypeLabel" text="Metatyp:" styleClass="field-label" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+    </GridPane>
+
+    <!-- Charakter: je Zusatzband eine Frage „Mit … spielen?“ (Ja/Nein), erst danach die Metatyp-Auswahl (ADR-074) -->
+    <VBox fx:id="booksBox" spacing="10"/>
+
+    <GridPane fx:id="choiceGrid" hgap="14" vgap="12">
+        <columnConstraints>
+            <ColumnConstraints minWidth="90" prefWidth="100"/>
+            <ColumnConstraints minWidth="200" prefWidth="280" hgrow="ALWAYS"/>
+        </columnConstraints>
+        <Label fx:id="metatypeLabel" text="Metatyp:" styleClass="field-label" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
         <ComboBox fx:id="metatypeBox" maxWidth="Infinity"
-                  GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+                  GridPane.columnIndex="1" GridPane.rowIndex="0"/>
         <!-- Vorlage teilt sich die Zeile mit Metatyp (immer nur eins sichtbar): eine leere Zeile brächte sonst einen
              zweiten Zeilenabstand -->
-        <Label fx:id="templateLabel" text="Vorlage:" styleClass="field-label" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+        <Label fx:id="templateLabel" text="Vorlage:" styleClass="field-label" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
         <ComboBox fx:id="templateBox" maxWidth="Infinity"
-                  GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+                  GridPane.columnIndex="1" GridPane.rowIndex="0"/>
         <Label fx:id="templateInfo" wrapText="true" maxWidth="280" styleClass="key-caption"
-               GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+               GridPane.columnIndex="1" GridPane.rowIndex="1"/>
     </GridPane>
 
     <HBox spacing="10" alignment="CENTER_RIGHT">

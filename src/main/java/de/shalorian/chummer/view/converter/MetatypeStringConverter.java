@@ -4,6 +4,7 @@ import de.shalorian.chummer.model.character.metatype.MetatypeData;
 import javafx.util.StringConverter;
 import org.jspecify.annotations.Nullable;
 
+/** Anzeigetext eines Metatyps bzw. einer Metavariante mit GP, ohne Einrückung. */
 public class MetatypeStringConverter extends StringConverter<MetatypeData> {
 
   @Override
@@ -11,9 +12,11 @@ public class MetatypeStringConverter extends StringConverter<MetatypeData> {
     if (m == null) {
       return "";
     }
-    String prefix = m.isVariant() ? "  " : "";
+    // Metavarianten mit ihrem Grundmetatyp im Namen, z.B. „Gnom (Zwerg)  (25 BP)“; die Einrückung in der Liste setzt
+    // MetatypeListCell, damit das Anzeigefeld der Auswahl ohne Leerzeichen bleibt
+    String name = m.isVariant() ? "%s (%s)".formatted(m.name(), m.baseName()) : m.name();
     String bp = m.bpCost() > 0 ? "  (" + m.bpCost() + " BP)" : "";
-    return prefix + m.name() + bp;
+    return name + bp;
   }
 
   @Override

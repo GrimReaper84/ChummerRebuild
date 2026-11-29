@@ -307,8 +307,9 @@ public class MainWindowController {
       } else if (dialogCtrl.isNpcGroup()) {
         documents.add(NpcGroupDocument.create(newGroup(dialogCtrl.getCharacterName()), DocumentState.unsaved(false)));
       } else {
-        documents.add(characterDocument(new Character(dialogCtrl.getCharacterName(), dialogCtrl.getSelectedMetatype()),
-            DocumentState.unsaved(false)));
+        Character created = new Character(dialogCtrl.getCharacterName(), dialogCtrl.getSelectedMetatype());
+        dialogCtrl.getEnabledBooks().forEach(code -> created.getRuleOptions().setBookEnabled(code, true));
+        documents.add(characterDocument(created, DocumentState.unsaved(false)));
       }
 
     } catch (IOException e) {

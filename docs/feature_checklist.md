@@ -27,7 +27,8 @@
 | Feature                                                | Status | Anmerkung                                                               |
 |--------------------------------------------------------|--------|-------------------------------------------------------------------------|
 | 5 Grundrassen (Mensch, Elf, Zwerg, Ork, Troll)         | ✅      |                                                                         |
-| Metavarianten                                          | ❌      | Entfernt 2026-11-12: nicht im GRW (Runner-Kompendium), samt ihrer 5 RC-Qualities; `<variant>` bleibt im Loader |
+| Metavarianten (Runner-Kompendium)                      | ✅      | **2026-11-29** (ADR-074): 17 Varianten mit Quelle RC, erben Spannen/Edge/Bewegung, angeborene Qualities mit Auswahl; nur mit RK wählbar; Dialog „Neu“ fragt nach dem RK |
+| Metatyp-Sonderfähigkeiten Zwerg (Pathogenresistenz +2) und Troll (+1 Reichweite, natürliche Panzerung) | ❌ | Fehlen beim Grundmetatyp und damit auch bei den Varianten |
 | Metatyp-BP-Kosten fließen in BP-Bilanz                 | ✅      | Alle 5 Grundrassen (0/20/25/30/40) gegen GRW-Tabelle S. 105 verifiziert, 2026-08-04 |
 | Rassen-Attributspannen korrekt (alle 5 Grundrassen)    | ✅      | Zwerg BOD (2-7) und Ork INT (1-6) am 2026-08-04 korrigiert, Rest stimmte bereits |
 | Bewegungsrate (Walking/Running) | ✅ | 2026-11-15 (ADR-059): Gehen/Laufen je Metatyp (S. 177) und Sprinten, seit ADR-065 im Bereich „Cheat-Sheet“ |
@@ -115,6 +116,8 @@
 | Effekte: Außergewöhnliches Attribut, Glück, Talentiert (bis 7, letzter Schritt doppelt), Inkompetenz, Gruppensperren Ungebildet/Ungehobelt/Körperliche Schwäche, Abhängigkeit (Ausgebrannt) Essenz −1 | ✅ | 2026-11-12; seit dem Würfelpool-Feature auch Hohe/Niedrige Schmerztoleranz, Überlebenswille, Astralzugang (Zauberer). Situative Würfelpool- und Matrix-Wirkungen nur als Hinweis |
 | Runner-Kompendium Paket 1: allgemeine Gaben/Handicaps (RK S. 102–116) | ✅ | **2026-11-29** (ADR-073): Buch `RC`, 121 Einträge; Zahlenwirkungen über `QualityModifier` (Fertigkeits- und Wissensboni mit modifiziertem Maximum GRW S. 91, Pools, Analphabet, Blitzreflexe, Knallhart, Zweisprachig, Reiche Eltern, Verschuldet mit Zins, Treuhandfonds, Spezialausrüstung); Karma-Kosten am modifizierten Wert |
 | RK: Mafiasoldat, Feind, Vendetta | ❌ | Mit Paket 4 (Connections, Feinde) |
+| RK Paket 2: metagenetische Gaben/Handicaps (S. 118–127) | ✅ | **2026-11-29** (ADR-074): 47 + 26 mit Stufen/Varianten, Wählbarkeit und Karma-Sperre, Attributgrenzen, Neotenie, Würfel, Bewegung, Lebensstilkosten |
+| RK: natürliche Panzerung, natürliche Waffen, Reichweite aus Gaben | ❌ | Nur Kurzwirkung, eigenes Paket |
 | RK: Würfelmali auf Attributproben bzw. Probenarten (Geistige Behinderung, Manisch-depressiv, Computer-Analphabet …) | ❌ | Nur Kurzwirkung; bräuchte eine eigene Wirkungsart |
 
 ---
@@ -465,7 +468,7 @@ Regelwerk-Auswahl (ADR-061; Kandidaten: Waffenmodifikationen, Lebensstil-Ausbaus
   2. Straßenmagie (Traditionen, Mentorgeister, Metamagie, Geasa), 3. Arsenal 2070 (Waffen, Ausrüstung,
   Modifikationen), 4. Vernetzt (Matrix, Echos, Sprites; rückt vor, sobald jemand Hacker spielt), 5. Bodytech; danach
   Parazoologie (mehr Critter in der Vorlagenliste), Fronteinsatz, Parabotanik. Quellen sind die deutschen Ausgaben.
-- **Runner-Kompendium (Stand 2026-11-29, Paket 1 fertig, ADR-073):** Inventar in `docs/analysen/runners_kompendium_inventar.md` (lokal), Text per
+- **Runner-Kompendium (Stand 2026-11-29, Pakete 1 und 2 fertig, ADR-073/074):** Inventar in `docs/analysen/runners_kompendium_inventar.md` (lokal), Text per
   eigener OCR in `docs/rulebooks/runners_kompendium*.txt`, PDF-Seite = Buchseite. Kürzel `RC`. Pakete in dieser
   Reihenfolge: 1. `books.xml`-Eintrag + allgemeine Gaben/Handicaps, 2. Metavarianten mit metagenetischen
   Gaben/Handicaps (holt ADR-047 für RK-Charaktere zurück), 3. Wechselbälger und Drakes, 4. Connections (Gruppen,

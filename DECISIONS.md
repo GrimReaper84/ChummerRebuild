@@ -56,7 +56,7 @@ Fallout2d20-Projekt übernommen).
 Verifikation ist `./gradlew build`; die App wird nicht gestartet.
 **Warum:** Das Display ist der echte Desktop des Nutzers, es gibt keine Klick-Automatisierung.
 
-### ADR-047: Kataloge: GRW zuerst, Zusatzbände draußen (2026-11-12)
+### ADR-047: Kataloge: GRW zuerst, Zusatzbände draußen (2026-11-12) — Metavarianten teilweise überholt durch ADR-074
 Kataloge werden einer nach dem anderen gegen das GRW vervollständigt; das GRW ist die erste Quelle, das C#-Original
 die zweite (Vollständigkeitskontrolle, Struktur). Inhalte aus Zusatzbänden bleiben draußen, auch wenn das C# sie als
 SR4 führt oder sie schon im Katalog standen: Die fünf Metavarianten und ihre fünf Qualities aus dem Runner-Kompendium
@@ -502,6 +502,36 @@ klobig. Nutzerentscheidungen 2026-11-28, `docs/plaene/archiv/fertigkeiten_layout
 
 **Warum:** Erster Zusatzband nach dem Release; Paket 1 ist die Grundlage für Metavarianten und Connections.
 Nutzerentscheidungen 2026-11-28/29, `docs/plaene/archiv/rk_paket1_gaben_plan.md`.
+
+### ADR-074: Metavarianten und metagenetische Gaben, Dialog „Neu“ als Wizard (2026-11-29)
+- **Metavarianten zurück (überholt ADR-047 für RK-Charaktere):** Die 17 Varianten des Runner-Kompendiums (S. 75–77)
+  stehen als `<variant>` mit Quelle `RC` in `metatypes.xml`. Sie übernehmen Spannen, Edge und Bewegung ihres
+  Grundmetatyps und haben eigene GP und angeborene Qualities, auch mit Auswahl (`<quality choice="AGI">`).
+  Angeborene Qualities kosten keine eigenen GP und zählen nicht gegen die 35 GP. „Resistenz gegen Pathogene und
+  Toxine (2)“ und „+1 Reichweite“ fehlen wie schon beim Grundmetatyp.
+- **Metagenetisch (`<metagenetic/>`):** 47 Gaben und 26 Handicaps (S. 118–127) mit Stufen und Varianten. Gaben wählen
+  nur Metavarianten (S. 117), Handicaps nur die Spielleitung (Wechselbälger folgen mit Paket 3, S. 124). In der
+  Karriere sind beide nicht abbaubar. Gekaufte metagenetische Gaben zählen normal gegen die 35 GP. Die RK-Gaben
+  Restlichtverstärkung und Infrarotsicht heißen „… (metagenetisch)“, weil die gleichnamigen GRW-Fähigkeiten der
+  Metatypen im Katalog stehen.
+- **Rechnende Wirkungen:**
+  - Attributgrenzen (`ATTRIBUTE_MIN/MAX`): Metagenetische Verbesserung, Behindertes Attribut. Das verstärkte Maximum
+    verschiebt sich um denselben Wert und wird nicht neu mit 1,5 gerechnet. Ändert sich das Minimum, verschiebt sich der Wert mit,
+    damit gekaufte Punkte und BP gleich bleiben.
+  - Neotenie (−2 Kästchen).
+  - Feste Würfel: Glamour, Böse Ausstrahlung, Affenfüße, Satyrbeine, Schwimmhäute, Ruderschwanz.
+  - Bewegung in Prozent (`MOVEMENT_PERCENT`, Schnelligkeit/Satyrbeine +50, Fettsucht −50; mehrere addieren sich,
+    das Buch sagt dazu nichts).
+  - Lebensstilkosten in Prozent (`LIFESTYLE_COST_PERCENT`: Ogermagen, Photometabolismus, Schnabel).
+
+  Natürliche Panzerung, Waffen und Reichweite sowie Fremdbuch-Mechanik bleiben Kurzwirkung.
+- **Dialog „Neu“:** Für einen Charakter fragt er je Zusatzband aus `books.xml` (`<description>`), ob damit gespielt wird
+  (Ja/Nein). Erst danach erscheint die Metatyp-Auswahl, mit Ja einschließlich der Varianten. Die gewählten Bücher sind
+  am neuen Charakter eingeschaltet. Die Kopfzeile zeigt Varianten nur bei aktivem Runner-Kompendium; eine gewählte
+  Variante bleibt beim Abschalten und erscheint als Inhalt aus abgeschaltetem Regelwerk.
+
+**Warum:** Paket 2 des Runner-Kompendiums. Den Wizard hat der Nutzer vorgeschlagen, er ist für weitere Bücher
+erweiterbar. Nutzerentscheidungen 2026-11-29, `docs/plaene/archiv/rk_paket2_metavarianten_plan.md`.
 
 ## Architektur und Code
 

@@ -59,7 +59,8 @@ public final class RulebookDataLoader {
       NodeList nodes = doc.getDocumentElement().getElementsByTagName("book");
       for (int i = 0; i < nodes.getLength(); i++) {
         if (nodes.item(i) instanceof Element el) {
-          books.add(new RulebookData(childText(el, "code"), childText(el, "name"), firstChild(el, "core") != null));
+          books.add(new RulebookData(childText(el, "code"), childText(el, "name"), firstChild(el, "core") != null,
+              childText(el, "description")));
         }
       }
       List<RulebookData> cores = books.stream().filter(RulebookData::core).toList();

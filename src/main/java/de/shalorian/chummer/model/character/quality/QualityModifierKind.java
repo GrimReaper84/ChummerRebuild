@@ -31,7 +31,15 @@ public enum QualityModifierKind {
   /** Dauerhaft bezahlter Lebensstil; Ziel: Lebensstilstufe, Wert: Taschengeld in ¥ je Monat. */
   TRUST_FUND,
   /** Anzahl der Gegenstände, die bei der Erschaffung bis Verfügbarkeit 20 gekauft werden dürfen; ohne Ziel. */
-  AVAILABILITY_EXCEPTION;
+  AVAILABILITY_EXCEPTION,
+  /** Natürliches Minimum eines Attributs; Ziel: {@code AttributeType}-Name oder {@code select}. */
+  ATTRIBUTE_MIN,
+  /** Natürliches Maximum eines Attributs, das verstärkte Maximum ändert sich um denselben Wert; Ziel wie oben. */
+  ATTRIBUTE_MAX,
+  /** Bewegungsweiten Gehen und Laufen in Prozent (z.B. +50, −50); ohne Ziel. */
+  MOVEMENT_PERCENT,
+  /** Lebensstilkosten in Prozent (z.B. −20); ohne Ziel. */
+  LIFESTYLE_COST_PERCENT;
 
   /** Art zum XML-Namen, oder {@code null} bei unbekanntem Namen. */
   public static @Nullable QualityModifierKind fromXml(@NonNull String name) {

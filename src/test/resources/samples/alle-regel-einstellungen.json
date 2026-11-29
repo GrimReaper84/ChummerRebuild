@@ -7,6 +7,7 @@
   "critterSkills" : { },
   "created" : false,
   "nuyenBP" : 16,
+  "qualityDebt" : 0,
   "physicalDamage" : 0,
   "stunDamage" : 0,
   "selectedQualities" : [ {

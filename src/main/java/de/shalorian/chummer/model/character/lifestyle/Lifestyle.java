@@ -22,6 +22,8 @@ public class Lifestyle {
   private int debt;
   /** Vom Treuhandfonds bezahlt (RK S. 107): keine Kosten, Stufe fest; folgt der Gabe, wird nicht gespeichert. */
   private boolean funded;
+  /** Kostenänderung in Prozent aus Gaben (z.B. Ogermagen −20, RK S. 121); folgt den Gaben, wird nicht gespeichert. */
+  private int costPercent;
 
   public Lifestyle() {
     this(LifestyleLevel.STREET, MIN_MONTHS);
@@ -64,7 +66,22 @@ public class Lifestyle {
 
   /** Gesamtkosten in Nuyen: Monatskosten × Monate; 0, wenn ein Treuhandfonds zahlt. */
   public int getNuyenCost() {
-    return funded ? 0 : level.getMonthlyCost() * months;
+    return funded ? 0 : getMonthlyCost() * months;
+  }
+
+  /** Monatskosten der aktuellen Stufe mit der Kostenänderung aus Gaben, siehe {@link #monthlyCostOf}. */
+  public int getMonthlyCost() {
+    return monthlyCostOf(level);
+  }
+
+  /** Monatskosten einer Stufe mit der Kostenänderung aus Gaben, auf ganze ¥ abgerundet. */
+  public int monthlyCostOf(@NonNull LifestyleLevel target) {
+    return target.getMonthlyCost() * (100 + costPercent) / 100;
+  }
+
+  /** Setzt die Kostenänderung in Prozent; nur aus den Gaben des Charakters abgeleitet. */
+  public void setCostPercent(int costPercent) {
+    this.costPercent = costPercent;
   }
 
   /** Ob ein Treuhandfonds den Lebensstil dauerhaft bezahlt (RK S. 107). */
@@ -117,7 +134,7 @@ public class Lifestyle {
     if (roll > missed) {
       return new MissedPaymentResult(roll, missed, false, 0, level);
     }
-    return new MissedPaymentResult(roll, missed, true, level.getMonthlyCost(), level.lower());
+    return new MissedPaymentResult(roll, missed, true, getMonthlyCost(), level.lower());
   }
 
   /**

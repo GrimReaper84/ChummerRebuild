@@ -26,6 +26,8 @@ import de.shalorian.chummer.model.character.magic.MentorDataLoader;
 import de.shalorian.chummer.model.character.magic.SpellData;
 import de.shalorian.chummer.model.character.magic.Tradition;
 import de.shalorian.chummer.model.character.metatype.MetatypeData;
+import de.shalorian.chummer.model.character.metatype.MetatypeDataLoader;
+import de.shalorian.chummer.model.character.metatype.MetatypeQuality;
 import de.shalorian.chummer.model.character.metatype.Movement;
 import de.shalorian.chummer.model.character.gear.SkillsoftStatus;
 import de.shalorian.chummer.model.character.option.RuleOptions;
@@ -119,6 +121,9 @@ public class Character {
   private static final String RITUAL_SPELLCASTING_SKILL = "Ritualzauberei";
   private static final String ARCANA_SKILL = "Arcana";
   private static final String PERCEPTION_SKILL = "Wahrnehmung";
+  /** Sperrgründe metagenetischer Gaben bzw. Handicaps (RK S. 117, 124). */
+  private static final String METAGENETIC_GIFT_REASON = "Nur mit Metavariante (RK S. 117)";
+  private static final String METAGENETIC_HANDICAP_REASON = "Nur mit Wechselbalg oder durch die Spielleitung (RK S. 124)";
   /** Talentsofts (GRW S. 377). */
   private static final String ACTIVESOFT = "Aktionssoft";
   private static final String LINGUASOFT = "Linguasoft";
@@ -193,6 +198,8 @@ public class Character {
     for (Skill skill : SkillDataLoader.createFreshSkills()) {
       this.skills.put(skill.getName(), skill);
     }
+    // angeborene Qualities einer Metavariante wirken ab Anlage (Attributgrenzen, Lebensstil, RK S. 121)
+    applyQualityEffects();
   }
 
   private void initAttributes(@NonNull MetatypeData metatype) {
@@ -209,17 +216,13 @@ public class Character {
 
   private void initMetatypeQualities(@NonNull MetatypeData metatype) {
     qualities.removeIf(q -> q.source() == QualitySource.METATYPE);
-    for (String qName : metatype.grantedPositiveQualityNames()) {
-      QualityData data = QualityDataLoader.findByName(qName);
-      if (data != null) {
-        qualities.add(new CharacterQuality(data, QualitySource.METATYPE));
+    for (MetatypeQuality granted : metatype.qualities()) {
+      QualityData data = QualityDataLoader.findByName(granted.name());
+      if (data == null) {
+        throw new IllegalStateException("Unbekannte Metatyp-Quality \"%s\" bei %s".formatted(granted.name(),
+            metatype.name()));
       }
-    }
-    for (String qName : metatype.grantedNegativeQualityNames()) {
-      QualityData data = QualityDataLoader.findByName(qName);
-      if (data != null) {
-        qualities.add(new CharacterQuality(data, QualitySource.METATYPE));
-      }
+      qualities.add(new CharacterQuality(data, QualitySource.METATYPE, false, granted.choice()));
     }
     syncMagicOrResonance();
   }
@@ -238,9 +241,15 @@ public class Character {
     return metatype;
   }
 
-  /** Bewegungsweiten Gehen/Laufen des Metatyps (GRW S. 177). */
+  /**
+   * Bewegungsweiten Gehen/Laufen des Metatyps (GRW S. 177), geändert durch Gaben in Prozent, abgerundet
+   * (Schnelligkeit und Satyrbeine +50 %, Fettsucht −50 %, RK S. 122/125; mehrere addieren sich).
+   */
   public @NonNull Movement getMovement() {
-    return metatype.movement();
+    Movement base = metatype.movement();
+    int percent = qualityModifierSum(QualityModifierKind.MOVEMENT_PERCENT);
+    return percent == 0 ? base
+        : new Movement(base.walk() * (100 + percent) / 100, base.run() * (100 + percent) / 100);
   }
 
   /**
@@ -274,7 +283,7 @@ public class Character {
     this.edge = initEdge(metatype);
     initMetatypeQualities(metatype);
     List<CharacterQuality> before = getSelectedQualities();
-    before.stream().filter(q -> !fitsMetatype(q.data().rules())).forEach(this::removeQuality);
+    before.stream().filter(q -> metatypeProblem(q.data()) != null).forEach(this::removeQuality);
     applyQualityEffects();
     List<CharacterQuality> after = getSelectedQualities();
     return before.stream().filter(q -> after.stream().noneMatch(a -> a == q)).toList();
@@ -1347,8 +1356,12 @@ public class Character {
     }
     // Spielleiter-Modus: Metatyp, Voraussetzungen, Ausschlüsse, Erwachen und BP-Grenzen entfallen; Stapelregeln
     // (Schmerz) und belegte Gruppen bei doppelten Kosten bleiben, weil die Rechnung sie sonst nicht abbildet.
-    if (!gmMode && !fitsMetatype(rules)) {
-      return "Nur für " + String.join(", ", rules.metatypes());
+    String metatypeProblem = gmMode ? null : metatypeProblem(data);
+    if (metatypeProblem != null) {
+      return metatypeProblem;
+    }
+    if (!gmMode && rules.metagenetic() && data.type() == QualityType.NEGATIVE) {
+      return METAGENETIC_HANDICAP_REASON;
     }
     if (!gmMode && !rules.requires().isEmpty()
         && selected.stream().noneMatch(q -> rules.requires().contains(q.data().name()))) {
@@ -1414,8 +1427,26 @@ public class Character {
         || data.bonuses().contains(QualityBonusType.GRANTS_RESONANCE);
   }
 
-  private boolean fitsMetatype(@NonNull QualityRules rules) {
-    return rules.metatypes().isEmpty() || rules.metatypes().contains(metatype.baseName());
+  /**
+   * Warum die Quality nicht zum Metatyp passt, oder {@code null}: Metatyp-Bedingung (Grundmetatyp, Varianten zählen
+   * dazu) und bei metagenetischen Gaben eine Metavariante (RK S. 117; Wechselbälger folgen mit Paket 3).
+   */
+  private @Nullable String metatypeProblem(@NonNull QualityData data) {
+    QualityRules rules = data.rules();
+    if (rules.metagenetic() && data.type() == QualityType.POSITIVE && !metatype.isVariant()) {
+      return METAGENETIC_GIFT_REASON;
+    }
+    return rules.metatypes().isEmpty() || rules.metatypes().contains(metatype.baseName())
+        ? null : "Nur für " + String.join(", ", rules.metatypes());
+  }
+
+  /**
+   * Warum diese gewählte Quality gerade nicht entfernt werden darf, oder {@code null}: Metagenetische Gaben und
+   * Handicaps lassen sich in der Karriere nicht mit Karma abbauen (RK S. 117); der Spielleiter-Modus darf es.
+   */
+  public @Nullable String getQualityRemovalBlockReason(@NonNull CharacterQuality quality) {
+    return created && !gmMode && quality.data().rules().metagenetic()
+        ? "Metagenetisch, nicht mit Karma abbaubar (RK S. 117)" : null;
   }
 
   /** Kategorie, deren Fertigkeiten diese Quality verteuert und deren Gruppen sie sperrt (GRW S. 120–122). */
@@ -1514,9 +1545,12 @@ public class Character {
     adeptPowers.syncWithGifts();
     spirits.syncWithGifts();
     for (CharacterAttribute attribute : attributes.values()) {
-      attribute.setMaxBonus(
-          hasQualityChoice(QualityBonusType.EXCEPTIONAL_ATTRIBUTE, attribute.getType().name()) ? 1 : 0);
+      AttributeType type = attribute.getType();
+      attribute.setBonuses(attributeMinBonus(qualities, type),
+          hasQualityChoice(QualityBonusType.EXCEPTIONAL_ATTRIBUTE, type.name()) ? 1 : 0,
+          qualityModifierSum(QualityModifierKind.ATTRIBUTE_MAX, List.of(type.name())));
     }
+    equipment.getLifestyle().setCostPercent(qualityModifierSum(QualityModifierKind.LIFESTYLE_COST_PERCENT));
     edge.setMaxBonus(hasQualityBonus(QualityBonusType.LUCKY) ? 1 : 0);
     for (Skill skill : skills.values()) {
       applyQualityLimits(skill);
@@ -1543,6 +1577,20 @@ public class Character {
     if (hasQualityChoice(QualityBonusType.INCOMPETENT, skill.getName())) {
       resetLockedSkill(skill);
     }
+  }
+
+  /**
+   * Maximum-Bonus eines Attributs aus diesen Qualities: Außergewöhnliches Attribut +1 (GRW S. 115) und metagenetische
+   * Änderungen (Metagenetische Verbesserung +1, Behindertes Attribut −1, RK S. 121/124).
+   */
+  private static int attributeMaxBonus(@NonNull List<CharacterQuality> from, @NonNull AttributeType type) {
+    return (hasQualityChoice(from, QualityBonusType.EXCEPTIONAL_ATTRIBUTE, type.name()) ? 1 : 0)
+        + qualityModifierSum(from, QualityModifierKind.ATTRIBUTE_MAX, List.of(type.name()));
+  }
+
+  /** Minimum-Bonus eines Attributs aus diesen Qualities (Metagenetische Verbesserung, RK S. 121). */
+  private static int attributeMinBonus(@NonNull List<CharacterQuality> from, @NonNull AttributeType type) {
+    return qualityModifierSum(from, QualityModifierKind.ATTRIBUTE_MIN, List.of(type.name()));
   }
 
   /** Niedrigster Höchstwert, den Gaben-Wirkungen der Fertigkeit setzen (z.B. Analphabet: Computer 1, RK S. 109). */
@@ -1594,6 +1642,42 @@ public class Character {
     return qualities.stream()
         .filter(q -> q.data().modifiers().stream().anyMatch(m -> matches(q, m, kind, targets)))
         .map(CharacterQuality::displayName)
+        .toList();
+  }
+
+  /** Gaben, die Gehen und Laufen ändern, z.B. „Satyrbeine +50 %“, für Tooltips; leer ohne. */
+  public @NonNull String getMovementNote() {
+    return String.join(", ", qualityEffectParts(QualityModifierKind.MOVEMENT_PERCENT, List.of(""), " %"));
+  }
+
+  /** Gaben, die die Lebensstilkosten ändern, z.B. „Ogermagen −20 %“, für Tooltips; leer ohne. */
+  public @NonNull String getLifestyleCostNote() {
+    return String.join(", ", qualityEffectParts(QualityModifierKind.LIFESTYLE_COST_PERCENT, List.of(""), " %"));
+  }
+
+  /**
+   * Gaben, die Minimum oder Maximum eines Attributs ändern, z.B. „Minimum: Metagenetische Verbesserung (Geschicklichkeit)
+   * +1; Maximum: …“, für Tooltips; leer ohne.
+   */
+  public @NonNull String getAttributeLimitNote(@NonNull AttributeType type) {
+    List<String> min = qualityEffectParts(QualityModifierKind.ATTRIBUTE_MIN, List.of(type.name()), "");
+    List<String> max = qualityEffectParts(QualityModifierKind.ATTRIBUTE_MAX, List.of(type.name()), "");
+    List<String> parts = new ArrayList<>();
+    if (!min.isEmpty()) {
+      parts.add("Minimum: " + String.join(", ", min));
+    }
+    if (!max.isEmpty()) {
+      parts.add("Maximum: " + String.join(", ", max));
+    }
+    return String.join("; ", parts);
+  }
+
+  /** „Name +n Einheit“ je Gaben-Wirkung dieser Art auf eines der Ziele. */
+  private @NonNull List<String> qualityEffectParts(@NonNull QualityModifierKind kind,
+      @NonNull Collection<String> targets, @NonNull String unit) {
+    return qualities.stream()
+        .flatMap(q -> q.data().modifiers().stream().filter(m -> matches(q, m, kind, targets))
+            .map(m -> q.displayName() + " " + Numbers.signed(m.value()) + unit))
         .toList();
   }
 
@@ -1678,11 +1762,11 @@ public class Character {
       }
     }
     for (CharacterAttribute a : attributes.values()) {
-      String type = a.getType().name();
-      if (a.getValue() == a.getMax()
-          && hasQualityChoice(QualityBonusType.EXCEPTIONAL_ATTRIBUTE, type)
-          && !hasQualityChoice(remaining, QualityBonusType.EXCEPTIONAL_ATTRIBUTE, type)) {
-        lines.add("%s %d → %d".formatted(a.getType().getDisplayName(), a.getValue(), a.getMax() - 1));
+      int newMax = a.getMax() - attributeMaxBonus(qualities, a.getType()) + attributeMaxBonus(remaining, a.getType());
+      int minDrop = attributeMinBonus(qualities, a.getType()) - attributeMinBonus(remaining, a.getType());
+      int newValue = Math.min(a.getValue() - Math.max(0, minDrop), newMax);
+      if (newValue != a.getValue()) {
+        lines.add("%s %d → %d".formatted(a.getType().getDisplayName(), a.getValue(), newValue));
       }
     }
     if (edge.getValue() == edge.getMax() && hasQualityBonus(QualityBonusType.LUCKY)
@@ -2269,11 +2353,11 @@ public class Character {
   }
 
   /**
-   * Augmentiertes Maximum eines körperlichen oder geistigen Attributs: das 1,5-fache des natürlichen Maximums,
-   * abgerundet (SR4-Grundregelwerk S. 91). Das natürliche Maximum schließt Außergewöhnliches Attribut ein.
+   * Augmentiertes Maximum eines körperlichen oder geistigen Attributs, siehe {@link
+   * CharacterAttribute#getAugmentedMax()} (GRW S. 91, RK S. 121/124).
    */
   public int getAugmentedMaximum(@NonNull AttributeType type) {
-    return getAttribute(type).getMax() * 3 / 2;
+    return getAttribute(type).getAugmentedMax();
   }
 
   /**
@@ -3143,11 +3227,22 @@ public class Character {
   }
 
   /**
+   * Metatypen zur Auswahl: die der aktiven Regelwerke (Metavarianten nur mit dem Runner-Kompendium, ADR-074) und
+   * immer der aktuelle, auch wenn sein Regelwerk inzwischen abgeschaltet ist.
+   */
+  public @NonNull List<MetatypeData> getSelectableMetatypes() {
+    return MetatypeDataLoader.getAllMetatypes().stream()
+        .filter(m -> m.equals(metatype) || ruleOptions.allows(m))
+        .toList();
+  }
+
+  /**
    * Kürzel abgeschalteter Regelwerke, aus denen der Charakter Einträge besitzt (ADR-061). Solche Einträge bleiben und
    * wirken weiter; der Status zeigt dazu nur einen Hinweis.
    */
   public @NonNull SortedSet<String> getSourcesFromDisabledBooks() {
     List<Sourced> owned = new ArrayList<>();
+    owned.add(metatype);
     for (CharacterQuality quality : qualities) {
       owned.add(quality.data());
       MentorData mentor = quality.data().selection() == QualitySelection.MENTOR

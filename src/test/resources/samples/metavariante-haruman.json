@@ -1,0 +1,113 @@
+{
+  "name" : "Metavariante Haruman",
+  "metatype" : "Haruman",
+  "critter" : null,
+  "critterPowers" : [ ],
+  "critterWeaknesses" : [ ],
+  "critterSkills" : { },
+  "created" : false,
+  "nuyenBP" : 10,
+  "qualityDebt" : 0,
+  "physicalDamage" : 0,
+  "stunDamage" : 0,
+  "selectedQualities" : [ {
+    "name" : "Hellhörig",
+    "gratis" : false,
+    "choice" : ""
+  }, {
+    "name" : "Katzenhaft",
+    "gratis" : false,
+    "choice" : ""
+  } ],
+  "attributes" : {
+    "STR" : 3,
+    "AGI" : 5,
+    "LOG" : 1,
+    "BOD" : 2,
+    "WIL" : 2,
+    "CHA" : 1,
+    "INT" : 1,
+    "REA" : 1
+  },
+  "edge" : 1,
+  "edgeBurned" : 0,
+  "edgeSpent" : 0,
+  "magic" : null,
+  "resonance" : null,
+  "skills" : [ {
+    "name" : "Klettern",
+    "rating" : 3,
+    "specialization" : null,
+    "exoticTarget" : null
+  }, {
+    "name" : "Infiltration",
+    "rating" : 4,
+    "specialization" : null,
+    "exoticTarget" : null
+  } ],
+  "knowledgeSkills" : [ {
+    "name" : "Hindi",
+    "category" : "LANGUAGE",
+    "rating" : 0,
+    "nativeLanguage" : true,
+    "specialization" : null
+  } ],
+  "contacts" : [ ],
+  "decoupledGroups" : [ ],
+  "karmaLog" : [ ],
+  "nuyenLog" : [ ],
+  "biography" : {
+    "alias" : "",
+    "sex" : "",
+    "age" : "",
+    "eyes" : "",
+    "height" : "",
+    "weight" : "",
+    "skin" : "",
+    "hair" : "",
+    "description" : "",
+    "background" : "",
+    "concept" : "",
+    "notes" : "",
+    "playerName" : "",
+    "gameNotes" : "",
+    "portrait" : null
+  },
+  "tradition" : "HERMETIC",
+  "spellNames" : [ ],
+  "complexForms" : [ ],
+  "adeptPowers" : [ ],
+  "adeptMagic" : 0,
+  "initiation" : {
+    "grade" : 0,
+    "techniques" : [ ]
+  },
+  "spirits" : [ ],
+  "gmFreeSpells" : [ ],
+  "cyberware" : [ ],
+  "armor" : [ ],
+  "weapons" : [ ],
+  "gear" : [ ],
+  "vehicles" : [ ],
+  "lifestyle" : {
+    "gmFreeNuyen" : 0,
+    "level" : "STREET",
+    "months" : 1,
+    "missedMonths" : 0,
+    "debt" : 0
+  },
+  "reputation" : {
+    "streetCredBonus" : 0,
+    "notorietyBonus" : 0,
+    "burnedStreetCred" : 0,
+    "awarenessAdjustment" : 0
+  },
+  "rules" : {
+    "limbArmorAverage" : false,
+    "lateAwakening" : false,
+    "missedLifestylePayments" : false,
+    "decoupleAtCreation" : false,
+    "removeIncludedParts" : false,
+    "books" : [ "RC" ]
+  }
+}

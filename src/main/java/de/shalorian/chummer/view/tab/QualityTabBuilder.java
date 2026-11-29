@@ -24,6 +24,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import javafx.css.PseudoClass;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
@@ -47,6 +48,8 @@ import org.kordamp.ikonli.fontawesome6.FontAwesomeSolid;
  * Magie-/Technomancer-Tabs davon abhängen.
  */
 public final class QualityTabBuilder {
+
+  private static final PseudoClass BLOCKED = PseudoClass.getPseudoClass("blocked");
 
   private final @NonNull VBox qualitiesContainer;
   private final @NonNull CharacterTabHost host;
@@ -195,6 +198,12 @@ public final class QualityTabBuilder {
       removeBtn.getStyleClass().add(STYLE_BTN_SECONDARY);
       useIcon(removeBtn, FontAwesomeSolid.TRASH);
       removeBtn.setOnAction(_ -> onRemoveQuality(q));
+      // Gesperrt mit Grund (metagenetisch in der Karriere); der Tab wird bei Modus- und Gabenwechsel neu gebaut
+      String blocked = character == null ? null : character.getQualityRemovalBlockReason(q);
+      if (blocked != null) {
+        removeBtn.pseudoClassStateChanged(BLOCKED, true);
+        removeBtn.setTooltip(new Tooltip(blocked));
+      }
       preventShrink(removeBtn);
       grid.add(removeBtn, 3, row);
     }
@@ -210,6 +219,11 @@ public final class QualityTabBuilder {
       return;
     }
     String qualityName = q.displayName();
+    String blocked = c.getQualityRemovalBlockReason(q);
+    if (blocked != null) {
+      host.services().warn("Nicht möglich", blocked + ".");
+      return;
+    }
     if (!confirmRemovalConsequences(c, q)) {
       return;
     }

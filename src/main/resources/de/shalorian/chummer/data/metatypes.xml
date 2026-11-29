@@ -2,13 +2,17 @@
 <!--
     SR4-Metatypen mit Rassenattributgrenzen [min/max] und GP-Kosten laut Tabelle Metatyp-Attribute (GRW S. 105,
     am Seitenbild geprüft), Bewegungsweiten Gehen/Laufen in m je Kampfrunde laut Tabelle
-    Bewegungsweiten (GRW S. 177, am Seitenbild geprüft). Metavarianten stehen nicht im GRW (Runner-Kompendium) und sind daher entfernt
-    (Nutzerentscheidung 2026-11-12); der Loader liest <variant> weiterhin, falls sie mit einem Zusatzband zurückkommen.
+    Bewegungsweiten (GRW S. 177, am Seitenbild geprüft).
+    Metavarianten (<variant>) stammen aus dem Runner-Kompendium (RC, S. 75–77, am Seitenbild geprüft): Sie übernehmen
+    Attributspannen, Edge und Bewegung ihres Grundmetatyps und haben eigene GP und angeborene Qualities (ADR-074).
+    <quality choice=".."> gibt die Auswahl einer angeborenen Quality an (Attribut-Kürzel oder Text).
 -->
 <metatypes>
 
     <!-- ── MENSCH ─────────────────────────────────────────── -->
     <metatype name="Mensch" bp="0">
+        <source>SR4</source>
+        <page>105</page>
         <attribute name="BOD" min="1" max="6"/>
         <attribute name="AGI" min="1" max="6"/>
         <attribute name="REA" min="1" max="6"/>
@@ -21,10 +25,23 @@
         <edge min="2" max="7"/>
         <movement walk="10" run="25"/>
 
+    
+        <!-- Metavarianten (RK S. 75–77): Spannen, Edge und Bewegung wie Mensch -->
+        <variant name="Nartaki" bp="25">
+            <source>RC</source>
+            <page>75</page>
+            <qualities>
+                <quality>Auffällige Hautpigmentierung</quality>
+                <quality>Shiva-Arme 1</quality>
+            </qualities>
+        </variant>
+
     </metatype>
 
     <!-- ── ELF ────────────────────────────────────────────── -->
     <metatype name="Elf" bp="30">
+        <source>SR4</source>
+        <page>105</page>
         <attribute name="BOD" min="1" max="6"/>
         <attribute name="AGI" min="2" max="7"/>
         <attribute name="REA" min="1" max="6"/>
@@ -41,10 +58,54 @@
             </positive>
         </qualities>
 
+    
+        <!-- Metavarianten (RK S. 75–77): Spannen, Edge und Bewegung wie Elf -->
+        <variant name="Dryade" bp="45">
+            <source>RC</source>
+            <page>75</page>
+            <qualities>
+                <quality>Glamour</quality>
+                <quality>Restlichtverstärkung</quality>
+                <quality>Symbiose</quality>
+            </qualities>
+        </variant>
+        <variant name="Nächtlicher" bp="35">
+            <source>RC</source>
+            <page>76</page>
+            <qualities>
+                <quality choice="Sonnenlicht">Allergie (Gewöhnlich, Leicht)</quality>
+                <quality>Hellhörig</quality>
+                <quality>Nachtaktiv</quality>
+                <quality>Restlichtverstärkung</quality>
+                <quality choice="Farbiges Fell">Ungewöhnliches Haar</quality>
+            </qualities>
+        </variant>
+        <variant name="Wakyambi" bp="35">
+            <source>RC</source>
+            <page>76</page>
+            <qualities>
+                <quality>Restlichtverstärkung</quality>
+                <quality>Schnelligkeit</quality>
+                <quality>Verlängerte Gliedmaßen</quality>
+            </qualities>
+        </variant>
+        <variant name="Xapiri Thëpë" bp="40">
+            <source>RC</source>
+            <page>76</page>
+            <qualities>
+                <quality choice="Schadstoff nach Wahl">Allergie (Gewöhnlich, Leicht)</quality>
+                <quality choice="Zweiter Schadstoff nach Wahl">Allergie (Gewöhnlich, Leicht)</quality>
+                <quality>Photometabolismus</quality>
+                <quality>Restlichtverstärkung</quality>
+            </qualities>
+        </variant>
+
     </metatype>
 
     <!-- ── ZWERG ──────────────────────────────────────────── -->
     <metatype name="Zwerg" bp="25">
+        <source>SR4</source>
+        <page>105</page>
         <attribute name="BOD" min="2" max="7"/>
         <attribute name="AGI" min="1" max="6"/>
         <attribute name="REA" min="1" max="5"/>
@@ -61,10 +122,52 @@
             </positive>
         </qualities>
 
+    
+        <!-- Metavarianten (RK S. 75–77): Spannen, Edge und Bewegung wie Zwerg -->
+        <variant name="Gnom" bp="25">
+            <source>RC</source>
+            <page>75</page>
+            <qualities>
+                <quality>Arkaner Blitzableiter</quality>
+                <quality>Infrarotsicht</quality>
+                <quality>Neotenie</quality>
+            </qualities>
+        </variant>
+        <variant name="Haruman" bp="50">
+            <source>RC</source>
+            <page>75</page>
+            <qualities>
+                <quality>Affenfüße</quality>
+                <quality>Funktionaler Schwanz (Greifschwanz)</quality>
+                <quality choice="AGI">Metagenetische Verbesserung</quality>
+                <quality>Restlichtverstärkung</quality>
+                <quality choice="Körperbehaarung">Ungewöhnliches Haar</quality>
+            </qualities>
+        </variant>
+        <variant name="Koborokuru" bp="35">
+            <source>RC</source>
+            <page>75</page>
+            <qualities>
+                <quality>Infrarotsicht</quality>
+                <quality>Schnelligkeit</quality>
+                <quality choice="Körperbehaarung">Ungewöhnliches Haar</quality>
+            </qualities>
+        </variant>
+        <variant name="Menehune" bp="25">
+            <source>RC</source>
+            <page>75</page>
+            <qualities>
+                <quality>Infrarotsicht</quality>
+                <quality>Unterwassersicht</quality>
+            </qualities>
+        </variant>
+
     </metatype>
 
     <!-- ── ORK ────────────────────────────────────────────── -->
     <metatype name="Ork" bp="20">
+        <source>SR4</source>
+        <page>105</page>
         <attribute name="BOD" min="4" max="9"/>
         <attribute name="AGI" min="1" max="6"/>
         <attribute name="REA" min="1" max="6"/>
@@ -81,10 +184,48 @@
             </positive>
         </qualities>
 
+    
+        <!-- Metavarianten (RK S. 75–77): Spannen, Edge und Bewegung wie Ork -->
+        <variant name="Hobgoblin" bp="20">
+            <source>RC</source>
+            <page>76</page>
+            <qualities>
+                <quality>Fangzähne</quality>
+                <quality>Restlichtverstärkung</quality>
+                <quality>Schlechte Selbstbeherrschung (Rachsucht)</quality>
+            </qualities>
+        </variant>
+        <variant name="Oger" bp="20">
+            <source>RC</source>
+            <page>76</page>
+            <qualities>
+                <quality>Ogermagen</quality>
+                <quality>Restlichtverstärkung</quality>
+            </qualities>
+        </variant>
+        <variant name="Oni" bp="25">
+            <source>RC</source>
+            <page>76</page>
+            <qualities>
+                <quality>Auffällige Hautpigmentierung</quality>
+                <quality>Restlichtverstärkung</quality>
+            </qualities>
+        </variant>
+        <variant name="Satyr" bp="25">
+            <source>RC</source>
+            <page>76</page>
+            <qualities>
+                <quality>Restlichtverstärkung</quality>
+                <quality>Satyrbeine</quality>
+            </qualities>
+        </variant>
+
     </metatype>
 
     <!-- ── TROLL ──────────────────────────────────────────── -->
     <metatype name="Troll" bp="40">
+        <source>SR4</source>
+        <page>105</page>
         <attribute name="BOD" min="5" max="10"/>
         <attribute name="AGI" min="1" max="5"/>
         <attribute name="REA" min="1" max="6"/>
@@ -100,6 +241,43 @@
                 <quality>Infrarotsicht</quality>
             </positive>
         </qualities>
+
+    
+        <!-- Metavarianten (RK S. 75–77): Spannen, Edge und Bewegung wie Troll -->
+        <variant name="Fomori" bp="45">
+            <source>RC</source>
+            <page>76</page>
+            <qualities>
+                <quality>Arkaner Blitzableiter</quality>
+                <quality>Infrarotsicht</quality>
+                <quality choice="BOD">Metagenetische Verbesserung</quality>
+            </qualities>
+        </variant>
+        <variant name="Minotaurus" bp="45">
+            <source>RC</source>
+            <page>76</page>
+            <qualities>
+                <quality>Infrarotsicht</quality>
+                <quality choice="BOD">Metagenetische Verbesserung</quality>
+                <quality>Spitze Hörner</quality>
+            </qualities>
+        </variant>
+        <variant name="Riese" bp="40">
+            <source>RC</source>
+            <page>77</page>
+            <qualities>
+                <quality>Hautveränderung (Borkenhaut)</quality>
+                <quality>Infrarotsicht</quality>
+            </qualities>
+        </variant>
+        <variant name="Zyklop" bp="45">
+            <source>RC</source>
+            <page>77</page>
+            <qualities>
+                <quality choice="STR">Metagenetische Verbesserung</quality>
+                <quality>Zyklopenauge</quality>
+            </qualities>
+        </variant>
 
     </metatype>
 

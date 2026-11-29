@@ -3,12 +3,20 @@ package de.shalorian.chummer.view.dialog;
 import de.shalorian.chummer.model.character.metatype.MetatypeData;
 import de.shalorian.chummer.model.character.metatype.MetatypeDataLoader;
 import de.shalorian.chummer.model.character.option.RuleOptions;
+import de.shalorian.chummer.model.character.rulebook.RulebookData;
+import de.shalorian.chummer.model.character.rulebook.RulebookDataLoader;
 import de.shalorian.chummer.model.template.DocumentTemplate;
 import de.shalorian.chummer.model.template.Templates;
-import de.shalorian.chummer.view.converter.MetatypeStringConverter;
+import de.shalorian.chummer.view.converter.MetatypeListCell;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import javafx.application.Platform;
 import javafx.beans.binding.Bindings;
+import javafx.beans.property.BooleanProperty;
+import javafx.beans.property.SimpleBooleanProperty;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
@@ -16,17 +24,24 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.control.ToggleButton;
+import javafx.scene.control.ToggleGroup;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 /**
  * Dialog „Neu“: ein leerer Charakter (Name, Metatyp), eine leere Schergengruppe (Name) oder ein Dokument aus einer
- * Vorlage der Regelwerke (Archetyp, Schergengruppe; ADR-063). Die Vorlagen-Auswahl gruppiert nach Art, zeigt die Quelle
+ * Vorlage der Regelwerke (Archetyp, Schergengruppe; ADR-063). Für einen Charakter fragt er wie ein kleiner Wizard je
+ * Zusatzband aus {@code books.xml}, ob damit gespielt wird (Ja/Nein mit Kurzbeschreibung); erst danach erscheint die
+ * Metatyp-Auswahl, mit dem Runner-Kompendium einschließlich der Metavarianten (ADR-074). Die Vorlagen-Auswahl gruppiert nach Art, zeigt die Quelle
  * in Klammern und als Tooltip Regelwerk und Seite. Wählt man eine Vorlage, übernimmt das Namensfeld ihren Namen,
  * solange es nicht selbst geändert wurde.
  */
 public class NewCharacterDialogController {
+
+  private static final double QUESTION_WIDTH = 360;
 
   @FXML
   private ToggleButton characterBtn;
@@ -36,6 +51,8 @@ public class NewCharacterDialogController {
   private ToggleButton templateBtn;
   @FXML
   private TextField nameField;
+  @FXML
+  private VBox booksBox;
   @FXML
   private Label metatypeLabel;
   @FXML
@@ -51,6 +68,9 @@ public class NewCharacterDialogController {
 
   private @Nullable Stage stage;
   private boolean confirmed = false;
+  /** Antwort je Zusatzband: Kürzel → gewählter Ja-Knopf; ohne Eintrag noch unbeantwortet. */
+  private final Map<String, ToggleGroup> bookAnswers = new LinkedHashMap<>();
+  private final BooleanProperty booksAnswered = new SimpleBooleanProperty(true);
 
   public void setStage(@NonNull Stage stage) {
     this.stage = stage;
@@ -58,9 +78,9 @@ public class NewCharacterDialogController {
 
   @FXML
   public void initialize() {
-    metatypeBox.getItems().setAll(MetatypeDataLoader.getAllMetatypes());
-    metatypeBox.setConverter(new MetatypeStringConverter());
-    metatypeBox.setValue(MetatypeDataLoader.find("Mensch"));
+    MetatypeListCell.install(metatypeBox);
+    buildBookQuestions();
+    fillMetatypes();
     // neue Dokumente haben nur das Grundregelwerk aktiv (ADR-061); Vorlagen anderer Regelwerke erscheinen nicht
     templateBox.getItems().setAll(Templates.available(new RuleOptions()));
     templateBox.setCellFactory(_ -> new TemplateCell());
@@ -81,15 +101,92 @@ public class NewCharacterDialogController {
     templateInfo.managedProperty().bind(templateInfo.visibleProperty());
     showKind(characterBtn);
     createButton.disableProperty().bind(Bindings.createBooleanBinding(
-        () -> nameField.getText().trim().isEmpty() || (templateBtn.isSelected() && templateBox.getValue() == null),
-        nameField.textProperty(), templateBox.valueProperty(), templateBtn.selectedProperty()));
+        () -> nameField.getText().trim().isEmpty() || (templateBtn.isSelected() && templateBox.getValue() == null)
+            || (characterBtn.isSelected() && !booksAnswered.get()),
+        nameField.textProperty(), templateBox.valueProperty(), templateBtn.selectedProperty(),
+        characterBtn.selectedProperty(), booksAnswered));
+  }
+
+  /** Je Zusatzband eine Karte mit Frage, Kurzbeschreibung und Ja/Nein; noch keine Antwort vorgewählt. */
+  private void buildBookQuestions() {
+    for (RulebookData book : RulebookDataLoader.getAll()) {
+      if (book.core()) {
+        continue;
+      }
+      Label title = new Label("Mit %s spielen?".formatted(book.name()));
+      title.getStyleClass().add("card-title");
+      Label description = new Label(book.description());
+      description.setWrapText(true);
+      description.setMaxWidth(QUESTION_WIDTH);
+      description.getStyleClass().add("key-caption");
+      ToggleGroup answer = new ToggleGroup();
+      ToggleButton yes = answerButton("Ja", true, answer);
+      ToggleButton no = answerButton("Nein", false, answer);
+      // eine gegebene Antwort lässt sich wechseln, aber nicht durch erneuten Klick wieder aufheben
+      answer.selectedToggleProperty().addListener((_, before, now) -> {
+        if (now == null && before != null) {
+          answer.selectToggle(before);
+          return;
+        }
+        onBookAnswered();
+      });
+      VBox card = new VBox(8, title, description, new HBox(8, yes, no));
+      card.getStyleClass().add("card");
+      booksBox.getChildren().add(card);
+      bookAnswers.put(book.code(), answer);
+    }
+    if (!bookAnswers.isEmpty()) {
+      Label pending = new Label("Bitte zuerst die Frage beantworten, dann folgt die Wahl des Metatyps.");
+      pending.getStyleClass().add("key-caption");
+      pending.visibleProperty().bind(booksAnswered.not());
+      pending.managedProperty().bind(pending.visibleProperty());
+      booksBox.getChildren().add(pending);
+    }
+    booksAnswered.set(bookAnswers.isEmpty());
+  }
+
+  private static @NonNull ToggleButton answerButton(@NonNull String text, boolean value, @NonNull ToggleGroup group) {
+    ToggleButton button = new ToggleButton(text);
+    button.getStyleClass().add("toggle-button");
+    button.setUserData(value);
+    button.setToggleGroup(group);
+    return button;
+  }
+
+  private void onBookAnswered() {
+    booksAnswered.set(bookAnswers.values().stream().allMatch(g -> g.getSelectedToggle() != null));
+    fillMetatypes();
+    showKind(characterBtn);
+  }
+
+  /** Metatypen der gewählten Regelwerke; die bisherige Wahl bleibt, sonst ihr Grundmetatyp. */
+  private void fillMetatypes() {
+    RuleOptions options = new RuleOptions();
+    getEnabledBooks().forEach(code -> options.setBookEnabled(code, true));
+    MetatypeData current = metatypeBox.getValue();
+    List<MetatypeData> available = MetatypeDataLoader.getAllMetatypes().stream().filter(options::allows).toList();
+    metatypeBox.getItems().setAll(available);
+    metatypeBox.setValue(current == null ? MetatypeDataLoader.find("Mensch")
+        : available.contains(current) ? current : MetatypeDataLoader.find(current.baseName()));
+  }
+
+  /** Kürzel der Zusatzbände, für die „Ja“ gewählt ist. */
+  public @NonNull Set<String> getEnabledBooks() {
+    Set<String> codes = new LinkedHashSet<>();
+    bookAnswers.forEach((code, group) -> {
+      if (group.getSelectedToggle() != null && Boolean.TRUE.equals(group.getSelectedToggle().getUserData())) {
+        codes.add(code);
+      }
+    });
+    return codes;
   }
 
   private void showKind(@NonNull ToggleButton chosen) {
     for (ToggleButton button : List.of(characterBtn, groupBtn, templateBtn)) {
       button.setSelected(button.equals(chosen));
     }
-    show(List.of(metatypeLabel, metatypeBox), chosen.equals(characterBtn));
+    show(List.of(booksBox), chosen.equals(characterBtn) && !bookAnswers.isEmpty());
+    show(List.of(metatypeLabel, metatypeBox), chosen.equals(characterBtn) && booksAnswered.get());
     show(List.of(templateLabel, templateBox), chosen.equals(templateBtn));
     fitWindow();
   }

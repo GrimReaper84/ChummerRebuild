@@ -327,6 +327,9 @@ public final class AttributeTabBuilder {
     augLabel.getStyleClass().add(STYLE_ATTR_AUG);
     rangeLabel.getStyleClass().add(STYLE_ATTR_RANGE);
     bpLabel.getStyleClass().add(STYLE_ATTR_BP);
+    if (augmentedType != null && !character.getAttributeLimitNote(augmentedType).isEmpty()) {
+      rangeLabel.setTooltip(new Tooltip(character.getAttributeLimitNote(augmentedType)));
+    }
 
     if (augmentedType != null) {
       Runnable refreshAugmented = () -> {

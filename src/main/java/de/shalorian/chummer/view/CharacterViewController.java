@@ -7,11 +7,10 @@ import de.shalorian.chummer.model.character.LogEntry;
 import de.shalorian.chummer.model.character.condition.CheatSheetItem;
 import de.shalorian.chummer.model.character.initiation.TechniqueKind;
 import de.shalorian.chummer.model.character.metatype.MetatypeData;
-import de.shalorian.chummer.model.character.metatype.MetatypeDataLoader;
 import de.shalorian.chummer.model.character.option.RuleOptions;
 import de.shalorian.chummer.model.character.quality.CharacterQuality;
 import de.shalorian.chummer.utils.Numbers;
-import de.shalorian.chummer.view.converter.MetatypeStringConverter;
+import de.shalorian.chummer.view.converter.MetatypeListCell;
 import de.shalorian.chummer.view.dialog.DialogHandle;
 import de.shalorian.chummer.view.dialog.FinalizeDialogController;
 import de.shalorian.chummer.view.shell.CharacterSection;
@@ -239,21 +238,18 @@ public class CharacterViewController implements CharacterTabHost {
     vehicleTab = new VehicleTabBuilder(vehicleContainer, this);
     logTab = new LogTabBuilder(karmaTable, nuyenTable, karmaTotalLabel, nuyenTotalLabel, this);
 
-    metatypeBox.getItems().setAll(MetatypeDataLoader.getAllMetatypes());
-    metatypeBox.setConverter(new MetatypeStringConverter());
+    MetatypeListCell.install(metatypeBox);
     metatypeBox.valueProperty().addListener((_, old, newVal) -> {
-      if (character == null || newVal == null || old == null) {
+      if (character == null || newVal == null || old == null || newVal.equals(character.getMetatype())) {
         return;
       }
       List<CharacterQuality> removed = character.setMetatype(newVal);
       if (!removed.isEmpty()) {
         services.warn("Qualities entfernt", "Passen nicht zu %s: %s".formatted(newVal.name(),
             removed.stream().map(CharacterQuality::displayName).collect(Collectors.joining(", "))));
-        onQualitiesChanged();
-        return;
       }
-      attributeTab.build();
-      refreshRows();
+      // Metavarianten bringen angeborene Qualities mit Wirkungen (Attribute, Lebensstil, Pools): alles neu bauen
+      onQualitiesChanged();
     });
 
     navigator = new SectionNavigator(contentHost, sectionPages());
@@ -452,7 +448,7 @@ public class CharacterViewController implements CharacterTabHost {
     cyberwareTab.setCharacter(character);
     logTab.setCharacter(character);
     nameLabel.setText(character.getName());
-    metatypeBox.setValue(character.getMetatype());
+    fillMetatypeBox(character);
     updateNuyenBpDisplay();
     logTab.update();
     updateUndoButton();
@@ -603,6 +599,15 @@ public class CharacterViewController implements CharacterTabHost {
     initiationTab.build(); // klein; zieht die Warnung „Grad über Magie“ nach, wenn sich Magie/Resonanz ändert
     streetGear.refresh();
     vehicleTab.refresh();
+  }
+
+  /**
+   * Füllt die Metatyp-Auswahl mit {@link Character#getSelectableMetatypes()}. Das Neufüllen löst keinen Wechsel aus:
+   * Die Box behält ihren Wert, und der Listener übergeht den unveränderten Metatyp.
+   */
+  private void fillMetatypeBox(@NonNull Character shown) {
+    metatypeBox.getItems().setAll(shown.getSelectableMetatypes());
+    metatypeBox.setValue(shown.getMetatype());
   }
 
   private void updateNuyenBpDisplay() {

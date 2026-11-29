@@ -1,8 +1,11 @@
 package de.shalorian.chummer.model.character.metatype;
 
+import static de.shalorian.chummer.utils.XmlUtils.childText;
+
 import de.shalorian.chummer.model.character.DataPaths;
 import de.shalorian.chummer.model.character.attribute.AttributeRange;
 import de.shalorian.chummer.model.character.attribute.AttributeType;
+import de.shalorian.chummer.model.character.quality.QualityDataLoader;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -27,9 +30,21 @@ public class MetatypeDataLoader {
 
   public static synchronized @NonNull List<MetatypeData> getAllMetatypes() {
     if (cache == null) {
-      cache = Collections.unmodifiableList(loadFromXml());
+      cache = Collections.unmodifiableList(validated(loadFromXml()));
     }
     return cache;
+  }
+
+  /** Bricht ab, wenn eine angeborene Quality nicht im Katalog steht (Datenfehler, nicht erst beim Anlegen). */
+  private static @NonNull List<MetatypeData> validated(@NonNull List<MetatypeData> metatypes) {
+    for (MetatypeData m : metatypes) {
+      for (MetatypeQuality q : m.qualities()) {
+        if (QualityDataLoader.findByName(q.name()) == null) {
+          throw new IllegalStateException("Unbekannte Quality \"%s\" bei Metatyp %s".formatted(q.name(), m.name()));
+        }
+      }
+    }
+    return metatypes;
   }
 
   public static @NonNull MetatypeData find(@NonNull String name) {
@@ -60,13 +75,14 @@ public class MetatypeDataLoader {
         }
 
         String baseName = metatypeEl.getAttribute("name");
-        list.add(parseEntry(metatypeEl, false, baseName));
+        MetatypeData base = parseEntry(metatypeEl, baseName, null);
+        list.add(base);
 
         NodeList grandchildren = metatypeEl.getChildNodes();
         for (int j = 0; j < grandchildren.getLength(); j++) {
           Node child = grandchildren.item(j);
           if (child instanceof Element variant && "variant".equals(variant.getTagName())) {
-            list.add(parseEntry(variant, true, baseName));
+            list.add(parseEntry(variant, baseName, base));
           }
         }
       }
@@ -76,15 +92,22 @@ public class MetatypeDataLoader {
     }
   }
 
-  private static @NonNull MetatypeData parseEntry(@NonNull Element el, boolean isVariant,
-      @NonNull String baseName) {
+  /**
+   * Liest einen Metatyp oder, mit {@code base}, eine Metavariante. Eine Variante teilt Attributspannen, Edge und
+   * Bewegung mit ihrem Grundmetatyp (RK S. 74) und übernimmt sie, wenn sie keine eigenen angibt; GP, Quelle, Seite und
+   * angeborene Qualities sind ihre eigenen.
+   */
+  private static @NonNull MetatypeData parseEntry(@NonNull Element el, @NonNull String baseName,
+      @Nullable MetatypeData base) {
     String name = el.getAttribute("name");
     int bp = Integer.parseInt(el.getAttribute("bp"));
     Map<AttributeType, AttributeRange> ranges = new EnumMap<>(AttributeType.class);
-    List<String> positiveQualities = new ArrayList<>();
-    List<String> negativeQualities = new ArrayList<>();
-    AttributeRange edgeRange = null;
-    Movement movement = null;
+    List<MetatypeQuality> qualities = new ArrayList<>();
+    AttributeRange edgeRange = base == null ? null : base.edgeRange();
+    Movement movement = base == null ? null : base.movement();
+    if (base != null) {
+      ranges.putAll(base.ranges());
+    }
 
     NodeList children = el.getChildNodes();
     for (int i = 0; i < children.getLength(); i++) {
@@ -106,41 +129,37 @@ public class MetatypeDataLoader {
         }
         case "movement" -> movement = new Movement(Integer.parseInt(childEl.getAttribute("walk")),
             Integer.parseInt(childEl.getAttribute("run")));
-        case "qualities" -> {
-          positiveQualities.addAll(extractQualityNames(childEl, "positive"));
-          negativeQualities.addAll(extractQualityNames(childEl, "negative"));
-        }
-        default -> { /* ignoriert */ }
+        case "qualities" -> qualities.addAll(extractQualities(childEl));
+        default -> { /* source, page, variant: siehe unten bzw. eigener Eintrag */ }
       }
     }
 
     if (edgeRange == null) {
       throw new IllegalStateException("Kein <edge>-Bereich für Metatyp \"" + name + "\"");
     }
-
     if (movement == null) {
       throw new IllegalStateException("Keine <movement>-Angabe für Metatyp \"" + name + "\"");
     }
-
-    return new MetatypeData(name, bp, isVariant, baseName,
+    String pageText = childText(el, "page");
+    return new MetatypeData(name, bp, base != null, baseName,
         Collections.unmodifiableMap(ranges),
         edgeRange,
-        Collections.unmodifiableList(positiveQualities),
-        Collections.unmodifiableList(negativeQualities),
-        movement);
+        List.copyOf(qualities),
+        movement,
+        childText(el, "source"),
+        pageText.isEmpty() ? 0 : Integer.parseInt(pageText));
   }
 
-  private static @NonNull List<String> extractQualityNames(@NonNull Element qualitiesEl,
-      @NonNull String tagName) {
-    NodeList tagNodes = qualitiesEl.getElementsByTagName(tagName);
-    if (tagNodes.getLength() == 0) {
-      return List.of();
-    }
-    NodeList qNodes = ((Element) tagNodes.item(0)).getElementsByTagName("quality");
-    List<String> names = new ArrayList<>();
+  /** Alle {@code <quality>} in {@code <qualities>} (auch unter {@code <positive>}/{@code <negative>}) mit Auswahl. */
+  private static @NonNull List<MetatypeQuality> extractQualities(@NonNull Element qualitiesEl) {
+    NodeList qNodes = qualitiesEl.getElementsByTagName("quality");
+    List<MetatypeQuality> result = new ArrayList<>();
     for (int i = 0; i < qNodes.getLength(); i++) {
-      names.add(qNodes.item(i).getTextContent().trim());
+      if (qNodes.item(i) instanceof Element q) {
+        result.add(new MetatypeQuality(q.getTextContent().trim(), q.getAttribute("choice")));
+      }
     }
-    return names;
+    return result;
   }
+
 }

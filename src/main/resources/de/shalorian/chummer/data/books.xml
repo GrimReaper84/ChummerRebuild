@@ -2,7 +2,8 @@
 <!--
   Regelwerke, deren Inhalte die Kataloge über <source> zuordnen (Vorbild: books.xml des C#-Originals, ADR-061).
   Genau ein Eintrag ist das Grundregelwerk (<core/>): immer aktiv, nicht abschaltbar. Ein Zusatzband kommt mit
-  seinen Inhalten dazu; jedes <source>-Kürzel der Kataloge muss hier stehen.
+  seinen Inhalten dazu; jedes <source>-Kürzel der Kataloge muss hier stehen. <description> erklärt einen Zusatzband
+  kurz in eigenen Worten; der Dialog „Neu“ fragt damit, ob mit dem Band gespielt wird.
 -->
 <books>
     <book>
@@ -13,5 +14,6 @@
     <book>
         <code>RC</code>
         <name>Runner-Kompendium</name>
+        <description>Erweitert die Erschaffung, z.B. um Metavarianten sowie weitere Gaben und Handicaps.</description>
     </book>
 </books>

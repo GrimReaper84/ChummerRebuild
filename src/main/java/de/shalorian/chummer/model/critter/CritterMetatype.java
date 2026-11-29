@@ -33,7 +33,7 @@ public final class CritterMetatype {
       ranges.put(type, range(critter.attribute(type)));
     }
     return new MetatypeData(critter.name(), 0, false, critter.name(), ranges, range(critter.edge()), List.of(),
-        List.of(), movement(critter.movement()));
+        movement(critter.movement()), critter.source(), critter.page());
   }
 
   /** Spanne [Wert − 3, Wert + 3], nicht unter 0. */

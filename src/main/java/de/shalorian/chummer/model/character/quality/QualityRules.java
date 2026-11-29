@@ -14,6 +14,8 @@ import org.jspecify.annotations.Nullable;
  * @param excludes     Gaben, mit denen sie nicht kombiniert werden darf
  * @param metatypes    Grundmetatypen, die sie wählen dürfen; leer für alle
  * @param metatypeOnly ob sie nur durch den Metatyp kommt und nicht wählbar ist
+ * @param metagenetic  metagenetische Gabe bzw. Handicap (RK S. 117, 124): nur mit Metavariante bzw. durch die
+ *                     Spielleitung wählbar, nicht mit Karma abbaubar
  */
 public record QualityRules(
     @Nullable String group,
@@ -21,7 +23,8 @@ public record QualityRules(
     @NonNull List<String> requires,
     @NonNull List<String> excludes,
     @NonNull List<String> metatypes,
-    boolean metatypeOnly
+    boolean metatypeOnly,
+    boolean metagenetic
 ) {
 
   public QualityRules {

@@ -14,7 +14,7 @@ class QualityModifierSumTest {
   private static QualityData gift(String name, QualitySelection selection, QualityModifier... modifiers) {
     return new QualityData(name, 5, QualityType.POSITIVE, Set.of(), 1, "RC", "Test", selection,
         selection == QualitySelection.NONE ? "" : "Fertigkeit", "",
-        new QualityRules(null, false, List.of(), List.of(), List.of(), false), 1, 0, List.of(modifiers));
+        new QualityRules(null, false, List.of(), List.of(), List.of(), false, false), 1, 0, List.of(modifiers));
   }
 
   @Test

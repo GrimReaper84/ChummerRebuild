@@ -114,7 +114,7 @@ public final class StreetGearTabBuilder {
     LifestyleLevel level = lifestyle.getLevel();
     addLifestyleRow(grid, 0, "Stufe:", buildLifestyleLevelBox(character));
     addLifestyleRow(grid, 1, "Monate im Voraus:", buildLifestyleMonthsStepper(character));
-    addLifestyleCostRows(grid, 2, lifestyle);
+    addLifestyleCostRows(grid, 2, character);
     addLifestyleRow(grid, 4, "Startkapital-Wurf:", new Label(
         level.getDice() + "W6 × " + SpendCurrency.NUYEN.formatAmount(level.getMultiplier())));
     if (character.getDebtStartingNuyen() > 0) {
@@ -167,9 +167,9 @@ public final class StreetGearTabBuilder {
       // kostenlose Stufe (Straße): wechseln ohne Buchung, wie „Monat bezahlen“ bei 0 ¥ gesperrt ist
       String label = "Lebensstil " + (target == null ? "" : target.getDisplayName()) + " (1. Monat)"
           + interestText(character);
-      if (target != null && (target.getMonthlyCost() == 0 || !host.services().nuyenChargeFailed(character,
-          LogCategory.LIFESTYLE, label, target.getMonthlyCost()))) {
-        if (target.getMonthlyCost() == 0 && character.getQualityDebtInterest() > 0) {
+      if (target != null && (lifestyle.monthlyCostOf(target) == 0 || !host.services().nuyenChargeFailed(character,
+          LogCategory.LIFESTYLE, label, lifestyle.monthlyCostOf(target)))) {
+        if (lifestyle.monthlyCostOf(target) == 0 && character.getQualityDebtInterest() > 0) {
           host.services().bookNuyen(character, LogCategory.LIFESTYLE, label, 0);
         }
         character.changeLifestyleLevel(target);
@@ -186,11 +186,11 @@ public final class StreetGearTabBuilder {
 
     Button pay = new Button("Monat bezahlen");
     pay.getStyleClass().add(STYLE_BTN_SECONDARY);
-    pay.setDisable(current.getMonthlyCost() == 0 && !funded);
+    pay.setDisable(lifestyle.getMonthlyCost() == 0 && !funded);
     pay.setOnAction(_ -> {
       String label = "Lebensstil " + current.getDisplayName() + " (Monat " + (lifestyle.getMonths() + 1) + ")"
           + interestText(character);
-      if (!host.services().nuyenChargeFailed(character, LogCategory.LIFESTYLE, label, current.getMonthlyCost())) {
+      if (!host.services().nuyenChargeFailed(character, LogCategory.LIFESTYLE, label, lifestyle.getMonthlyCost())) {
         character.payLifestyleMonth();
         onLifestyleChanged(character);
       }
@@ -201,7 +201,7 @@ public final class StreetGearTabBuilder {
     HBox monthsRow = new HBox(8, new Label(String.valueOf(lifestyle.getMonths())), pay);
     monthsRow.setAlignment(Pos.CENTER_LEFT);
     addLifestyleRow(grid, 1, "Bezahlte Monate:", monthsRow);
-    addLifestyleCostRows(grid, 2, lifestyle);
+    addLifestyleCostRows(grid, 2, character);
     if (character.getQualityDebt() > 0) {
       addQualityDebtRow(grid, character);
     }
@@ -212,7 +212,7 @@ public final class StreetGearTabBuilder {
     }
     Button skip = new Button("Monat aussetzen");
     skip.getStyleClass().add(STYLE_BTN_SECONDARY);
-    skip.setDisable(current.getMonthlyCost() == 0 && !funded);
+    skip.setDisable(lifestyle.getMonthlyCost() == 0 && !funded);
     skip.setOnAction(_ -> skipLifestyleMonth(character));
     if (funded) {
       blockForTrustFund(skip);
@@ -309,9 +309,14 @@ public final class StreetGearTabBuilder {
     onLifestyleChanged(character);
   }
 
-  private void addLifestyleCostRows(@NonNull MigPane grid, int row, @NonNull Lifestyle lifestyle) {
-    addLifestyleRow(grid, row, "Monatskosten:",
-        new Label(SpendCurrency.NUYEN.formatAmount(lifestyle.getLevel().getMonthlyCost())));
+  private void addLifestyleCostRows(@NonNull MigPane grid, int row, @NonNull Character character) {
+    Lifestyle lifestyle = character.getEquipment().getLifestyle();
+    Label monthly = new Label(SpendCurrency.NUYEN.formatAmount(lifestyle.getMonthlyCost()));
+    // Gaben wie Ogermagen ändern die Kosten (RK S. 121); der Tab wird bei Gabenwechsel neu gebaut
+    if (!character.getLifestyleCostNote().isEmpty()) {
+      monthly.setTooltip(new Tooltip("Gaben: " + character.getLifestyleCostNote()));
+    }
+    addLifestyleRow(grid, row, "Monatskosten:", monthly);
     Label total = new Label(SpendCurrency.NUYEN.formatAmount(lifestyle.getNuyenCost()));
     addLifestyleRow(grid, row + 1, "Gesamtkosten:", total);
   }
