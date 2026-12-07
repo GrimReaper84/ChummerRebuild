@@ -177,7 +177,7 @@ public record CharacterSpec(@NonNull String metatype, @NonNull Map<AttributeType
         contact.setLoyalty(e.amount());
       }
       case "lifestyle" -> {
-        Lifestyle lifestyle = c.getEquipment().getLifestyle();
+        Lifestyle lifestyle = c.getEquipment().getMainLifestyle();
         lifestyle.setLevel(LifestyleLevel.valueOf(e.name()));
         lifestyle.setMonths(Math.max(1, e.amount()));
       }

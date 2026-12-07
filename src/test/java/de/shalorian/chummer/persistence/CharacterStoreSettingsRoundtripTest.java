@@ -27,9 +27,9 @@ class CharacterStoreSettingsRoundtripTest {
     c.getRuleOptions().setMissedLifestylePayments(true);
     c.getRuleOptions().setDecoupleAtCreation(true);
     c.getRuleOptions().setRemoveIncludedParts(true);
-    c.getEquipment().getLifestyle().changeLevel(LifestyleLevel.MIDDLE);
-    c.getEquipment().getLifestyle().skipMonth(1);
-    c.getEquipment().getLifestyle().skipMonth(6);
+    c.getEquipment().getMainLifestyle().changeLevel(LifestyleLevel.MIDDLE);
+    c.getEquipment().getMainLifestyle().skipMonth(1);
+    c.getEquipment().getMainLifestyle().skipMonth(6);
 
     Character loaded = CharacterStore.restore(CharacterStore.snapshot(c));
     RuleOptions rules = loaded.getRuleOptions();
@@ -38,7 +38,7 @@ class CharacterStoreSettingsRoundtripTest {
     assertTrue(rules.isMissedLifestylePayments());
     assertTrue(rules.isDecoupleAtCreation());
     assertTrue(rules.isRemoveIncludedParts());
-    Lifestyle lifestyle = loaded.getEquipment().getLifestyle();
+    Lifestyle lifestyle = loaded.getEquipment().getMainLifestyle();
     assertEquals(LifestyleLevel.LOW, lifestyle.getLevel());
     assertEquals(1, lifestyle.getMissedMonths());
     assertEquals(5_000, lifestyle.getDebt());
@@ -67,7 +67,7 @@ class CharacterStoreSettingsRoundtripTest {
     assertFalse(loaded.getRuleOptions().isDecoupleAtCreation());
     assertFalse(loaded.getRuleOptions().isRemoveIncludedParts());
     assertTrue(loaded.getRuleOptions().getExtraBooks().isEmpty());
-    assertEquals(0, loaded.getEquipment().getLifestyle().getMissedMonths());
-    assertEquals(0, loaded.getEquipment().getLifestyle().getDebt());
+    assertEquals(0, loaded.getEquipment().getMainLifestyle().getMissedMonths());
+    assertEquals(0, loaded.getEquipment().getMainLifestyle().getDebt());
   }
 }

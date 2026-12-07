@@ -8,6 +8,7 @@ import de.shalorian.chummer.model.character.lifestyle.LifestyleGrade;
 import de.shalorian.chummer.utils.Numbers;
 import de.shalorian.chummer.view.converter.LifestyleGradeStringConverter;
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ThreadLocalRandom;
@@ -46,21 +47,26 @@ public class LifestyleArrearsDialogController {
   private final Map<LifestyleCategory, ComboBox<LifestyleGrade>> targetBoxes = new EnumMap<>(LifestyleCategory.class);
   private @Nullable Stage stage;
   private @Nullable Character character;
+  private @Nullable Lifestyle lifestyle;
   private @Nullable LifestyleArrearsResult result;
 
   public void setStage(@NonNull Stage stage) {
     this.stage = stage;
   }
 
-  /** Baut die Kategorien des Lebensstils von {@code character} und rechnet für 0 ¥. */
-  public void prefill(@NonNull Character character) {
+  /**
+   * Baut die Kategorien von {@code lifestyle} und rechnet für 0 ¥. Permanent gekaufte Kategorien gehören dem Charakter
+   * und sinken nicht (RK S. 167).
+   */
+  public void prefill(@NonNull Character character, @NonNull Lifestyle lifestyle) {
     this.character = character;
-    Lifestyle lifestyle = character.getEquipment().getLifestyle();
+    this.lifestyle = lifestyle;
     for (LifestyleCategory category : LifestyleCategory.values()) {
       LifestyleGrade grade = lifestyle.getGrade(category);
       ComboBox<LifestyleGrade> box = new ComboBox<>();
-      box.getItems().setAll(LifestyleGrade.forCategory(category).stream()
-          .filter(g -> g.getPoints() < grade.getPoints() || g == grade).toList());
+      box.getItems().setAll(lifestyle.getPermanentCategories().containsKey(category) ? List.of(grade)
+          : LifestyleGrade.forCategory(category).stream()
+              .filter(g -> g.getPoints() < grade.getPoints() || g == grade).toList());
       box.setConverter(new LifestyleGradeStringConverter());
       box.setValue(grade);
       box.setDisable(box.getItems().size() == 1);
@@ -87,7 +93,7 @@ public class LifestyleArrearsDialogController {
   }
 
   private @NonNull LifestyleArrears arrears() {
-    return requireCharacter().getEquipment().getLifestyle().arrearsOutcome(paid());
+    return requireLifestyle().arrearsOutcome(paid());
   }
 
   private @NonNull Character requireCharacter() {
@@ -95,6 +101,13 @@ public class LifestyleArrearsDialogController {
       throw new IllegalStateException("prefill fehlt");
     }
     return character;
+  }
+
+  private @NonNull Lifestyle requireLifestyle() {
+    if (lifestyle == null) {
+      throw new IllegalStateException("prefill fehlt");
+    }
+    return lifestyle;
   }
 
   private void updateCalculation() {
@@ -134,15 +147,15 @@ public class LifestyleArrearsDialogController {
       errorLabel.setText("Erfolge zwischen 0 und %d angeben.".formatted(a.dice()));
       return;
     }
-    Lifestyle lifestyle = requireCharacter().getEquipment().getLifestyle();
+    Lifestyle current = requireLifestyle();
     Map<LifestyleCategory, LifestyleGrade> targets = new EnumMap<>(LifestyleCategory.class);
     targetBoxes.forEach((category, box) -> {
       LifestyleGrade target = box.getValue();
-      if (target != null && target != lifestyle.getGrade(category)) {
+      if (target != null && target != current.getGrade(category)) {
         targets.put(category, target);
       }
     });
-    String problem = requireCharacter().getArrearsLoweringProblem(successes, targets);
+    String problem = requireCharacter().getArrearsLoweringProblem(current, successes, targets);
     if (problem != null) {
       errorLabel.setText(problem + ".");
       return;

@@ -25,9 +25,9 @@ class LifestyleSinHintTest {
 
   @Test
   void withoutSinAtMostSevenPoints() {
-    c.getEquipment().getLifestyle().setLevel(LifestyleLevel.SQUATTER);
+    c.getEquipment().getMainLifestyle().setLevel(LifestyleLevel.SQUATTER);
     assertEquals(List.of(), c.getLifestyleSinHints());
-    c.getEquipment().getLifestyle().setLevel(LifestyleLevel.LOW);
+    c.getEquipment().getMainLifestyle().setLevel(LifestyleLevel.LOW);
     assertEquals(List.of("Ohne SIN höchstens 7 LP Lebensstil, gewählt 10 LP (RK S. 168)"), c.getLifestyleSinHints());
   }
 
@@ -35,7 +35,7 @@ class LifestyleSinHintTest {
   void fakeSinLimitsCategories() {
     c.getEquipment().addGear(new Gear(Objects.requireNonNull(GearDataLoader.findByName("Gefälschte SIN")), 2, 1, "John Doe",
         null));
-    Lifestyle lifestyle = c.getEquipment().getLifestyle();
+    Lifestyle lifestyle = c.getEquipment().getMainLifestyle();
     lifestyle.setLevel(LifestyleLevel.MIDDLE);
     lifestyle.setAdvanced(true);
     assertEquals(List.of(), c.getLifestyleSinHints());
@@ -46,11 +46,11 @@ class LifestyleSinHintTest {
 
   @Test
   void legalSinOrNoRunnerCompendiumHasNoHint() {
-    c.getEquipment().getLifestyle().setLevel(LifestyleLevel.LUXURY);
+    c.getEquipment().getMainLifestyle().setLevel(LifestyleLevel.LUXURY);
     c.addQuality(Objects.requireNonNull(QualityDataLoader.findByName("SIN-Mensch (normale SIN)")), false);
     assertEquals(List.of(), c.getLifestyleSinHints());
     Character core = new Character("GRW", MetatypeDataLoader.find("Mensch"));
-    core.getEquipment().getLifestyle().setLevel(LifestyleLevel.LUXURY);
+    core.getEquipment().getMainLifestyle().setLevel(LifestyleLevel.LUXURY);
     assertEquals(List.of(), core.getLifestyleSinHints());
   }
 }

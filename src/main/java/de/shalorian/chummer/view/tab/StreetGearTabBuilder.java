@@ -1,6 +1,7 @@
 package de.shalorian.chummer.view.tab;
 
 import static de.shalorian.chummer.view.grid.GridSupport.addRowCells;
+import static de.shalorian.chummer.view.grid.GridSupport.iconTextButton;
 import static de.shalorian.chummer.view.grid.GridSupport.withRightFiller;
 import static de.shalorian.chummer.view.grid.StyleClasses.MIGPANE_HIDEMODE_3;
 import static de.shalorian.chummer.view.grid.StyleClasses.STYLE_ATTR_BP;
@@ -19,8 +20,9 @@ import de.shalorian.chummer.utils.Numbers;
 import de.shalorian.chummer.view.converter.LifestyleLevelStringConverter;
 import de.shalorian.chummer.view.dialog.DialogButtons;
 import de.shalorian.chummer.view.grid.RowControls;
+import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.ThreadLocalRandom;
-import javafx.css.PseudoClass;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -28,10 +30,14 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextInputDialog;
+import javafx.scene.control.ToggleButton;
+import javafx.scene.control.ToggleGroup;
 import javafx.scene.control.Tooltip;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
+import org.kordamp.ikonli.fontawesome6.FontAwesomeSolid;
 import org.tbee.javafx.scene.layout.MigPane;
 
 /**
@@ -45,15 +51,13 @@ import org.tbee.javafx.scene.layout.MigPane;
  */
 public final class StreetGearTabBuilder {
 
-  private static final PseudoClass BLOCKED = PseudoClass.getPseudoClass("blocked");
-  private static final String TRUST_FUND_REASON = "Bezahlt der Treuhandfonds (RK S. 107)";
-
-
   private final @NonNull VBox lifestyleContainer;
   private final @NonNull CharacterTabHost host;
   private final @NonNull WeaponTabBuilder weaponTab;
   private final @NonNull GearTabBuilder gearTab;
   private final @NonNull ArmorTabBuilder armorTab;
+  /** Der im Lebensstil-Bereich gewählte Lebensstil; fehlt er im Charakter, gilt der Hauptlebensstil. */
+  private @Nullable Lifestyle selectedLifestyle;
 
   public StreetGearTabBuilder(@NonNull VBox lifestyleContainer, @NonNull VBox armorContainer,
       @NonNull VBox weaponContainer, @NonNull VBox gearContainer, @NonNull CharacterTabHost host) {
@@ -89,13 +93,17 @@ public final class StreetGearTabBuilder {
   // ── Lebensstil ────────────────────────────────────────────
 
   /**
-   * Lebensstil-Unter-Tab: Stufe und im Voraus bezahlte Monate (GRW S. 111), Kosten und — bei der
-   * Erschaffung — der Startkapital-Wurf, den die Stufe beim Abschluss festlegt (GRW S. 114). Im
-   * Karrieremodus Monat bezahlen und Stufe wechseln (S. 310).
+   * Lebensstil-Unter-Tab: oben die Leiste der Lebensstile (mehrere nur mit RK, S. 167), darunter der gewählte mit Stufe
+   * und im Voraus bezahlten Monaten (GRW S. 111), permanentem Kauf (S. 312), Kosten und — bei der Erschaffung, nur am
+   * Hauptlebensstil — dem Startkapital-Wurf (S. 114). Im Karrieremodus Monat bezahlen und Stufe wechseln (S. 310).
    */
   private void buildLifestyleTab(@NonNull Character character) {
     lifestyleContainer.getChildren().clear();
-
+    List<Lifestyle> lifestyles = character.getEquipment().getLifestyles();
+    Lifestyle lifestyle = lifestyles.stream().filter(l -> l.equals(selectedLifestyle)).findFirst()
+        .orElse(lifestyles.getFirst());
+    selectedLifestyle = lifestyle;
+    lifestyleContainer.getChildren().add(buildLifestyleBar(character, lifestyle));
 
     MigPane grid = new MigPane(MIGPANE_HIDEMODE_3, "[][]");
     grid.getStyleClass().add(STYLE_ATTR_GRID);
@@ -103,41 +111,164 @@ public final class StreetGearTabBuilder {
     lifestyleContainer.getChildren().add(withRightFiller(grid));
 
     if (character.isCreated()) {
-      fillLifestyleInCareerMode(grid, character);
+      fillLifestyleInCareerMode(grid, character, lifestyle);
     } else {
-      fillLifestyleInCreationMode(grid, character);
+      fillLifestyleInCreationMode(grid, character, lifestyle);
     }
   }
 
-  /** Der erweiterte Teil (RK S. 160–172) samt Mitbewohnern, je Aufbau neu für genau diesen Charakter. */
-  private @NonNull LifestyleAdvancedSection advanced(@NonNull Character character) {
-    return new LifestyleAdvancedSection(host, () -> onLifestyleChanged(character));
+  /**
+   * Leiste der Lebensstile (RK S. 167): je Lebensstil ein Umschalter, der Hauptlebensstil gekennzeichnet; dazu Anlegen
+   * (nur mit RK), Umbenennen, „Zum Hauptlebensstil“ und Entfernen (nicht der Hauptlebensstil), gesperrt jeweils mit Grund.
+   */
+  private @NonNull Node buildLifestyleBar(@NonNull Character character, @NonNull Lifestyle selected) {
+    List<Lifestyle> lifestyles = character.getEquipment().getLifestyles();
+    HBox bar = new HBox(8);
+    bar.setAlignment(Pos.CENTER_LEFT);
+    ToggleGroup group = new ToggleGroup();
+    for (Lifestyle lifestyle : lifestyles) {
+      ToggleButton toggle = new ToggleButton(lifestyle.getName()
+          + (lifestyle.equals(lifestyles.getFirst()) ? " (Hauptlebensstil)" : ""));
+      toggle.setToggleGroup(group);
+      toggle.setSelected(lifestyle.equals(selected));
+      toggle.setOnAction(_ -> {
+        selectedLifestyle = lifestyle;
+        buildLifestyleTab(character);
+      });
+      bar.getChildren().add(toggle);
+    }
+
+    Button add = iconTextButton("Lebensstil", FontAwesomeSolid.PLUS,
+        "Weiteren Lebensstil anlegen, z.B. einen Unterschlupf (RK S. 167)");
+    String addProblem = character.getAddLifestyleProblem();
+    if (addProblem != null) {
+      block(add, addProblem);
+    } else {
+      add.setOnAction(_ -> askLifestyleName("Lebensstil anlegen", "Unterschlupf").ifPresent(name -> {
+        bookCareerNote(character, "Lebensstil „%s“ angelegt".formatted(name));
+        selectedLifestyle = character.addLifestyle(name);
+        onLifestyleChanged(character);
+      }));
+    }
+
+    Button rename = iconTextButton("Umbenennen", FontAwesomeSolid.PEN, "Gewählten Lebensstil umbenennen");
+    rename.setOnAction(_ -> askLifestyleName("Lebensstil umbenennen", selected.getName()).ifPresent(name -> {
+      bookCareerNote(character, "Lebensstil „%s“ umbenannt in „%s“".formatted(selected.getName(), name));
+      selected.setName(name);
+      buildLifestyleTab(character);
+    }));
+
+    Button main = iconTextButton("Zum Hauptlebensstil", FontAwesomeSolid.STAR,
+        "Der Hauptlebensstil bestimmt Startkapital (GRW S. 114) und Treuhandfonds (RK S. 107)");
+    String mainProblem = character.getMainLifestyleProblem(selected);
+    if (mainProblem != null) {
+      block(main, mainProblem);
+    } else {
+      main.setOnAction(_ -> {
+        bookCareerNote(character, "Lebensstil „%s“ ist jetzt der Hauptlebensstil".formatted(selected.getName()));
+        character.setMainLifestyle(selected);
+        onLifestyleChanged(character);
+      });
+    }
+
+    Button remove = iconTextButton("Entfernen", FontAwesomeSolid.TRASH, "Gewählten Lebensstil aufgeben");
+    String removeProblem = character.getRemoveLifestyleProblem(selected);
+    if (removeProblem != null) {
+      block(remove, removeProblem);
+    } else {
+      remove.setOnAction(_ -> removeLifestyle(character, selected));
+    }
+    bar.getChildren().addAll(add, rename, main, remove);
+    return bar;
   }
 
-  private void fillLifestyleInCreationMode(@NonNull MigPane grid, @NonNull Character character) {
-    Lifestyle lifestyle = character.getEquipment().getLifestyle();
+  /**
+   * Gibt einen weiteren Lebensstil auf. Bei der Erschaffung fließt sein Preis ins Ressourcengeld zurück; in der Karriere
+   * verfallen bezahlte Monate, und ein permanent gekaufter geht ohne Erlös verloren, deshalb nennt die Rückfrage das.
+   * In der Karriere hält ein Eintrag ohne Betrag das fest (Rückgängig, ADR-058).
+   */
+  private void removeLifestyle(@NonNull Character character, @NonNull Lifestyle lifestyle) {
+    boolean owned = lifestyle.isPermanent() || !lifestyle.getPermanentCategories().isEmpty();
+    String detail;
+    if (!character.isCreated()) {
+      detail = "Seine Kosten fließen ins Ressourcengeld zurück.";
+    } else if (owned) {
+      detail = "Er ist permanent gekauft und geht ohne Erlös verloren; „Verkaufen“ bringt Geld.";
+    } else {
+      detail = "Bezahlte Monate verfallen.";
+    }
+    if (!host.services().confirmYesNo("Lebensstil", "Lebensstil „%s“ entfernen?".formatted(lifestyle.getName()),
+        detail)) {
+      return;
+    }
+    bookCareerNote(character, "Lebensstil „%s“ aufgegeben".formatted(lifestyle.getName()));
+    character.removeLifestyle(lifestyle);
+    onLifestyleChanged(character);
+  }
+
+  /**
+   * In der Karriere ein Log-Eintrag ohne Betrag vor einer Änderung der Lebensstile, damit Rückgängig greift (ADR-058);
+   * bei der Erschaffung nichts.
+   */
+  private void bookCareerNote(@NonNull Character character, @NonNull String label) {
+    if (character.isCreated()) {
+      host.services().bookNuyen(character, LogCategory.LIFESTYLE, label, 0);
+    }
+  }
+
+  private @NonNull Optional<String> askLifestyleName(@NonNull String title, @NonNull String suggestion) {
+    TextInputDialog dialog = new TextInputDialog(suggestion);
+    dialog.getDialogPane().getButtonTypes().setAll(DialogButtons.OK, DialogButtons.CANCEL);
+    TabServices.applyDialogStyle(dialog);
+    dialog.setTitle(title);
+    dialog.setHeaderText(null);
+    dialog.setContentText("Name:");
+    return dialog.showAndWait().map(String::strip).filter(name -> !name.isEmpty());
+  }
+
+  private void fillLifestyleInCreationMode(@NonNull MigPane grid, @NonNull Character character,
+      @NonNull Lifestyle lifestyle) {
     LifestyleLevel level = lifestyle.getLevel();
-    LifestyleAdvancedSection section = advanced(character);
+    LifestylePermanentSection permanent = permanent(character, lifestyle);
+    LifestyleAdvancedSection section = advanced(character, lifestyle, permanent);
     int row = section.addModeRow(grid, 0, character);
     if (lifestyle.isAdvanced()) {
       row = section.addAdvancedRows(grid, row, character);
     } else {
-      addLifestyleRow(grid, row++, "Stufe:", buildLifestyleLevelBox(character));
+      addLifestyleRow(grid, row++, "Stufe:", LifestyleAdvancedSection.locked(buildLifestyleLevelBox(character,
+          lifestyle), character.getLifestyleLockReason(lifestyle)));
     }
-    addLifestyleRow(grid, row++, "Monate im Voraus:", buildLifestyleMonthsStepper(character));
+    addLifestyleRow(grid, row++, "Monate im Voraus:", buildLifestyleMonthsStepper(character, lifestyle));
     row = section.addRoommatesRow(grid, row, character);
-    addLifestyleCostRows(grid, row, character);
+    row = permanent.addPermanentRow(grid, row, character);
+    addLifestyleCostRows(grid, row, character, lifestyle);
     row += 2;
-    addLifestyleRow(grid, row++, "Startkapital-Wurf:", new Label((lifestyle.isAdvanced()
-        ? level.getDisplayName() + ": " : "") + level.getDice() + "W6 × "
-        + SpendCurrency.NUYEN.formatAmount(level.getMultiplier())));
+    boolean main = lifestyle.equals(character.getEquipment().getMainLifestyle());
+    if (main) {
+      addLifestyleRow(grid, row++, "Startkapital-Wurf:", new Label((lifestyle.isAdvanced()
+          ? level.getDisplayName() + ": " : "") + level.getDice() + "W6 × "
+          + SpendCurrency.NUYEN.formatAmount(level.getMultiplier())));
+    }
     if (character.getDebtStartingNuyen() > 0) {
       addLifestyleRow(grid, row, "Verschuldet:", new Label("+%s Startgeld, Schulden ab Abschluss %s".formatted(
           Numbers.nuyen(character.getDebtStartingNuyen()), Numbers.nuyen(character.getQualityDebt()))));
     }
-    addLifestyleHint("Die Stufe bestimmt beim Abschluss den Startkapital-Wurf; nicht ausgegebene "
-        + "Ressourcen verfallen (GRW S. 114).");
-    addTrustFundHint(character);
+    addLifestyleHint(main ? "Die Stufe bestimmt beim Abschluss den Startkapital-Wurf; nicht ausgegebene "
+        + "Ressourcen verfallen (GRW S. 114)." : "Den Startkapital-Wurf bestimmt der Hauptlebensstil (GRW S. 114).");
+    if (main) {
+      addTrustFundHint(character);
+    }
+  }
+
+  /** Der erweiterte Teil (RK S. 160–172) samt Mitbewohnern, je Aufbau neu für genau diesen Lebensstil. */
+  private @NonNull LifestyleAdvancedSection advanced(@NonNull Character character, @NonNull Lifestyle lifestyle,
+      @NonNull LifestylePermanentSection permanent) {
+    return new LifestyleAdvancedSection(host, lifestyle, permanent, () -> onLifestyleChanged(character));
+  }
+
+  /** Der permanente Kauf (GRW S. 312, RK S. 167), je Aufbau neu für genau diesen Lebensstil. */
+  private @NonNull LifestylePermanentSection permanent(@NonNull Character character, @NonNull Lifestyle lifestyle) {
+    return new LifestylePermanentSection(host, lifestyle, () -> onLifestyleChanged(character));
   }
 
   /** Hinweis auf den Treuhandfonds (RK S. 107), der den Lebensstil bezahlt; nichts ohne die Gabe. */
@@ -149,14 +280,8 @@ public final class StreetGearTabBuilder {
     }
   }
 
-  /**
-   * Sperrt einen Lebensstil-Knopf, weil der Treuhandfonds zahlt (RK S. 107): sichtbar gesperrt ({@code :blocked}) mit
-   * dem Grund als Tooltip, ein Klick nennt ihn ebenfalls (Projektregel „Gesperrt immer mit Grund“).
-   */
-  private void blockForTrustFund(@NonNull Button button) {
-    button.pseudoClassStateChanged(BLOCKED, true);
-    button.setTooltip(new Tooltip(TRUST_FUND_REASON));
-    button.setOnAction(_ -> host.services().warn("Lebensstil", TRUST_FUND_REASON + "."));
+  private void block(@NonNull Button button, @NonNull String reason) {
+    host.services().block(button, "Lebensstil", reason);
   }
 
   /**
@@ -164,59 +289,65 @@ public final class StreetGearTabBuilder {
    * bucht ihren ersten Monat. Gebucht wird vor der Änderung (Rückgängig, ADR-058). Mit der Regel-Einstellung für
    * versäumte Zahlungen kommen „Monat aussetzen“, Rückstand und Schulden dazu (S. 312, ADR-061).
    */
-  private void fillLifestyleInCareerMode(@NonNull MigPane grid, @NonNull Character character) {
-    Lifestyle lifestyle = character.getEquipment().getLifestyle();
+  private void fillLifestyleInCareerMode(@NonNull MigPane grid, @NonNull Character character,
+      @NonNull Lifestyle lifestyle) {
     LifestyleLevel current = lifestyle.getLevel();
-    LifestyleAdvancedSection section = advanced(character);
-    boolean funded = lifestyle.isFunded();
+    LifestylePermanentSection permanent = permanent(character, lifestyle);
+    LifestyleAdvancedSection section = advanced(character, lifestyle, permanent);
+    String monthsLock = lifestyle.getMonthsProblem();
     int row = 0;
     if (lifestyle.isAdvanced()) {
       row = section.addAdvancedRows(grid, row, character);
     } else {
-      addLifestyleRow(grid, row++, "Stufe:", buildCareerLevelRow(character));
+      addLifestyleRow(grid, row++, "Stufe:", buildCareerLevelRow(character, lifestyle));
     }
 
     Button pay = new Button("Monat bezahlen");
     pay.getStyleClass().add(STYLE_BTN_SECONDARY);
-    pay.setDisable(lifestyle.getMonthlyCost() == 0 && !funded);
+    pay.setDisable(lifestyle.getMonthlyCost() == 0 && monthsLock == null);
     pay.setOnAction(_ -> {
-      String label = "Lebensstil " + (lifestyle.isAdvanced() ? lifestyle.getPoints() + " LP" : current.getDisplayName())
+      String label = "Lebensstil " + lifestyleLabel(character, lifestyle)
+          + (lifestyle.isAdvanced() ? lifestyle.getPoints() + " LP" : current.getDisplayName())
           + " (Monat " + (lifestyle.getMonths() + 1) + ")"
           + interestText(character);
       if (!host.services().nuyenChargeFailed(character, LogCategory.LIFESTYLE, label, lifestyle.getMonthlyCost())) {
-        character.payLifestyleMonth();
+        character.payLifestyleMonth(lifestyle);
         onLifestyleChanged(character);
       }
     });
-    if (funded) {
-      blockForTrustFund(pay);
+    if (monthsLock != null) {
+      block(pay, monthsLock);
     }
-    HBox monthsRow = new HBox(8, new Label(String.valueOf(lifestyle.getMonths())), pay);
+    HBox monthsRow = new HBox(8, new Label(lifestyle.isPermanent() ? Numbers.NO_VALUE
+        : String.valueOf(lifestyle.getMonths())), pay);
     monthsRow.setAlignment(Pos.CENTER_LEFT);
     addLifestyleRow(grid, row++, "Bezahlte Monate:", monthsRow);
     row = section.addRoommatesRow(grid, row, character);
-    addLifestyleCostRows(grid, row, character);
+    row = permanent.addPermanentRow(grid, row, character);
+    addLifestyleCostRows(grid, row, character, lifestyle);
     row += 2;
     if (character.getQualityDebt() > 0) {
       addQualityDebtRow(grid, row++, character);
     }
-    addTrustFundHint(character);
+    if (lifestyle.equals(character.getEquipment().getMainLifestyle())) {
+      addTrustFundHint(character);
+    }
     if (!character.getRuleOptions().isMissedLifestylePayments()) {
       addLifestyleHint("Versäumte Zahlungen regelt der Spielleiter (GRW S. 312).");
       return;
     }
     Button skip = new Button(lifestyle.isAdvanced() ? "Nicht voll bezahlt" : "Monat aussetzen");
     skip.getStyleClass().add(STYLE_BTN_SECONDARY);
-    skip.setDisable(lifestyle.getMonthlyCost() == 0 && !funded);
+    skip.setDisable(lifestyle.getMonthlyCost() == 0 && monthsLock == null);
     skip.setOnAction(_ -> {
       if (lifestyle.isAdvanced()) {
         section.openArrearsDialog(character, interestText(character));
       } else {
-        skipLifestyleMonth(character);
+        skipLifestyleMonth(character, lifestyle);
       }
     });
-    if (funded) {
-      blockForTrustFund(skip);
+    if (monthsLock != null) {
+      block(skip, monthsLock);
     }
     monthsRow.getChildren().add(skip);
     if (lifestyle.getMissedMonths() > 0) {
@@ -230,8 +361,8 @@ public final class StreetGearTabBuilder {
         payDebt.setTooltip(new Tooltip("Stellt den Lebensstil von vor dem Verzug wieder her (RK S. 168)"));
       }
       payDebt.setOnAction(_ -> {
-        if (!host.services().nuyenChargeFailed(character, LogCategory.LIFESTYLE, "Schulden aus Lebensstil getilgt",
-            lifestyle.getDebt())) {
+        if (!host.services().nuyenChargeFailed(character, LogCategory.LIFESTYLE, "Schulden aus Lebensstil "
+            + lifestyleLabel(character, lifestyle) + "getilgt", lifestyle.getDebt())) {
           lifestyle.payDebt();
           onLifestyleChanged(character);
         }
@@ -246,9 +377,13 @@ public final class StreetGearTabBuilder {
         + "Folge senkt den Lebensstil um eine Stufe, ein Monat der alten Stufe wird Schuld.");
   }
 
+  /** „„Unterschlupf“ “ für Buchungstexte, wenn der Charakter mehrere Lebensstile hat; sonst leer. */
+  private static @NonNull String lifestyleLabel(@NonNull Character character, @NonNull Lifestyle lifestyle) {
+    return character.getEquipment().getLifestyles().size() > 1 ? "„" + lifestyle.getName() + "“ " : "";
+  }
+
   /** Stufenauswahl mit „Stufe wechseln“ (einfacher Lebensstil, Karriere): bucht den ersten Monat der neuen Stufe. */
-  private @NonNull HBox buildCareerLevelRow(@NonNull Character character) {
-    Lifestyle lifestyle = character.getEquipment().getLifestyle();
+  private @NonNull HBox buildCareerLevelRow(@NonNull Character character, @NonNull Lifestyle lifestyle) {
     LifestyleLevel current = lifestyle.getLevel();
     ComboBox<LifestyleLevel> levelBox = new ComboBox<>();
     levelBox.getItems().setAll(LifestyleLevel.values());
@@ -257,25 +392,25 @@ public final class StreetGearTabBuilder {
     Button change = new Button("Stufe wechseln");
     change.getStyleClass().add(STYLE_BTN_SECONDARY);
     change.disableProperty().bind(levelBox.valueProperty().isEqualTo(current));
-    boolean funded = lifestyle.isFunded();
-    levelBox.setDisable(funded);
+    String lock = character.getLifestyleLockReason(lifestyle);
+    levelBox.setDisable(lock != null);
     change.setOnAction(_ -> {
       LifestyleLevel target = levelBox.getValue();
       // kostenlose Stufe (Straße): wechseln ohne Buchung, wie „Monat bezahlen“ bei 0 ¥ gesperrt ist
-      String label = "Lebensstil " + (target == null ? "" : target.getDisplayName()) + " (1. Monat)"
-          + interestText(character);
+      String label = "Lebensstil " + lifestyleLabel(character, lifestyle)
+          + (target == null ? "" : target.getDisplayName()) + " (1. Monat)" + interestText(character);
       if (target != null && (lifestyle.monthlyCostOf(target) == 0 || !host.services().nuyenChargeFailed(character,
           LogCategory.LIFESTYLE, label, lifestyle.monthlyCostOf(target)))) {
         if (lifestyle.monthlyCostOf(target) == 0 && character.getQualityDebtInterest() > 0) {
           host.services().bookNuyen(character, LogCategory.LIFESTYLE, label, 0);
         }
-        character.changeLifestyleLevel(target);
+        character.changeLifestyleLevel(lifestyle, target);
         onLifestyleChanged(character);
       }
     });
-    if (funded) {
+    if (lock != null) {
       change.disableProperty().unbind();
-      blockForTrustFund(change);
+      block(change, lock);
     }
     HBox levelRow = new HBox(8, levelBox, change);
     levelRow.setAlignment(Pos.CENTER_LEFT);
@@ -334,8 +469,7 @@ public final class StreetGearTabBuilder {
    * Setzt einen Monat aus: würfelt einen W6, bucht einen Log-Eintrag ohne Betrag (damit Rückgängig greift, vor der
    * Änderung wie jede Buchung) und meldet das Ergebnis.
    */
-  private void skipLifestyleMonth(@NonNull Character character) {
-    Lifestyle lifestyle = character.getEquipment().getLifestyle();
+  private void skipLifestyleMonth(@NonNull Character character, @NonNull Lifestyle lifestyle) {
     int roll = ThreadLocalRandom.current().nextInt(1, 7);
     LifestyleLevel before = lifestyle.getLevel();
     MissedPaymentResult result = lifestyle.skipOutcome(roll);
@@ -343,15 +477,15 @@ public final class StreetGearTabBuilder {
         ? "Abstieg auf %s, Schulden +%s".formatted(result.level().getDisplayName(), Numbers.nuyen(result.debtAdded()))
         : "kein Problem";
     String text = "Monat ausgesetzt (%d. in Folge), Wurf %d: %s".formatted(result.missedMonths(), roll, outcome);
-    host.services().bookNuyen(character, LogCategory.LIFESTYLE, "Lebensstil " + before.getDisplayName() + ": " + text
-        + interestText(character), 0);
-    character.skipLifestyleMonth(roll);
+    host.services().bookNuyen(character, LogCategory.LIFESTYLE, "Lebensstil " + lifestyleLabel(character, lifestyle)
+        + before.getDisplayName() + ": " + text + interestText(character), 0);
+    character.skipLifestyleMonth(lifestyle, roll);
     host.services().warn("Lebensstil", text);
     onLifestyleChanged(character);
   }
 
-  private void addLifestyleCostRows(@NonNull MigPane grid, int row, @NonNull Character character) {
-    Lifestyle lifestyle = character.getEquipment().getLifestyle();
+  private void addLifestyleCostRows(@NonNull MigPane grid, int row, @NonNull Character character,
+      @NonNull Lifestyle lifestyle) {
     Label monthly = new Label(SpendCurrency.NUYEN.formatAmount(lifestyle.getMonthlyCost()));
     // Gaben wie Ogermagen ändern die Kosten (RK S. 121); der Tab wird bei Gabenwechsel neu gebaut
     if (!character.getLifestyleCostNote().isEmpty()) {
@@ -359,17 +493,21 @@ public final class StreetGearTabBuilder {
     }
     addLifestyleRow(grid, row, "Monatskosten:", monthly);
     Label total = new Label(SpendCurrency.NUYEN.formatAmount(lifestyle.getNuyenCost()));
+    List<Lifestyle> all = character.getEquipment().getLifestyles();
+    if (all.size() > 1) {
+      // mehrere Lebensstile: Kosten je Lebensstil, Summe in ¥ (RK S. 167)
+      total.setTooltip(new Tooltip("Alle Lebensstile zusammen: " + Numbers.nuyen(all.stream()
+          .mapToInt(Lifestyle::getNuyenCost).sum())));
+    }
     addLifestyleRow(grid, row + 1, "Gesamtkosten:", total);
   }
 
-  private @NonNull ComboBox<LifestyleLevel> buildLifestyleLevelBox(@NonNull Character character) {
-    Lifestyle lifestyle = character.getEquipment().getLifestyle();
+  private @NonNull ComboBox<LifestyleLevel> buildLifestyleLevelBox(@NonNull Character character,
+      @NonNull Lifestyle lifestyle) {
     ComboBox<LifestyleLevel> levelBox = new ComboBox<>();
     levelBox.getItems().setAll(LifestyleLevel.values());
     levelBox.setConverter(new LifestyleLevelStringConverter());
     levelBox.setValue(lifestyle.getLevel());
-    // Der Tab wird bei Änderungen der Gaben neu gebaut; der Treuhandfonds nennt seinen Grund im Hinweis darunter.
-    levelBox.setDisable(lifestyle.isFunded());
     levelBox.valueProperty().addListener((_, _, val) -> {
       if (val != null) {
         lifestyle.setLevel(val);
@@ -379,12 +517,19 @@ public final class StreetGearTabBuilder {
     return levelBox;
   }
 
-  private @NonNull HBox buildLifestyleMonthsStepper(@NonNull Character character) {
-    Lifestyle lifestyle = character.getEquipment().getLifestyle();
+  private @NonNull HBox buildLifestyleMonthsStepper(@NonNull Character character, @NonNull Lifestyle lifestyle) {
     Button minus = RowControls.minusButton();
-    Label value = new Label(String.valueOf(lifestyle.getMonths()));
+    Label value = new Label(lifestyle.isPermanent() ? Numbers.NO_VALUE : String.valueOf(lifestyle.getMonths()));
     Button plus = RowControls.plusButton();
     value.getStyleClass().add(STYLE_ATTR_VALUE);
+    String lock = lifestyle.getMonthsProblem();
+    if (lock != null) {
+      block(minus, lock);
+      block(plus, lock);
+      HBox box = new HBox(6, minus, value, plus);
+      box.setAlignment(Pos.CENTER_LEFT);
+      return box;
+    }
     // Der Tab wird nach jeder Änderung neu aufgebaut, daher bleibt dieser Zustand aktuell.
     minus.setDisable(lifestyle.getMonths() <= Lifestyle.MIN_MONTHS);
     minus.setOnAction(_ -> {

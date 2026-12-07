@@ -1,5 +1,6 @@
 package de.shalorian.chummer.persistence;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -62,7 +63,14 @@ public class CharacterData {
   public @NonNull List<WeaponEntry> weapons = new ArrayList<>();
   public @NonNull List<GearEntry> gear = new ArrayList<>();
   public @NonNull List<VehicleEntry> vehicles = new ArrayList<>();
-  public @NonNull LifestyleEntry lifestyle = new LifestyleEntry();
+  /** Lebensstile, der Hauptlebensstil zuerst (ADR-078). */
+  public @NonNull List<LifestyleEntry> lifestyles = new ArrayList<>();
+  /**
+   * Einziger Lebensstil in Dateien vor ADR-078; wird beim Laden zum Hauptlebensstil, wenn {@link #lifestyles} fehlt, und
+   * nicht mehr geschrieben.
+   */
+  @JsonInclude(JsonInclude.Include.NON_NULL)
+  public @Nullable LifestyleEntry lifestyle;
   /** Spielleiter-Eingaben zur Reputation; fehlt in Dateien vor ADR-059 (dann alles 0). */
   public @NonNull ReputationData reputation = new ReputationData();
   /** Regel-Einstellungen; fehlt in Dateien vor ADR-061 (dann alles aus). */

@@ -82,9 +82,9 @@ class MetageneticEffectTest {
   @Test
   void ogreStomachLowersLifestyleCost() {
     Character c = rk("Oger");
-    c.getEquipment().getLifestyle().setLevel(LifestyleLevel.MIDDLE);
-    assertEquals(4_000, c.getEquipment().getLifestyle().getMonthlyCost());
-    assertEquals(4_000, c.getEquipment().getLifestyle().getNuyenCost());
+    c.getEquipment().getMainLifestyle().setLevel(LifestyleLevel.MIDDLE);
+    assertEquals(4_000, c.getEquipment().getMainLifestyle().getMonthlyCost());
+    assertEquals(4_000, c.getEquipment().getMainLifestyle().getNuyenCost());
   }
 
   /**

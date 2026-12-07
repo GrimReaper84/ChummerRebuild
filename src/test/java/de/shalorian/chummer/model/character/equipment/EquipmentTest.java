@@ -47,7 +47,7 @@ class EquipmentTest {
     equipment.addArmor(armor("Panzerjacke"));
     equipment.addWeapon(
         new Weapon(Objects.requireNonNull(WeaponDataLoader.findByName("Ares Predator IV"))));
-    equipment.getLifestyle().setLevel(LifestyleLevel.LOW);
+    equipment.getMainLifestyle().setLevel(LifestyleLevel.LOW);
 
     // Panzerjacke 900 ¥ + Ares Predator IV 350 ¥ + Unterschicht 2.000 ¥ × 1 Monat
     assertEquals(3_250, equipment.getSpentNuyen());

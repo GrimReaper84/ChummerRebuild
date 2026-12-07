@@ -12,8 +12,14 @@ import org.jspecify.annotations.Nullable;
  * Der gekaufte Lebensstil eines Charakters: Stufe und Anzahl im Voraus bezahlter Monate, im Karrieremodus dazu der
  * Rückstand ausgesetzter Monate und offene Schulden (GRW S. 312, nur mit der Regel-Einstellung genutzt).
  * SR4-Grundregelwerk S. 111: ein Lebensstil je Charakter, auf Wunsch mehrere Monate im Voraus bezahlt.
- * Jeder Charakter hat genau einen Lebensstil (Default
- * {@link LifestyleLevel#STREET}, 1 Monat — kostenlos), er wird deshalb nie {@code null}.
+ * Jeder Charakter hat mindestens einen Lebensstil (Default {@link LifestyleLevel#STREET}, 1 Monat — kostenlos); mit dem
+ * Runner-Kompendium auch mehrere, z.B. Wohnung und Unterschlupf (RK S. 167, siehe {@code Equipment}).
+ *
+ * <p><b>Permanenter Kauf</b> (GRW S. 312): Für das Hundertfache der Monatskosten gehört der Lebensstil dem Charakter,
+ * danach fallen keine Monatskosten mehr an. Ab Mittelschicht lässt er sich wieder verkaufen; der Erlös ist die
+ * Würfelsumme × 10 % des Kaufpreises (2W6, ohne Handicap SIN-Mensch oder in Eile 1W6). Erweitert lassen sich auch einzelne
+ * Kategorien kaufen (RK S. 167): Preis ist ihr Anteil an den LP × Monatskosten × 100, danach kosten nur noch die übrigen
+ * LP. Permanent Gekauftes lässt sich nicht steigern, nur verkaufen und neu kaufen (RK S. 167).
  *
  * <p>Mit dem Runner-Kompendium kann er <b>erweitert</b> sein (RK S. 160–172): fünf Kategorien mit Stufen und
  * Lebensstilgaben ergeben Lebensstilpunkte, die über {@link LifestylePoints} die Kosten bestimmen. {@link #getLevel()}
@@ -28,6 +34,15 @@ public class Lifestyle {
   public static final int PERCENT_PER_ROOMMATE = 10;
   /** Würfel je unbezahltem Lebensstilpunkt beim Zahlungsverzug (RK S. 168). */
   public static final int ARREARS_DICE_PER_POINT = 2;
+  /** Ein permanenter Kauf kostet so viele Monatskosten (GRW S. 312). */
+  public static final int PERMANENT_MONTHS = 100;
+  /** Erlös je Würfelauge beim Verkauf in Prozent des Kaufpreises (GRW S. 312). */
+  public static final int SALE_PERCENT_PER_PIP = 10;
+  /** Name eines neuen Charakters für seinen ersten Lebensstil. */
+  public static final String DEFAULT_NAME = "Wohnung";
+
+  private static final String PERMANENT_LOCK = "Permanent gekauft, erst verkaufen (RK S. 167)";
+  private static final String FUNDED_LOCK = "Bezahlt der Treuhandfonds (RK S. 107)";
 
   /** Gratis-Anteil (Nuyen) aus dem Spielleiter-Modus bei der Erschaffung, ADR-070; zählt nicht ins Restgeld. */
   private int gmFreeNuyen;
@@ -45,6 +60,12 @@ public class Lifestyle {
   private int roommates;
   /** Kategorien vor einem Zahlungsverzug (RK S. 168); kehren zurück, wenn die Schuld bezahlt ist. */
   private @Nullable Map<LifestyleCategory, LifestyleGrade> gradesBeforeArrears;
+  private @NonNull String name = DEFAULT_NAME;
+  private boolean permanent;
+  /** Beim permanenten Kauf gezahlter Preis; spätere Prozentänderungen ändern ihn nicht (Annahme Plan 5b). */
+  private int purchasePrice;
+  /** Permanent gekaufte Kategorien mit ihrem Kaufpreis (RK S. 167). */
+  private final Map<LifestyleCategory, Integer> permanentCategories = new EnumMap<>(LifestyleCategory.class);
 
   public Lifestyle() {
     this(LifestyleLevel.STREET, MIN_MONTHS);
@@ -58,6 +79,23 @@ public class Lifestyle {
   public Lifestyle(@NonNull LifestyleLevel level, int months) {
     this.level = level;
     setMonths(months);
+  }
+
+  /** Name zur Unterscheidung mehrerer Lebensstile, z.B. „Wohnung“ oder „Unterschlupf“. */
+  public @NonNull String getName() {
+    return name;
+  }
+
+  /**
+   * Benennt den Lebensstil um.
+   *
+   * @throws IllegalArgumentException bei leerem Namen
+   */
+  public void setName(@NonNull String name) {
+    if (name.isBlank()) {
+      throw new IllegalArgumentException("Ein Lebensstil braucht einen Namen");
+    }
+    this.name = name.strip();
   }
 
   /** GRW-Stufe; im erweiterten Modus die höchste Stufe, deren LP die eigenen nicht übersteigen. */
@@ -98,6 +136,7 @@ public class Lifestyle {
       grades.clear();
       qualities.clear();
       gradesBeforeArrears = null;
+      permanentCategories.clear();
     }
     this.advanced = advanced;
   }
@@ -232,17 +271,48 @@ public class Lifestyle {
     this.months = months;
   }
 
-  /** Gesamtkosten in Nuyen: Monatskosten × Monate; 0, wenn ein Treuhandfonds zahlt. */
+  /**
+   * Gesamtkosten in Nuyen: permanente Käufe plus Monatskosten × Monate (ein ganz permanenter Lebensstil kostet keine
+   * Monate mehr); 0, wenn ein Treuhandfonds zahlt.
+   */
   public int getNuyenCost() {
-    return funded ? 0 : getMonthlyCost() * months;
+    if (funded) {
+      return 0;
+    }
+    int purchased = purchasePrice + permanentCategories.values().stream().mapToInt(Integer::intValue).sum();
+    return purchased + getMonthlyCost() * months;
   }
 
   /**
    * Monatskosten: einfach nach der Stufe, erweitert nach den Lebensstilpunkten (RK S. 160), jeweils mit
-   * {@link #withPercent} (Gaben und Mitbewohner).
+   * {@link #withPercent} (Gaben und Mitbewohner). Ganz permanent gekauft 0 (GRW S. 312); mit permanent gekauften
+   * Kategorien zählen nur die übrigen LP (RK S. 167).
    */
   public int getMonthlyCost() {
-    return advanced ? withPercent(LifestylePoints.costOf(getPoints())) : monthlyCostOf(level);
+    if (permanent) {
+      return 0;
+    }
+    return advanced ? withPercent(LifestylePoints.costOf(getRunningPoints())) : monthlyCostOf(level);
+  }
+
+  /**
+   * LP, die monatlich bezahlt werden: alle außer den permanent gekauften Kategorien; Lebensstilgaben und -handicaps
+   * bleiben dabei (Annahme Plan 5b), nie unter 0.
+   */
+  public int getRunningPoints() {
+    if (!advanced || permanentCategories.isEmpty()) {
+      return getPoints();
+    }
+    return pointsOf(runningGrades(grades), qualities);
+  }
+
+  /** Diese Kategorien ohne die permanent gekauften (RK S. 167). */
+  private @NonNull Map<LifestyleCategory, LifestyleGrade> runningGrades(
+      @NonNull Map<LifestyleCategory, LifestyleGrade> all) {
+    Map<LifestyleCategory, LifestyleGrade> running = new EnumMap<>(LifestyleCategory.class);
+    running.putAll(all);
+    permanentCategories.keySet().forEach(running::remove);
+    return running;
   }
 
   /** Monatskosten einer GRW-Stufe mit {@link #withPercent}, für die Vorschau beim Stufenwechsel. */
@@ -250,10 +320,13 @@ public class Lifestyle {
     return withPercent(target.getMonthlyCost());
   }
 
-  /** Monatskosten erweitert mit diesen Kategorien und Lebensstilgaben, für die Vorschau einer Änderung. */
+  /**
+   * Monatskosten erweitert mit diesen Kategorien und Lebensstilgaben, für die Vorschau einer Änderung; permanent
+   * gekaufte Kategorien zählen nicht mit (RK S. 167).
+   */
   public int monthlyCostOf(@NonNull Map<LifestyleCategory, LifestyleGrade> targetGrades,
       @NonNull List<LifestyleQualityData> targetQualities) {
-    return withPercent(LifestylePoints.costOf(pointsOf(targetGrades, targetQualities)));
+    return withPercent(LifestylePoints.costOf(pointsOf(runningGrades(targetGrades), targetQualities)));
   }
 
   /**
@@ -284,6 +357,9 @@ public class Lifestyle {
    * Rückstand ausgesetzter Monate auf (S. 312); offene Schulden bleiben.
    */
   public void payMonth() {
+    if (permanent) {
+      throw new IllegalStateException("Ein permanenter Lebensstil kostet keine Monate");
+    }
     months++;
     missedMonths = 0;
   }
@@ -291,8 +367,11 @@ public class Lifestyle {
   /**
    * Wechselt im Karrieremodus auf eine andere Stufe; der erste Monat der neuen Stufe ist bezahlt (Monate = 1), ein
    * Rückstand entfällt damit.
+   *
+   * @throws IllegalStateException wenn der Lebensstil permanent gekauft ist (RK S. 167)
    */
   public void changeLevel(@NonNull LifestyleLevel newLevel) {
+    requireChangeable();
     level = newLevel;
     months = MIN_MONTHS;
     missedMonths = 0;
@@ -301,9 +380,17 @@ public class Lifestyle {
   /**
    * Ändert im Karrieremodus den erweiterten Lebensstil (Kategorien und Lebensstilgaben) wie einen Stufenwechsel: der
    * erste Monat ist bezahlt, ein gemerkter Stand vor einem Verzug entfällt.
+   *
+   * @throws IllegalStateException wenn der Lebensstil oder eine geänderte Kategorie permanent gekauft ist (RK S. 167)
    */
   public void changeAdvanced(@NonNull Map<LifestyleCategory, LifestyleGrade> newGrades,
       @NonNull List<LifestyleQualityData> newQualities) {
+    requireChangeable();
+    for (LifestyleCategory category : permanentCategories.keySet()) {
+      if (newGrades.get(category) != getGrade(category)) {
+        throw new IllegalStateException(category.getDisplayName() + ": " + PERMANENT_LOCK);
+      }
+    }
     grades.clear();
     grades.putAll(newGrades);
     qualities.clear();
@@ -318,9 +405,10 @@ public class Lifestyle {
    */
   public @NonNull LifestyleArrears arrearsOutcome(int paid) {
     int monthly = getMonthlyCost();
-    int base = monthly == 0 ? 0 : (int) ((long) Math.min(paid, monthly) * LifestylePoints.costOf(getPoints()) / monthly);
-    int paidPoints = Math.min(getPoints(), LifestylePoints.paidPoints(base));
-    int unpaid = getPoints() - paidPoints;
+    int running = getRunningPoints();
+    int base = monthly == 0 ? 0 : (int) ((long) Math.min(paid, monthly) * LifestylePoints.costOf(running) / monthly);
+    int paidPoints = Math.min(running, LifestylePoints.paidPoints(base));
+    int unpaid = running - paidPoints;
     int dice = unpaid == 0 ? 0 : Math.max(0, unpaid * ARREARS_DICE_PER_POINT
         + qualities.stream().mapToInt(LifestyleQualityData::arrearsDice).sum());
     return new LifestyleArrears(Math.min(paid, monthly), paidPoints, unpaid, dice, Math.max(0, monthly - paid));
@@ -331,12 +419,14 @@ public class Lifestyle {
    * wächst. Die bezahlten Monate bleiben wie beim Aussetzen nach GRW S. 312. Der Stand davor wird gemerkt, bis die
    * Schuld bezahlt ist.
    *
-   * @throws IllegalArgumentException wenn eine Zielstufe nicht zur Kategorie gehört oder höher ist als die jetzige
+   * @throws IllegalArgumentException wenn eine Zielstufe nicht zur Kategorie gehört, höher ist als die jetzige oder die
+   *                                  Kategorie permanent gekauft ist (sie gehört dem Charakter und sinkt nicht)
    */
   public void applyArrears(@NonNull LifestyleArrears arrears, @NonNull Map<LifestyleCategory, LifestyleGrade> targets) {
     Map<LifestyleCategory, LifestyleGrade> before = new EnumMap<>(grades);
     targets.forEach((category, target) -> {
-      if (!target.isAllowedFor(category) || target.getPoints() > getGrade(category).getPoints()) {
+      if (!target.isAllowedFor(category) || target.getPoints() > getGrade(category).getPoints()
+          || (permanentCategories.containsKey(category) && target != getGrade(category))) {
         throw new IllegalArgumentException(category.getDisplayName() + " kann nicht auf " + target.getDisplayName()
             + " sinken");
       }
@@ -376,7 +466,7 @@ public class Lifestyle {
     if (roll < 1 || roll > 6) {
       throw new IllegalArgumentException("Wurf muss zwischen 1 und 6 liegen: " + roll);
     }
-    if (level.getMonthlyCost() == 0) {
+    if (level.getMonthlyCost() == 0 || permanent) {
       throw new IllegalStateException("Ein kostenloser Lebensstil kann nicht ausgesetzt werden");
     }
     int missed = missedMonths + 1;
@@ -440,6 +530,231 @@ public class Lifestyle {
     qualities.clear();
     qualities.addAll(savedQualities);
     gradesBeforeArrears = savedBeforeArrears == null ? null : new EnumMap<>(savedBeforeArrears);
+  }
+
+  // --- Permanenter Kauf (GRW S. 312, Teilkauf RK S. 167) ---
+
+  /** Ob der ganze Lebensstil permanent gekauft ist (GRW S. 312). */
+  public boolean isPermanent() {
+    return permanent;
+  }
+
+  /** Preis des ganzen permanenten Kaufs (samt vorher gekaufter Kategorien), sonst 0. */
+  public int getPurchasePrice() {
+    return purchasePrice;
+  }
+
+  /**
+   * Warum Stufe, Kategorien, Lebensstilgaben, Mitbewohner und Monate gerade nicht änderbar sind, oder {@code null}: ein
+   * permanenter Lebensstil lässt sich nicht steigern, nur verkaufen und neu kaufen (RK S. 167).
+   */
+  public @Nullable String getChangeProblem() {
+    return permanent ? PERMANENT_LOCK : null;
+  }
+
+  /** Wie {@link #getChangeProblem()}, zusätzlich gesperrt, wenn die Kategorie permanent gekauft ist. */
+  public @Nullable String getCategoryChangeProblem(@NonNull LifestyleCategory category) {
+    return permanent || permanentCategories.containsKey(category) ? PERMANENT_LOCK : null;
+  }
+
+  private void requireChangeable() {
+    String problem = getChangeProblem();
+    if (problem != null) {
+      throw new IllegalStateException(problem);
+    }
+  }
+
+  /**
+   * Warum sich keine Monate bezahlen, aussetzen oder im Voraus kaufen lassen, oder {@code null}: ein Treuhandfonds zahlt
+   * (RK S. 107), oder der Lebensstil ist permanent gekauft und kostet keine Monate mehr (GRW S. 312).
+   */
+  public @Nullable String getMonthsProblem() {
+    if (funded) {
+      return FUNDED_LOCK;
+    }
+    return permanent ? "Permanent gekauft, keine Monatskosten (GRW S. 312)" : null;
+  }
+
+  /**
+   * Gründe, die jeden permanenten Kauf sperren, oder {@code null}: ein Treuhandfonds zahlt (RK S. 107), oder Schulden
+   * bzw. ein Verzug sind offen. Sonst würde der Kauf die gesenkten Stufen bezahlen, und „Schulden tilgen“ brächte die
+   * alten kostenlos zurück (RK S. 168).
+   */
+  private @Nullable String purchaseBlocker() {
+    if (funded) {
+      return FUNDED_LOCK;
+    }
+    return debt > 0 || gradesBeforeArrears != null ? "Erst Schulden tilgen (GRW S. 312, RK S. 168)" : null;
+  }
+
+  /**
+   * Preis des permanenten Kaufs: 100 × die jetzigen Monatskosten (GRW S. 312); sind schon Kategorien gekauft, nur der
+   * Rest, denn die Monatskosten rechnen dann nur noch die übrigen LP.
+   */
+  public int getPermanentPrice() {
+    return Math.toIntExact((long) getMonthlyCost() * PERMANENT_MONTHS);
+  }
+
+  /** Warum der ganze Lebensstil nicht permanent gekauft werden kann, oder {@code null}. */
+  public @Nullable String getPermanentProblem() {
+    String blocker = purchaseBlocker();
+    if (blocker != null) {
+      return blocker;
+    }
+    if (permanent) {
+      return "Bereits permanent gekauft";
+    }
+    return getMonthlyCost() == 0 ? "Kostet nichts im Monat" : null;
+  }
+
+  /**
+   * Kauft den ganzen Lebensstil permanent zum {@link #getPermanentPrice()}; gebucht wird beim Aufrufer. Vorher gekaufte
+   * Kategorien gehen im Kaufpreis auf, damit ein späterer Verkauf alles erfasst. Rückstand entfällt.
+   *
+   * @throws IllegalStateException mit dem Grund aus {@link #getPermanentProblem()}
+   */
+  public void buyPermanent() {
+    String problem = getPermanentProblem();
+    if (problem != null) {
+      throw new IllegalStateException(problem);
+    }
+    purchasePrice = getPermanentPrice() + permanentCategories.values().stream().mapToInt(Integer::intValue).sum();
+    permanentCategories.clear();
+    permanent = true;
+    months = MIN_MONTHS;
+    missedMonths = 0;
+  }
+
+  /**
+   * Nimmt einen permanenten Kauf bei der Erschaffung zurück (dort ist nichts gebucht): wieder monatlich mit einem Monat.
+   */
+  public void cancelPermanent() {
+    permanent = false;
+    purchasePrice = 0;
+    months = MIN_MONTHS;
+  }
+
+  /** Warum der ganze Lebensstil nicht verkauft werden kann, oder {@code null}: nur permanent und ab Mittelschicht. */
+  public @Nullable String getSaleProblem() {
+    if (!permanent) {
+      return "Nicht permanent gekauft";
+    }
+    return getLevel().compareTo(LifestyleLevel.MIDDLE) < 0 ? "Erst ab Mittelschicht verkäuflich (GRW S. 312)" : null;
+  }
+
+  /**
+   * Erlös eines Verkaufs (GRW S. 312): Würfelsumme × 10 % des Kaufpreises, abgerundet.
+   *
+   * @param dice Anzahl W6 (2, ohne SIN-Mensch oder in Eile 1)
+   * @param roll Würfelsumme
+   * @throws IllegalArgumentException bei einer mit dieser Würfelzahl unmöglichen Summe
+   */
+  public static @NonNull LifestyleSale saleOutcome(int price, int dice, int roll) {
+    if (dice < 1 || roll < dice || roll > dice * 6) {
+      throw new IllegalArgumentException("Würfelsumme %d ist mit %dW6 nicht möglich".formatted(roll, dice));
+    }
+    return new LifestyleSale(dice, roll, Math.toIntExact((long) price * roll * SALE_PERCENT_PER_PIP / 100));
+  }
+
+  /**
+   * Verkauft den ganzen permanenten Lebensstil; gebucht wird beim Aufrufer. Er bleibt als normaler Lebensstil mit einem
+   * bezahlten Monat bestehen (das Buch sagt nichts dazu, Annahme Plan 5b).
+   *
+   * @throws IllegalStateException mit dem Grund aus {@link #getSaleProblem()}
+   */
+  public void sell() {
+    String problem = getSaleProblem();
+    if (problem != null) {
+      throw new IllegalStateException(problem);
+    }
+    cancelPermanent();
+  }
+
+  /** Permanent gekaufte Kategorien mit ihrem Kaufpreis (RK S. 167). */
+  public @NonNull Map<LifestyleCategory, Integer> getPermanentCategories() {
+    return Collections.unmodifiableMap(permanentCategories);
+  }
+
+  /**
+   * Preis einer Kategorie (RK S. 167): ihre LP ÷ alle LP × Monatskosten aller LP × 100, abgerundet. Beispiel: Unterhaltung
+   * Oberschicht (4 von 20 LP, 10.000 ¥) kostet 200.000 ¥.
+   */
+  public int getCategoryPrice(@NonNull LifestyleCategory category) {
+    int points = getPoints();
+    if (points == 0) {
+      return 0;
+    }
+    long full = (long) withPercent(LifestylePoints.costOf(points)) * PERMANENT_MONTHS;
+    return Math.toIntExact(full * getGrade(category).getPoints() / points);
+  }
+
+  /** Warum die Kategorie nicht permanent gekauft werden kann, oder {@code null}. */
+  public @Nullable String getCategoryPermanentProblem(@NonNull LifestyleCategory category) {
+    if (!advanced) {
+      return "Nur im erweiterten Lebensstil (RK S. 167)";
+    }
+    String blocker = purchaseBlocker();
+    if (blocker != null) {
+      return blocker;
+    }
+    if (permanent || permanentCategories.containsKey(category)) {
+      return "Bereits permanent gekauft";
+    }
+    return getCategoryPrice(category) == 0 ? "Kostet nichts" : null;
+  }
+
+  /**
+   * Kauft eine Kategorie permanent zum {@link #getCategoryPrice} (RK S. 167); gebucht wird beim Aufrufer.
+   *
+   * @throws IllegalStateException mit dem Grund aus {@link #getCategoryPermanentProblem}
+   */
+  public void buyPermanentCategory(@NonNull LifestyleCategory category) {
+    String problem = getCategoryPermanentProblem(category);
+    if (problem != null) {
+      throw new IllegalStateException(problem);
+    }
+    permanentCategories.put(category, getCategoryPrice(category));
+  }
+
+  /** Nimmt den Kauf einer Kategorie bei der Erschaffung zurück (dort ist nichts gebucht). */
+  public void cancelPermanentCategory(@NonNull LifestyleCategory category) {
+    permanentCategories.remove(category);
+  }
+
+  /**
+   * Warum die Kategorie nicht verkauft werden kann, oder {@code null}: nur gekaufte, und wie beim ganzen Lebensstil erst
+   * ab Mittelschicht (GRW S. 312), hier bezogen auf die Stufe der Kategorie.
+   */
+  public @Nullable String getCategorySaleProblem(@NonNull LifestyleCategory category) {
+    if (!permanentCategories.containsKey(category)) {
+      return "Nicht permanent gekauft";
+    }
+    return getGrade(category).getPoints() < LifestyleGrade.MIDDLE.getPoints()
+        ? "Erst ab Mittelschicht verkäuflich (GRW S. 312)" : null;
+  }
+
+  /**
+   * Verkauft eine permanent gekaufte Kategorie; gebucht wird beim Aufrufer. Danach zählt sie wieder zu den monatlichen
+   * LP.
+   *
+   * @throws IllegalStateException mit dem Grund aus {@link #getCategorySaleProblem}
+   */
+  public void sellCategory(@NonNull LifestyleCategory category) {
+    String problem = getCategorySaleProblem(category);
+    if (problem != null) {
+      throw new IllegalStateException(problem);
+    }
+    permanentCategories.remove(category);
+  }
+
+  /** Stellt den permanenten Kauf aus einer Speicherdatei wieder her (ohne Prüfungen, negative Preise werden zu 0). */
+  public void restorePermanent(boolean wholePermanent, int price, @NonNull Map<LifestyleCategory, Integer> categories) {
+    permanent = wholePermanent;
+    purchasePrice = wholePermanent ? Math.max(0, price) : 0;
+    permanentCategories.clear();
+    if (advanced && !wholePermanent) {
+      categories.forEach((c, p) -> permanentCategories.put(c, Math.max(0, p)));
+    }
   }
 
   /** Gratis-Anteil (Nuyen) aus dem Spielleiter-Modus bei der Erschaffung (ADR-070). */

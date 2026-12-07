@@ -117,7 +117,7 @@
 | Runner-Kompendium Paket 1: allgemeine Gaben/Handicaps (RK S. 102–116) | ✅ | **2026-11-29** (ADR-073): Buch `RC`, 121 Einträge; Zahlenwirkungen über `QualityModifier` (Fertigkeits- und Wissensboni mit modifiziertem Maximum GRW S. 91, Pools, Analphabet, Blitzreflexe, Knallhart, Zweisprachig, Reiche Eltern, Verschuldet mit Zins, Treuhandfonds, Spezialausrüstung); Karma-Kosten am modifizierten Wert |
 | RK Paket 4: Gruppen- und virtuelle Connections, Feinde, Mafiasoldat, Vendetta (S. 106, 110, 115, 132–141) | ✅ | **2026-11-29** (ADR-076): Art und Modifikatoren mit BP nach modifizierter Stufe, Grenze 14; Feinde als Liste mit Handicap Feind (≤ 25 GP) und Schlechtem Ruf; Mafiasoldat-Connection 8/4 gratis; Vendetta nur mit Feind ab Stufe 4 |
 | RK Paket 5a: erweiterter Lebensstil, Lebensstilgaben, Mitbewohner, SIN-Hinweis, Kleinausrüstung (S. 37–38, 158–173) | ✅ | **2026-11-29** (ADR-077): einfach/erweitert je Charakter, fünf Kategorien mit LP-Kostentabelle, 68 Lebensstilgaben/-handicaps, Verzug nach RK S. 168, Mitbewohner +10 % auch ohne RK, Grenzkontroll-Ausrüstung und Haushaltsdrohnen |
-| RK Paket 5b: mehrere Lebensstile, permanenter Kauf (GRW S. 312, RK S. 167) | ❌ | Plan `docs/plaene/rk_paket5b_lebensstile_permanent_plan.md` |
+| RK Paket 5b: mehrere Lebensstile, permanenter Kauf (GRW S. 312, RK S. 167) | ✅ | **2026-12-07** (ADR-078): permanenter Kauf für alle mit Verkauf (2W6/1W6 × 10 %), Teilkauf einzelner Kategorien, mehrere Lebensstile mit Hauptlebensstil |
 | RK: Optionalregeln Connections (variable Stufe, Pflege, Fraktionen, S. 138–141), Beispielconnections | ❌ | Bewusst draußen (Plan Paket 4) |
 | RK Paket 3: Wechselbälger, Ruhende Metagene, Drakes, Latente Dracomorphose (S. 77–81) | ✅ | **2026-11-29** (ADR-075): Wechselbalg-Rahmen außerhalb der 35 GP mit Pflicht beim Abschluss, zulässige GRW-/RK-Einträge (S. 117); Drake außerhalb der 35 GP, Magie 1, Askennen/Astralkampf, ohne Tradition keine Initiation und Foki, Werte der Drake-Gestalt als Hinweis |
 | RK: SURGE und Dracomorphose im Spiel | ❌ | Von Hand im Spielleiter-Modus (Nutzerentscheidung) |
@@ -221,7 +221,8 @@
 | Feature                                   | Status | Anmerkung |
 |-------------------------------------------|--------|-----------|
 | Lebensstil (6 GRW-Stufen, Monate im Voraus) | ✅      | GRW S. 111; Kosten zählen gegen das Ressourcengeld; Tab "Straßenausrüstung" → "Lebensstil" (2026-09-27) |
-| Lebensstil-Ausbaustufen, weitere Lebensstile | ❌      | Zusatzband, zurückgestellt |
+| Weitere Lebensstile, permanenter Kauf      | ✅      | 2026-12-07 (ADR-078): permanent kaufen/verkaufen (GRW S. 312); mehrere Lebensstile und Teilkauf mit RK (S. 167) |
+| Hotels, Verfügbarkeit, Fahrzeuge im Lebensstil (RK S. 166–168) | ❌ | zurückgestellt |
 | Lebensstilzahlungen im Karrieremodus      | ✅      | 2026-11-15 (ADR-058): „Monat bezahlen“ und „Stufe wechseln“ (erster Monat) buchen Nuyen als Lebensstil (S. 310) |
 | Versäumte Lebensstilzahlungen (GRW S. 312: W6 gegen ausgesetzte Monate, Abstieg, Schulden) | ✅ | 2026-11-18 (ADR-061): Regel-Einstellung je Charakter; „Monat aussetzen“ würfelt, Rückstand und Schulden, „Schulden tilgen“ |
 
@@ -403,7 +404,7 @@ Stand 2026-11-19, aus den Tabellen oben gezählt (❌ sind überwiegend bewusst 
 | Technomancer           |  7 |  0 |  0 |
 | Cyberware/Bioware      | 14 |  0 |  0 |
 | Rüstung                |  7 |  0 |  0 |
-| Lebensstil             |  3 |  0 |  1 |
+| Lebensstil             |  4 |  0 |  1 |
 | Waffen                 |  6 |  0 |  1 |
 | Ausrüstung (Gear)      | 13 |  0 |  5 |
 | Fahrzeuge              |  7 |  0 |  5 |
@@ -456,8 +457,8 @@ README-Roadmap sind erledigt; es folgten (Stand: mit Release 1.0.0 abgeschlossen
 ADR-043). Punkt 15 (Drogen, Toxine, Granaten) bleibt optional offen.
 
 **Version 1.1 (in Arbeit):** Fertigkeiten-Tab (ADR-072) und das Runner-Kompendium als erster Zusatzband: Pakete 1–4
-und 5a fertig (ADR-073 bis ADR-077), offen Paket 5b (mehrere Lebensstile, permanenter Kauf). Vor dem Tag `v1.1.0`:
-Version in `gradle.properties` hochsetzen, `docs/beta_checkliste.md` (Abschnitte 4a–4e) durchklicken.
+5a/5b fertig (ADR-073 bis ADR-078). Vor dem Tag `v1.1.0`:
+Version in `gradle.properties` hochsetzen, `docs/beta_checkliste.md` (Abschnitte 4a–4f) durchklicken.
 
 **Danach:** die **Erschaffung mit Karma** statt BP (Nutzerentscheidung 2026-11-19): Erschaffungsart im Dialog „Neu“
 wählbar, Kosten nach Karma statt BP, eigene Grenzen. Die Regeln stehen im Runner-Kompendium (Seiten beim Planen am

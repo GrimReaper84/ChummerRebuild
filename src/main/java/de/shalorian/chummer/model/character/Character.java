@@ -1251,23 +1251,105 @@ public class Character {
    * Monatszins auf eine Restschuld aus Verschuldet (RK S. 116, Nutzerentscheidung 2026-11-29). Gebucht wird beim
    * Aufrufer.
    */
-  public void payLifestyleMonth() {
-    equipment.getLifestyle().payMonth();
+  public void payLifestyleMonth(@NonNull Lifestyle lifestyle) {
+    lifestyle.payMonth();
     addQualityDebtInterest();
   }
 
   /** Wechselt im Karrieremodus die Lebensstilstufe (erster Monat bezahlt) und schlägt den Monatszins auf. */
-  public void changeLifestyleLevel(@NonNull LifestyleLevel level) {
-    equipment.getLifestyle().changeLevel(level);
+  public void changeLifestyleLevel(@NonNull Lifestyle lifestyle, @NonNull LifestyleLevel level) {
+    lifestyle.changeLevel(level);
     addQualityDebtInterest();
   }
 
   /**
    * Warum Modus, Kategorien und Lebensstilgaben gerade fest sind, oder {@code null}: ein Treuhandfonds legt den
-   * Lebensstil auf seiner Stufe fest (RK S. 107).
+   * Hauptlebensstil auf seiner Stufe fest (RK S. 107), ein permanent gekaufter lässt sich nicht steigern (RK S. 167).
    */
-  public @Nullable String getLifestyleLockReason() {
-    return equipment.getLifestyle().isFunded() ? "Ein Treuhandfonds legt den Lebensstil fest (RK S. 107)" : null;
+  public @Nullable String getLifestyleLockReason(@NonNull Lifestyle lifestyle) {
+    return lifestyle.isFunded() ? "Ein Treuhandfonds legt den Lebensstil fest (RK S. 107)" : lifestyle.getChangeProblem();
+  }
+
+  // --- Mehrere Lebensstile (RK S. 167) ---
+
+  /** Warum kein weiterer Lebensstil hinzukommen kann, oder {@code null}: mehrere gibt es nur mit dem RK. */
+  public @Nullable String getAddLifestyleProblem() {
+    return ruleOptions.isBookEnabled(RUNNER_COMPENDIUM) ? null
+        : "Mehrere Lebensstile nur mit dem Runner-Kompendium (RK S. 167)";
+  }
+
+  /**
+   * Legt einen weiteren Lebensstil an (Straße, ein Monat, also ohne Kosten).
+   *
+   * @throws IllegalStateException mit dem Grund aus {@link #getAddLifestyleProblem()}
+   */
+  public @NonNull Lifestyle addLifestyle(@NonNull String name) {
+    String problem = getAddLifestyleProblem();
+    if (problem != null) {
+      throw new IllegalStateException(problem);
+    }
+    Lifestyle lifestyle = equipment.addLifestyle(name);
+    lifestyle.setCostPercent(qualityModifierSum(QualityModifierKind.LIFESTYLE_COST_PERCENT));
+    return lifestyle;
+  }
+
+  /**
+   * Warum {@code lifestyle} nicht entfernt werden kann, oder {@code null}: der Hauptlebensstil bleibt immer, und offene
+   * Schulden (GRW S. 312, RK S. 168) verschwinden nicht mit dem Lebensstil.
+   */
+  public @Nullable String getRemoveLifestyleProblem(@NonNull Lifestyle lifestyle) {
+    if (equipment.getLifestyles().indexOf(lifestyle) == 0) {
+      return "Der Hauptlebensstil lässt sich nicht entfernen";
+    }
+    return lifestyle.getDebt() > 0 ? "Erst die Schulden dieses Lebensstils tilgen" : null;
+  }
+
+  /**
+   * Gibt einen weiteren Lebensstil auf.
+   *
+   * @throws IllegalStateException mit dem Grund aus {@link #getRemoveLifestyleProblem}
+   */
+  public void removeLifestyle(@NonNull Lifestyle lifestyle) {
+    String problem = getRemoveLifestyleProblem(lifestyle);
+    if (problem != null) {
+      throw new IllegalStateException(problem);
+    }
+    equipment.removeLifestyle(lifestyle);
+  }
+
+  /**
+   * Warum {@code lifestyle} nicht Hauptlebensstil werden kann, oder {@code null}: Er ist es schon, oder ein Treuhandfonds
+   * bezahlt den jetzigen (RK S. 107).
+   */
+  public @Nullable String getMainLifestyleProblem(@NonNull Lifestyle lifestyle) {
+    if (equipment.getLifestyles().indexOf(lifestyle) == 0) {
+      return "Ist schon der Hauptlebensstil";
+    }
+    return getTrustFundLevel() != null ? "Der Treuhandfonds bezahlt den Hauptlebensstil (RK S. 107)" : null;
+  }
+
+  /**
+   * Macht {@code lifestyle} zum Hauptlebensstil; er bestimmt dann das Startkapital (GRW S. 114).
+   *
+   * @throws IllegalStateException mit dem Grund aus {@link #getMainLifestyleProblem}
+   */
+  public void setMainLifestyle(@NonNull Lifestyle lifestyle) {
+    String problem = getMainLifestyleProblem(lifestyle);
+    if (problem != null) {
+      throw new IllegalStateException(problem);
+    }
+    equipment.setMainLifestyle(lifestyle);
+  }
+
+  /**
+   * Würfel beim Verkauf eines permanenten Lebensstils (GRW S. 312): 2W6, nur 1W6 in Eile oder ohne Handicap SIN-Mensch.
+   */
+  public int getLifestyleSaleDice(boolean hurried) {
+    return hurried || !hasLegalSin() ? 1 : 2;
+  }
+
+  private boolean hasLegalSin() {
+    return qualities.stream().anyMatch(q -> SIN_HUMAN_GROUP.equals(q.data().rules().group()));
   }
 
   /**
@@ -1276,57 +1358,65 @@ public class Character {
    * höchstens s + 1 LP (maßgeblich ist die höchste Stufe). Nur Hinweis, keine Sperre.
    */
   public @NonNull List<String> getLifestyleSinHints() {
-    boolean legalSin = qualities.stream().anyMatch(q -> SIN_HUMAN_GROUP.equals(q.data().rules().group()));
-    if (!ruleOptions.isBookEnabled(RUNNER_COMPENDIUM) || legalSin) {
+    if (!ruleOptions.isBookEnabled(RUNNER_COMPENDIUM) || hasLegalSin()) {
       return List.of();
     }
-    Lifestyle lifestyle = equipment.getLifestyle();
     int fakeSin = equipment.getGear().stream().filter(g -> FAKE_SIN.equals(g.getName()))
         .mapToInt(Gear::getRating).max().orElse(0);
-    if (fakeSin == 0) {
-      return lifestyle.getPoints() > MAX_LIFESTYLE_POINTS_WITHOUT_SIN
-          ? List.of("Ohne SIN höchstens %d LP Lebensstil, gewählt %d LP (RK S. 168)"
-              .formatted(MAX_LIFESTYLE_POINTS_WITHOUT_SIN, lifestyle.getPoints()))
-          : List.of();
+    List<Lifestyle> lifestyles = equipment.getLifestyles();
+    List<String> hints = new ArrayList<>();
+    for (Lifestyle lifestyle : lifestyles) {
+      String prefix = lifestyles.size() > 1 ? lifestyle.getName() + ": " : "";
+      if (fakeSin == 0) {
+        if (lifestyle.getPoints() > MAX_LIFESTYLE_POINTS_WITHOUT_SIN) {
+          hints.add(prefix + "Ohne SIN höchstens %d LP Lebensstil, gewählt %d LP (RK S. 168)"
+              .formatted(MAX_LIFESTYLE_POINTS_WITHOUT_SIN, lifestyle.getPoints()));
+        }
+        continue;
+      }
+      List<String> above = Arrays.stream(LifestyleCategory.values())
+          .filter(c -> lifestyle.getGrade(c).getPoints() > fakeSin + 1)
+          .map(LifestyleCategory::getDisplayName).toList();
+      if (!above.isEmpty()) {
+        hints.add(prefix + "Mit gefälschter SIN (Stufe %d) Kategorien höchstens %d LP: %s (RK S. 168)"
+            .formatted(fakeSin, fakeSin + 1, String.join(", ", above)));
+      }
     }
-    List<String> above = Arrays.stream(LifestyleCategory.values())
-        .filter(c -> lifestyle.getGrade(c).getPoints() > fakeSin + 1)
-        .map(LifestyleCategory::getDisplayName).toList();
-    return above.isEmpty() ? List.of() : List.of("Mit gefälschter SIN (Stufe %d) Kategorien höchstens %d LP: %s (RK S. 168)"
-        .formatted(fakeSin, fakeSin + 1, String.join(", ", above)));
+    return hints;
   }
 
   /** Ändert im Karrieremodus den erweiterten Lebensstil (erster Monat bezahlt) und schlägt den Monatszins auf. */
-  public void changeLifestyleAdvanced(@NonNull Map<LifestyleCategory, LifestyleGrade> grades,
+  public void changeLifestyleAdvanced(@NonNull Lifestyle lifestyle, @NonNull Map<LifestyleCategory, LifestyleGrade> grades,
       @NonNull List<LifestyleQualityData> lifestyleQualities) {
-    equipment.getLifestyle().changeAdvanced(grades, lifestyleQualities);
+    lifestyle.changeAdvanced(grades, lifestyleQualities);
     addQualityDebtInterest();
   }
 
   /**
    * Warum die Kategorien bei einem Verzug mit {@code successes} Erfolgen nicht auf diese Zielstufen sinken können, oder
-   * {@code null}: jeder Erfolg kostet 1 LP (RK S. 168), außer der Lebensstil kann nicht weiter sinken.
+   * {@code null}: jeder Erfolg kostet 1 LP (RK S. 168), außer der Lebensstil kann nicht weiter sinken. Permanent
+   * gekaufte Kategorien sinken nicht.
    */
-  public @Nullable String getArrearsLoweringProblem(int successes,
+  public @Nullable String getArrearsLoweringProblem(@NonNull Lifestyle lifestyle, int successes,
       @NonNull Map<LifestyleCategory, LifestyleGrade> targets) {
-    Lifestyle lifestyle = equipment.getLifestyle();
     int lost = lifestyle.pointsLostBy(targets);
     boolean moreLowerable = Arrays.stream(LifestyleCategory.values())
+        .filter(c -> !lifestyle.getPermanentCategories().containsKey(c))
         .anyMatch(c -> targets.getOrDefault(c, lifestyle.getGrade(c)).lower(c) != null);
     return lost < successes && moreLowerable
         ? "Noch %d von %d LP zu senken".formatted(successes - lost, successes) : null;
   }
 
   /** Wendet einen nicht voll bezahlten Monat im erweiterten Lebensstil an (RK S. 168) und schlägt den Monatszins auf. */
-  public void lapseLifestyleMonth(@NonNull LifestyleArrears arrears,
+  public void lapseLifestyleMonth(@NonNull Lifestyle lifestyle, @NonNull LifestyleArrears arrears,
       @NonNull Map<LifestyleCategory, LifestyleGrade> targets) {
-    equipment.getLifestyle().applyArrears(arrears, targets);
+    lifestyle.applyArrears(arrears, targets);
     addQualityDebtInterest();
   }
 
   /** Setzt einen Lebensstil-Monat aus (GRW S. 312) und schlägt den Monatszins auf. */
-  public @NonNull MissedPaymentResult skipLifestyleMonth(int roll) {
-    MissedPaymentResult result = equipment.getLifestyle().skipMonth(roll);
+  public @NonNull MissedPaymentResult skipLifestyleMonth(@NonNull Lifestyle lifestyle, int roll) {
+    MissedPaymentResult result = lifestyle.skipMonth(roll);
     addQualityDebtInterest();
     return result;
   }
@@ -1647,7 +1737,6 @@ public class Character {
           hasQualityChoice(QualityBonusType.EXCEPTIONAL_ATTRIBUTE, type.name()) ? 1 : 0,
           qualityModifierSum(QualityModifierKind.ATTRIBUTE_MAX, List.of(type.name())));
     }
-    equipment.getLifestyle().setCostPercent(qualityModifierSum(QualityModifierKind.LIFESTYLE_COST_PERCENT));
     edge.setMaxBonus(hasQualityBonus(QualityBonusType.LUCKY) ? 1 : 0);
     for (Skill skill : skills.values()) {
       applyQualityLimits(skill);
@@ -1656,12 +1745,31 @@ public class Character {
       setSecondNativeLanguage(null);
     }
     nuyenBP = Math.min(nuyenBP, getMaxNuyenBp());
-    LifestyleLevel trustFund = getTrustFundLevel();
-    equipment.getLifestyle().setFunded(trustFund != null);
-    if (trustFund != null) {
-      equipment.getLifestyle().setLevel(trustFund);
-    }
+    applyLifestyleEffects();
     syncGrantedContacts();
+  }
+
+  /**
+   * Überträgt die Gaben auf die Lebensstile: Kostenänderung (z.B. Ogermagen, RK S. 121) auf alle, den Treuhandfonds
+   * (RK S. 107) nur auf den Hauptlebensstil (Nutzerentscheidung Plan 5b).
+   */
+  private void applyLifestyleEffects() {
+    int costPercent = qualityModifierSum(QualityModifierKind.LIFESTYLE_COST_PERCENT);
+    equipment.getLifestyles().forEach(l -> {
+      l.setCostPercent(costPercent);
+      l.setFunded(false);
+    });
+    LifestyleLevel trustFund = getTrustFundLevel();
+    equipment.getMainLifestyle().setFunded(trustFund != null);
+    if (trustFund != null) {
+      equipment.getMainLifestyle().setLevel(trustFund);
+    }
+  }
+
+  /** Ersetzt die Lebensstile aus einer Speicherdatei (Hauptlebensstil zuerst) und überträgt die Gaben darauf. */
+  public void restoreLifestyles(@NonNull List<Lifestyle> lifestyles) {
+    equipment.restoreLifestyles(lifestyles);
+    applyLifestyleEffects();
   }
 
   /**
@@ -3498,9 +3606,9 @@ public class Character {
     if (!problems.isEmpty()) {
       throw new IllegalStateException(String.join(" ", problems));
     }
-    int startingCapital = equipment.getLifestyle().getLevel().startingCapital(diceSum, getRemainingNuyen());
+    int startingCapital = equipment.getMainLifestyle().getLevel().startingCapital(diceSum, getRemainingNuyen());
     nuyenLog.add(new LogEntry(
-        "Startkapital (Lebensstil " + equipment.getLifestyle().getLevel().getDisplayName() + ")",
+        "Startkapital (Lebensstil " + equipment.getMainLifestyle().getLevel().getDisplayName() + ")",
         startingCapital, date, LogCategory.START));
     qualityDebt = getQualityDebt();
     nuyenBP = 0;
@@ -3614,10 +3722,14 @@ public class Character {
     }
     equipment.getWeapons().forEach(weapon -> addWeaponSources(weapon, owned));
     equipment.getGear().forEach(gear -> addGearSources(gear, owned));
-    Lifestyle lifestyle = equipment.getLifestyle();
-    if (lifestyle.isAdvanced()) {
-      owned.add(() -> RUNNER_COMPENDIUM); // erweiterter Lebensstil (RK S. 160)
-      owned.addAll(lifestyle.getQualities());
+    if (equipment.getLifestyles().size() > 1) {
+      owned.add(() -> RUNNER_COMPENDIUM); // mehrere Lebensstile (RK S. 167)
+    }
+    for (Lifestyle lifestyle : equipment.getLifestyles()) {
+      if (lifestyle.isAdvanced()) {
+        owned.add(() -> RUNNER_COMPENDIUM); // erweiterter Lebensstil (RK S. 160)
+        owned.addAll(lifestyle.getQualities());
+      }
     }
     for (Vehicle vehicle : equipment.getVehicles()) {
       owned.add(vehicle.getData());

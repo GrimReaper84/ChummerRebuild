@@ -223,18 +223,7 @@ public class CharacterStore {
     data.vehicles = character.getEquipment().getVehicles().stream()
         .map(CharacterStore::toVehicleEntry)
         .toList();
-    Lifestyle lifestyle = character.getEquipment().getLifestyle();
-    data.lifestyle = new LifestyleEntry(lifestyle.getLevel().name(), lifestyle.getMonths(),
-        lifestyle.getMissedMonths(), lifestyle.getDebt());
-    data.lifestyle.gmFreeNuyen = lifestyle.getGmFreeNuyen();
-    data.lifestyle.roommates = lifestyle.getRoommates();
-    if (lifestyle.isAdvanced()) {
-      data.lifestyle.advanced = true;
-      data.lifestyle.grades = gradeNames(lifestyle::getGrade);
-      data.lifestyle.qualities = lifestyle.getQualities().stream().map(LifestyleQualityData::name).toList();
-      Map<LifestyleCategory, LifestyleGrade> before = lifestyle.getGradesBeforeArrears();
-      data.lifestyle.gradesBeforeArrears = before == null ? null : gradeNames(before::get);
-    }
+    data.lifestyles = character.getEquipment().getLifestyles().stream().map(CharacterStore::toLifestyleEntry).toList();
     RuleOptions rules = character.getRuleOptions();
     data.rules = new RuleOptionsEntry(rules.isLimbArmorAverage(), rules.isLateAwakening(),
         rules.isMissedLifestylePayments(), rules.isDecoupleAtCreation(), List.copyOf(rules.getExtraBooks()));
@@ -416,7 +405,7 @@ public class CharacterStore {
       character.getEquipment().setActiveCommlink(chosenCommlink);
     }
     applyVehicles(character, data);
-    applyLifestyle(character, data);
+    applyLifestyles(character, data);
     // Schaden zuletzt: die Spaltengröße hängt von verstärkter KON und WIL ab (Qualities, Attribute, Adeptenkräfte,
     // Implantate) und von Überlebenswille.
     character.setPhysicalDamage(data.physicalDamage);
@@ -829,32 +818,75 @@ public class CharacterStore {
     }
   }
 
+  private static @NonNull LifestyleEntry toLifestyleEntry(@NonNull Lifestyle lifestyle) {
+    LifestyleEntry entry = new LifestyleEntry(lifestyle.getLevel().name(), lifestyle.getMonths(),
+        lifestyle.getMissedMonths(), lifestyle.getDebt());
+    entry.name = lifestyle.getName();
+    entry.gmFreeNuyen = lifestyle.getGmFreeNuyen();
+    entry.roommates = lifestyle.getRoommates();
+    entry.permanent = lifestyle.isPermanent();
+    entry.purchasePrice = lifestyle.getPurchasePrice();
+    if (lifestyle.isAdvanced()) {
+      entry.advanced = true;
+      entry.grades = gradeNames(lifestyle::getGrade);
+      entry.qualities = lifestyle.getQualities().stream().map(LifestyleQualityData::name).toList();
+      Map<LifestyleCategory, LifestyleGrade> before = lifestyle.getGradesBeforeArrears();
+      entry.gradesBeforeArrears = before == null ? null : gradeNames(before::get);
+      Map<String, Integer> bought = new LinkedHashMap<>();
+      lifestyle.getPermanentCategories().forEach((category, price) -> bought.put(category.name(), price));
+      entry.permanentCategories = bought;
+    }
+    return entry;
+  }
+
   /**
-   * Stellt den Lebensstil wieder her. Eine unbekannte Stufe bzw. ein fehlender Knoten (Altdatei)
-   * lässt den Default Straße stehen; weniger als ein Monat wird auf das Minimum angehoben.
+   * Stellt die Lebensstile wieder her, den Hauptlebensstil zuerst; eine Datei vor ADR-078 mit nur {@code lifestyle}
+   * ergibt den einzigen Lebensstil. Ohne beides bleibt der Default (Straße, ein Monat).
    */
-  private static void applyLifestyle(@NonNull Character character, @NonNull CharacterData data) {
-    Lifestyle lifestyle = character.getEquipment().getLifestyle();
+  private static void applyLifestyles(@NonNull Character character, @NonNull CharacterData data) {
+    List<LifestyleEntry> entries = !data.lifestyles.isEmpty() ? data.lifestyles
+        : data.lifestyle != null ? List.of(data.lifestyle) : List.of();
+    character.restoreLifestyles(entries.stream().map(CharacterStore::toLifestyle).toList());
+  }
+
+  /**
+   * Ein Lebensstil aus der Datei. Eine unbekannte Stufe lässt den Default Straße stehen; weniger als ein Monat wird auf
+   * das Minimum angehoben, ein leerer Name zu „Wohnung“.
+   */
+  private static @NonNull Lifestyle toLifestyle(@NonNull LifestyleEntry entry) {
+    Lifestyle lifestyle = new Lifestyle();
+    if (!entry.name.isBlank()) {
+      lifestyle.setName(entry.name);
+    }
     for (LifestyleLevel level : LifestyleLevel.values()) {
-      if (level.name().equals(data.lifestyle.level)) {
+      if (level.name().equals(entry.level)) {
         lifestyle.setLevel(level);
       }
     }
-    lifestyle.setMonths(Math.max(Lifestyle.MIN_MONTHS, data.lifestyle.months));
-    lifestyle.restoreArrears(data.lifestyle.missedMonths, data.lifestyle.debt);
-    lifestyle.setGmFreeNuyen(data.lifestyle.gmFreeNuyen);
-    lifestyle.setRoommates(Math.max(0, data.lifestyle.roommates));
-    if (data.lifestyle.advanced) {
+    lifestyle.setMonths(Math.max(Lifestyle.MIN_MONTHS, entry.months));
+    lifestyle.restoreArrears(entry.missedMonths, entry.debt);
+    lifestyle.setGmFreeNuyen(entry.gmFreeNuyen);
+    lifestyle.setRoommates(Math.max(0, entry.roommates));
+    if (entry.advanced) {
       List<LifestyleQualityData> qualities = new ArrayList<>();
-      for (String name : data.lifestyle.qualities) {
+      for (String name : entry.qualities) {
         LifestyleQualityData quality = LifestyleQualityDataLoader.findByName(name);
         if (quality != null) {
           qualities.add(quality);
         }
       }
-      lifestyle.restoreAdvanced(grades(data.lifestyle.grades), qualities,
-          data.lifestyle.gradesBeforeArrears == null ? null : grades(data.lifestyle.gradesBeforeArrears));
+      lifestyle.restoreAdvanced(grades(entry.grades), qualities,
+          entry.gradesBeforeArrears == null ? null : grades(entry.gradesBeforeArrears));
     }
+    Map<LifestyleCategory, Integer> bought = new EnumMap<>(LifestyleCategory.class);
+    entry.permanentCategories.forEach((name, price) -> {
+      LifestyleCategory category = enumOrNull(LifestyleCategory.class, name);
+      if (category != null && price != null) {
+        bought.put(category, price);
+      }
+    });
+    lifestyle.restorePermanent(entry.permanent, entry.purchasePrice, bought);
+    return lifestyle;
   }
 
   private static void applyRuleOptions(@NonNull Character character, @NonNull CharacterData data) {

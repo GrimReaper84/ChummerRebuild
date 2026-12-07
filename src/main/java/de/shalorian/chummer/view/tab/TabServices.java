@@ -21,6 +21,7 @@ import java.util.function.Supplier;
 import java.util.function.ToIntFunction;
 import javafx.beans.binding.Bindings;
 import javafx.beans.value.ObservableValue;
+import javafx.css.PseudoClass;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Pos;
 import javafx.scene.Parent;
@@ -34,6 +35,7 @@ import javafx.scene.control.Spinner;
 import javafx.scene.control.TextField;
 import javafx.scene.control.TextFormatter;
 import javafx.scene.control.TextInputDialog;
+import javafx.scene.control.Tooltip;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.stage.Modality;
@@ -54,6 +56,7 @@ import org.kordamp.ikonli.javafx.FontIcon;
 public final class TabServices {
 
   private static final int DIALOG_ICON_SIZE = 28;
+  private static final PseudoClass BLOCKED = PseudoClass.getPseudoClass("blocked");
 
   private final @NonNull Supplier<Window> owner;
   private final @NonNull Runnable onLogChanged;
@@ -168,6 +171,16 @@ public final class TabServices {
         .owner(owner)
         .graphic(notificationIcon(FontAwesomeSolid.CHECK_CIRCLE))
         .show();
+  }
+
+  /**
+   * Sperrt {@code button} sichtbar ({@code :blocked}, nicht {@code setDisable}, damit der Tooltip bleibt) mit dem Grund
+   * als Tooltip; ein Klick nennt ihn als Hinweis mit dem Titel {@code title} (Projektregel „Gesperrt immer mit Grund“).
+   */
+  public void block(@NonNull Button button, @NonNull String title, @NonNull String reason) {
+    button.pseudoClassStateChanged(BLOCKED, true);
+    button.setTooltip(new Tooltip(reason));
+    button.setOnAction(_ -> warn(title, reason + "."));
   }
 
   /** Weicher Hinweis unten rechts (Projektregeln Abschnitt 8). */

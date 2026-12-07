@@ -165,7 +165,7 @@ class GmAllowanceTest {
     Character c = human();
     int before = c.getRemainingNuyen();
     c.setGmMode(true);
-    c.getEquipment().getLifestyle().setMonths(3);
+    c.getEquipment().getMainLifestyle().setMonths(3);
     c.setGmMode(false);
     assertEquals(before, c.getRemainingNuyen());
   }

@@ -77,7 +77,11 @@
   "weapons" : [ ],
   "gear" : [ ],
   "vehicles" : [ ],
-  "lifestyle" : {
+  "lifestyles" : [ {
+    "name" : "Wohnung",
+    "permanent" : false,
+    "purchasePrice" : 0,
+    "permanentCategories" : { },
     "gmFreeNuyen" : 0,
     "level" : "LOW",
     "months" : 1,
@@ -100,7 +104,7 @@
       "NEIGHBORHOOD" : "LOW",
       "SECURITY" : "MIDDLE"
     }
-  },
+  } ],
   "reputation" : {
     "streetCredBonus" : 0,
     "notorietyBonus" : 0,

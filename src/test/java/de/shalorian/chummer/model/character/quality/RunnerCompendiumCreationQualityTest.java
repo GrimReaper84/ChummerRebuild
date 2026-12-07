@@ -57,14 +57,14 @@ class RunnerCompendiumCreationQualityTest {
     assertEquals(50, c.getMaxNuyenBp());
     assertEquals(10 * Character.NUYEN_PER_BP + 15_000, c.getResourceNuyen());
     assertEquals(22_500, c.getQualityDebt());
-    c.getEquipment().getLifestyle().setLevel(LifestyleLevel.LOW);
+    c.getEquipment().getMainLifestyle().setLevel(LifestyleLevel.LOW);
     c.finalizeCreation(10, LocalDate.of(2070, 1, 1));
     assertEquals(22_500, c.getQualityDebt());
-    c.payLifestyleMonth();
+    c.payLifestyleMonth(c.getEquipment().getMainLifestyle());
     assertEquals(24_750, c.getQualityDebt());
     c.payQualityDebt(4_750);
     assertEquals(20_000, c.getQualityDebt());
-    c.payLifestyleMonth();
+    c.payLifestyleMonth(c.getEquipment().getMainLifestyle());
     assertEquals(22_000, c.getQualityDebt());
     assertThrows(IllegalArgumentException.class, () -> c.payQualityDebt(22_001));
 
@@ -82,13 +82,13 @@ class RunnerCompendiumCreationQualityTest {
     CharacterQuality trust = add("Treuhandfonds (Mittelschicht)");
     assertEquals(LifestyleLevel.MIDDLE, c.getTrustFundLevel());
     assertEquals(500, c.getTrustFundAllowance());
-    assertEquals(LifestyleLevel.MIDDLE, c.getEquipment().getLifestyle().getLevel());
-    assertTrue(c.getEquipment().getLifestyle().isFunded());
-    assertEquals(0, c.getEquipment().getLifestyle().getNuyenCost());
+    assertEquals(LifestyleLevel.MIDDLE, c.getEquipment().getMainLifestyle().getLevel());
+    assertTrue(c.getEquipment().getMainLifestyle().isFunded());
+    assertEquals(0, c.getEquipment().getMainLifestyle().getNuyenCost());
     c.removeQuality(trust);
     assertNull(c.getTrustFundLevel());
-    assertFalse(c.getEquipment().getLifestyle().isFunded());
-    assertEquals(LifestyleLevel.MIDDLE.getMonthlyCost(), c.getEquipment().getLifestyle().getNuyenCost());
+    assertFalse(c.getEquipment().getMainLifestyle().isFunded());
+    assertEquals(LifestyleLevel.MIDDLE.getMonthlyCost(), c.getEquipment().getMainLifestyle().getNuyenCost());
   }
 
   /** RK S. 107: je Stufe Spezialausrüstung ein Gegenstand bis Verfügbarkeit 20; über 20 nie. */
@@ -124,12 +124,12 @@ class RunnerCompendiumCreationQualityTest {
   @Test
   void interestOnEveryLifestyleEvent() {
     add("Verschuldet (10 GP)");
-    c.getEquipment().getLifestyle().setLevel(LifestyleLevel.LOW);
+    c.getEquipment().getMainLifestyle().setLevel(LifestyleLevel.LOW);
     c.finalizeCreation(10, LocalDate.of(2070, 1, 1));
     assertEquals(15_000, c.getQualityDebt());
-    c.skipLifestyleMonth(6);
+    c.skipLifestyleMonth(c.getEquipment().getMainLifestyle(), 6);
     assertEquals(16_500, c.getQualityDebt());
-    c.changeLifestyleLevel(LifestyleLevel.STREET);
+    c.changeLifestyleLevel(c.getEquipment().getMainLifestyle(), LifestyleLevel.STREET);
     assertEquals(18_150, c.getQualityDebt());
   }
 

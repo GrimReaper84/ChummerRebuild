@@ -30,7 +30,7 @@ class AdvancedLifestyleCharacterTest {
   }
 
   private Lifestyle lifestyle() {
-    return c.getEquipment().getLifestyle();
+    return c.getEquipment().getMainLifestyle();
   }
 
   /** RK S. 107: Der Treuhandfonds legt den Lebensstil fest, auch erweitert (alle Kategorien auf seiner Stufe). */
@@ -46,7 +46,7 @@ class AdvancedLifestyleCharacterTest {
     assertEquals(0, lifestyle().getNuyenCost());
     LifestyleGrade fixed = lifestyle().getGrade(LifestyleCategory.SECURITY);
     assertEquals(fixed, lifestyle().getGrade(LifestyleCategory.COMFORT));
-    assertEquals("Ein Treuhandfonds legt den Lebensstil fest (RK S. 107)", c.getLifestyleLockReason());
+    assertEquals("Ein Treuhandfonds legt den Lebensstil fest (RK S. 107)", c.getLifestyleLockReason(lifestyle()));
   }
 
   /** GRW S. 114: Startkapital nach der entsprechenden GRW-Stufe; 12 LP würfeln wie Unterschicht. */
@@ -68,14 +68,14 @@ class AdvancedLifestyleCharacterTest {
     lifestyle().setLevel(LifestyleLevel.LUXURY);
     lifestyle().setAdvanced(true);
     assertEquals("Noch 1 von 3 LP zu senken",
-        c.getArrearsLoweringProblem(3, Map.of(LifestyleCategory.COMFORT, LifestyleGrade.HIGH)));
-    assertNull(c.getArrearsLoweringProblem(3, Map.of(LifestyleCategory.COMFORT, LifestyleGrade.MIDDLE)));
+        c.getArrearsLoweringProblem(lifestyle(), 3, Map.of(LifestyleCategory.COMFORT, LifestyleGrade.HIGH)));
+    assertNull(c.getArrearsLoweringProblem(lifestyle(), 3, Map.of(LifestyleCategory.COMFORT, LifestyleGrade.MIDDLE)));
     Map<LifestyleCategory, LifestyleGrade> allStreet = new java.util.EnumMap<>(LifestyleCategory.class);
     for (LifestyleCategory category : LifestyleCategory.values()) {
       allStreet.put(category, category == LifestyleCategory.NEIGHBORHOOD ? LifestyleGrade.STREET_ZONE
           : LifestyleGrade.STREET);
     }
-    assertNull(c.getArrearsLoweringProblem(99, allStreet), "tiefer geht es nicht");
+    assertNull(c.getArrearsLoweringProblem(lifestyle(), 99, allStreet), "tiefer geht es nicht");
   }
 
   @Test
@@ -89,7 +89,7 @@ class AdvancedLifestyleCharacterTest {
     LifestyleArrears arrears = lifestyle().arrearsOutcome(0);
     lifestyle().applyArrears(arrears, Map.of(LifestyleCategory.COMFORT, LifestyleGrade.LOW));
 
-    Lifestyle loaded = CharacterStore.restore(CharacterStore.snapshot(c)).getEquipment().getLifestyle();
+    Lifestyle loaded = CharacterStore.restore(CharacterStore.snapshot(c)).getEquipment().getMainLifestyle();
     assertTrue(loaded.isAdvanced());
     assertEquals(LifestyleGrade.LUXURY_AAA, loaded.getGrade(LifestyleCategory.NEIGHBORHOOD));
     assertEquals(List.of("Fluchttunnel"), loaded.getQualities().stream().map(LifestyleQualityData::name).toList());
@@ -105,7 +105,7 @@ class AdvancedLifestyleCharacterTest {
     Files.writeString(file, """
         {"name":"Alt","metatype":"Mensch","lifestyle":{"level":"MIDDLE","months":2}}
         """, StandardCharsets.UTF_8);
-    Lifestyle loaded = CharacterStore.load(file.toFile()).getEquipment().getLifestyle();
+    Lifestyle loaded = CharacterStore.load(file.toFile()).getEquipment().getMainLifestyle();
     assertEquals(false, loaded.isAdvanced());
     assertEquals(0, loaded.getRoommates());
     assertEquals(10_000, loaded.getNuyenCost());

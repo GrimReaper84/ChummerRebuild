@@ -69,7 +69,7 @@ class CharacterFinalizeTest {
   void finalizationBooksOnlyLifestyleStartingCapital() {
     Character c = mensch();
     c.setNuyenBP(10);
-    c.getEquipment().getLifestyle().setLevel(LifestyleLevel.MIDDLE);
+    c.getEquipment().getMainLifestyle().setLevel(LifestyleLevel.MIDDLE);
     c.getEquipment().addCyberware(implant("0.1", "43750"));
     // Rest: 50.000 − 5.000 (Lebensstil) − 43.750 = 1.250 ¥ → Bonus 12
 

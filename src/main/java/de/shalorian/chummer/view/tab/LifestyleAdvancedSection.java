@@ -55,14 +55,21 @@ final class LifestyleAdvancedSection {
   private static final String NO_CHANGE = "Noch nichts geändert";
 
   private final @NonNull CharacterTabHost host;
+  private final @NonNull Lifestyle lifestyle;
+  private final @NonNull LifestylePermanentSection permanent;
   private final @NonNull Runnable onChanged;
 
   /**
    * @param host      Dienste für Dialoge und Buchungen
+   * @param lifestyle der angezeigte Lebensstil
+   * @param permanent Kauf einzelner Kategorien (RK S. 167)
    * @param onChanged baut den Lebensstil-Bereich neu und meldet geänderte Kosten
    */
-  LifestyleAdvancedSection(@NonNull CharacterTabHost host, @NonNull Runnable onChanged) {
+  LifestyleAdvancedSection(@NonNull CharacterTabHost host, @NonNull Lifestyle lifestyle,
+      @NonNull LifestylePermanentSection permanent, @NonNull Runnable onChanged) {
     this.host = host;
+    this.lifestyle = lifestyle;
+    this.permanent = permanent;
     this.onChanged = onChanged;
   }
 
@@ -71,8 +78,7 @@ final class LifestyleAdvancedSection {
    * mit Runner-Kompendium oder schon erweitertem Lebensstil; nächste freie Zeile.
    */
   int addModeRow(@NonNull MigPane grid, int row, @NonNull Character character) {
-    Lifestyle lifestyle = character.getEquipment().getLifestyle();
-    String problem = character.getLifestyleLockReason();
+    String problem = character.getLifestyleLockReason(lifestyle);
     if (character.isCreated()
         || (!lifestyle.isAdvanced() && !character.getRuleOptions().isBookEnabled(RUNNER_COMPENDIUM))) {
       return row;
@@ -109,9 +115,8 @@ final class LifestyleAdvancedSection {
    * Ein Treuhandfonds sperrt alles mit Grund (RK S. 107). Gibt die nächste freie Zeile zurück.
    */
   int addAdvancedRows(@NonNull MigPane grid, int row, @NonNull Character character) {
-    Lifestyle lifestyle = character.getEquipment().getLifestyle();
     boolean career = character.isCreated();
-    String lock = character.getLifestyleLockReason();
+    String lock = character.getLifestyleLockReason(lifestyle);
     Map<LifestyleCategory, LifestyleGrade> currentGrades = lifestyle.getGrades();
     Map<LifestyleCategory, LifestyleGrade> draftGrades = lifestyle.getGrades();
     List<LifestyleQualityData> draftQualities = new ArrayList<>(lifestyle.getQualities());
@@ -146,14 +151,17 @@ final class LifestyleAdvancedSection {
           onChanged.run();
         }
       });
-      StreetGearTabBuilder.addLifestyleRow(grid, row++, category.getDisplayName() + ":", locked(box, lock));
+      String categoryLock = lock != null ? lock : lifestyle.getCategoryChangeProblem(category);
+      HBox line = new HBox(8, locked(box, categoryLock), permanent.categoryControl(character, category));
+      line.setAlignment(Pos.CENTER_LEFT);
+      StreetGearTabBuilder.addLifestyleRow(grid, row++, category.getDisplayName() + ":", line);
     }
 
     VBox qualityList = new VBox(4);
-    renderQualities(qualityList, draftQualities, lock, career, lifestyle, updateSum);
+    renderQualities(qualityList, draftQualities, lock, career, updateSum);
     StreetGearTabBuilder.addLifestyleRow(grid, row++, "Gaben/Handicaps:", qualityList);
-    Node picker = qualityPicker(lifestyle, draftQualities, career, () -> {
-      renderQualities(qualityList, draftQualities, null, career, lifestyle, updateSum);
+    Node picker = qualityPicker(draftQualities, career, () -> {
+      renderQualities(qualityList, draftQualities, null, career, updateSum);
       updateSum.run();
     });
     if (lock != null) {
@@ -182,7 +190,7 @@ final class LifestyleAdvancedSection {
   }
 
   private void renderQualities(@NonNull VBox list, @NonNull List<LifestyleQualityData> qualities,
-      @Nullable String lock, boolean career, @NonNull Lifestyle lifestyle, @NonNull Runnable updateSum) {
+      @Nullable String lock, boolean career, @NonNull Runnable updateSum) {
     list.getChildren().clear();
     if (qualities.isEmpty()) {
       Label none = new Label("keine");
@@ -201,7 +209,7 @@ final class LifestyleAdvancedSection {
         remove.setOnAction(_ -> {
           qualities.remove(quality);
           if (career) {
-            renderQualities(list, qualities, null, true, lifestyle, updateSum);
+            renderQualities(list, qualities, null, true, updateSum);
             updateSum.run();
           } else {
             lifestyle.removeQuality(quality);
@@ -216,7 +224,7 @@ final class LifestyleAdvancedSection {
   }
 
   /** Auswahl einer Lebensstilgabe (alphabetisch, mit LP) und „Hinzufügen“; Gründe aus {@link Lifestyle}. */
-  private @NonNull Node qualityPicker(@NonNull Lifestyle lifestyle, @NonNull List<LifestyleQualityData> draft,
+  private @NonNull Node qualityPicker(@NonNull List<LifestyleQualityData> draft,
       boolean career, @NonNull Runnable afterCareerAdd) {
     ComboBox<LifestyleQualityData> box = new ComboBox<>();
     box.getItems().setAll(LifestyleQualityDataLoader.getAll().values().stream()
@@ -254,7 +262,6 @@ final class LifestyleAdvancedSection {
   /** Bucht den ersten Monat des geänderten Lebensstils (wie ein Stufenwechsel, Plan 5a) und übernimmt die Änderung. */
   private void changeInCareer(@NonNull Character character, @NonNull Map<LifestyleCategory, LifestyleGrade> grades,
       @NonNull List<LifestyleQualityData> qualities) {
-    Lifestyle lifestyle = character.getEquipment().getLifestyle();
     int cost = lifestyle.monthlyCostOf(grades, qualities);
     String label = "Lebensstil geändert, %s LP (1. Monat)".formatted(
         Numbers.integer(Lifestyle.pointsOf(grades, qualities)));
@@ -263,23 +270,28 @@ final class LifestyleAdvancedSection {
     } else if (host.services().nuyenChargeFailed(character, LogCategory.LIFESTYLE, label, cost)) {
       return;
     }
-    character.changeLifestyleAdvanced(grades, qualities);
+    character.changeLifestyleAdvanced(lifestyle, grades, qualities);
     onChanged.run();
   }
 
   /** Mitbewohner bzw. Abhängige (+10 % je Person, GRW S. 312, RK S. 167), in beiden Modi; nächste freie Zeile. */
   int addRoommatesRow(@NonNull MigPane grid, int row, @NonNull Character character) {
-    Lifestyle lifestyle = character.getEquipment().getLifestyle();
     Button minus = RowControls.minusButton();
     Label value = new Label(String.valueOf(lifestyle.getRoommates()));
     value.getStyleClass().add(STYLE_ATTR_VALUE);
     Button plus = RowControls.plusButton();
-    if (lifestyle.getRoommates() == 0) {
-      block(minus, "Keine Mitbewohner");
+    String lock = lifestyle.getChangeProblem();
+    if (lock != null) {
+      block(minus, lock);
+      block(plus, lock);
     } else {
-      minus.setOnAction(_ -> changeRoommates(character, lifestyle.getRoommates() - 1));
+      if (lifestyle.getRoommates() == 0) {
+        block(minus, "Keine Mitbewohner");
+      } else {
+        minus.setOnAction(_ -> changeRoommates(character, lifestyle.getRoommates() - 1));
+      }
+      plus.setOnAction(_ -> changeRoommates(character, lifestyle.getRoommates() + 1));
     }
-    plus.setOnAction(_ -> changeRoommates(character, lifestyle.getRoommates() + 1));
     Label hint = new Label("je Person +%d %%".formatted(Lifestyle.PERCENT_PER_ROOMMATE));
     hint.getStyleClass().add(STYLE_ATTR_RANGE);
     HBox box = new HBox(6, minus, value, plus, hint);
@@ -294,7 +306,6 @@ final class LifestyleAdvancedSection {
    * die Änderung fest und macht sie rückgängig machbar (ADR-058).
    */
   private void changeRoommates(@NonNull Character character, int roommates) {
-    Lifestyle lifestyle = character.getEquipment().getLifestyle();
     if (character.isCreated()) {
       host.services().bookNuyen(character, LogCategory.LIFESTYLE, "Lebensstil: Mitbewohner %d → %d"
           .formatted(lifestyle.getRoommates(), roommates), 0);
@@ -312,10 +323,9 @@ final class LifestyleAdvancedSection {
       DialogHandle dialog = host.services().openDialog("LifestyleArrearsDialog.fxml", "Monat nicht voll bezahlt");
       LifestyleArrearsDialogController ctrl = dialog.loader().getController();
       ctrl.setStage(dialog.stage());
-      ctrl.prefill(character);
+      ctrl.prefill(character, lifestyle);
       dialog.stage().showAndWait();
       ctrl.getResult().ifPresent(r -> {
-        Lifestyle lifestyle = character.getEquipment().getLifestyle();
         String lowered = r.targets().isEmpty() ? "keine Kategorie gesenkt" : "gesenkt: " + String.join(", ",
             r.targets().entrySet().stream().map(e -> "%s %s → %s".formatted(e.getKey().getDisplayName(),
                 lifestyle.getGrade(e.getKey()).getDisplayName(), e.getValue().getDisplayName())).toList());
@@ -327,7 +337,7 @@ final class LifestyleAdvancedSection {
         } else if (host.services().nuyenChargeFailed(character, LogCategory.LIFESTYLE, label, r.arrears().paid())) {
           return;
         }
-        character.lapseLifestyleMonth(r.arrears(), r.targets());
+        character.lapseLifestyleMonth(lifestyle, r.arrears(), r.targets());
         onChanged.run();
       });
     } catch (IOException _) {
@@ -335,7 +345,7 @@ final class LifestyleAdvancedSection {
     }
   }
 
-  private @NonNull Node locked(@NonNull ComboBox<?> box, @Nullable String lock) {
+  static @NonNull Node locked(@NonNull ComboBox<?> box, @Nullable String lock) {
     if (lock == null) {
       return box;
     }
@@ -346,8 +356,6 @@ final class LifestyleAdvancedSection {
   }
 
   private void block(@NonNull Button button, @NonNull String reason) {
-    button.pseudoClassStateChanged(BLOCKED, true);
-    button.setTooltip(new Tooltip(reason));
-    button.setOnAction(_ -> host.services().warn("Lebensstil", reason + "."));
+    host.services().block(button, "Lebensstil", reason);
   }
 }

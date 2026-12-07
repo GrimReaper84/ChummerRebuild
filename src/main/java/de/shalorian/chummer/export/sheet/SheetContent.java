@@ -13,6 +13,7 @@ import de.shalorian.chummer.model.character.cyberware.Cyberware;
 import de.shalorian.chummer.model.character.gear.Gear;
 import de.shalorian.chummer.model.character.gear.MatrixStats;
 import de.shalorian.chummer.model.character.initiation.TechniqueData;
+import de.shalorian.chummer.model.character.lifestyle.Lifestyle;
 import de.shalorian.chummer.model.character.magic.SpellData;
 import de.shalorian.chummer.model.character.quality.CharacterQuality;
 import de.shalorian.chummer.model.character.quality.QualityType;
@@ -386,13 +387,20 @@ public record SheetContent(
   }
 
   /**
-   * GRW-Stufe, beim erweiterten Lebensstil mit LP und Monatskosten (RK S. 160), z.B. „Unterschicht, 12 LP (3.200 ¥)“.
-   * Die einzelnen Kategorien passen nicht in das Feld des Bogens.
+   * GRW-Stufe, beim erweiterten Lebensstil mit LP und Monatskosten (RK S. 160), z.B. „Unterschicht, 12 LP (3.200 ¥)“;
+   * ein permanent gekaufter mit „permanent“ (GRW S. 312). Mehrere Lebensstile (RK S. 167) stehen mit Namen hintereinander,
+   * der Hauptlebensstil zuerst. Die einzelnen Kategorien passen nicht in das Feld des Bogens.
    */
   private static @NonNull String lifestyleText(@NonNull Character c) {
-    var lifestyle = c.getEquipment().getLifestyle();
+    List<Lifestyle> lifestyles = c.getEquipment().getLifestyles();
+    return String.join("; ", lifestyles.stream().map(l -> (lifestyles.size() > 1 ? l.getName() + ": " : "")
+        + lifestyleText(l)).toList());
+  }
+
+  private static @NonNull String lifestyleText(@NonNull Lifestyle lifestyle) {
     String level = lifestyle.getLevel().getDisplayName();
-    return lifestyle.isAdvanced() ? "%s, %s LP (%s)".formatted(level, Numbers.integer(lifestyle.getPoints()),
+    String text = lifestyle.isAdvanced() ? "%s, %s LP (%s)".formatted(level, Numbers.integer(lifestyle.getPoints()),
         Numbers.nuyen(lifestyle.getMonthlyCost())) : level;
+    return lifestyle.isPermanent() ? text + ", permanent" : text;
   }
 }

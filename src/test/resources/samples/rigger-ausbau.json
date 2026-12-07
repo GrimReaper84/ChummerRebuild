@@ -884,7 +884,11 @@
     "matrixUpgrades" : [ ],
     "damage" : 0
   } ],
-  "lifestyle" : {
+  "lifestyles" : [ {
+    "name" : "Wohnung",
+    "permanent" : false,
+    "purchasePrice" : 0,
+    "permanentCategories" : { },
     "gmFreeNuyen" : 0,
     "level" : "LOW",
     "months" : 1,
@@ -895,7 +899,7 @@
     "qualities" : [ ],
     "roommates" : 0,
     "gradesBeforeArrears" : null
-  },
+  } ],
   "reputation" : {
     "streetCredBonus" : 0,
     "notorietyBonus" : 0,

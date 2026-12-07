@@ -36,8 +36,8 @@ class CharacterStoreNuyenArmorRoundtripTest {
         new Armor(Objects.requireNonNull(ArmorDataLoader.findByName("Panzerjacke"))));
     original.getEquipment().addArmor(
         new Armor(Objects.requireNonNull(ArmorDataLoader.findByName("Helm")), false));
-    original.getEquipment().getLifestyle().setLevel(LifestyleLevel.MIDDLE);
-    original.getEquipment().getLifestyle().setMonths(3);
+    original.getEquipment().getMainLifestyle().setLevel(LifestyleLevel.MIDDLE);
+    original.getEquipment().getMainLifestyle().setMonths(3);
 
     CharacterStore.save(original, tempFile());
     Character loaded = CharacterStore.load(tempFile());
@@ -48,8 +48,8 @@ class CharacterStoreNuyenArmorRoundtripTest {
     assertTrue(armor.getFirst().isEquipped());
     assertEquals("Helm", armor.get(1).getName());
     assertFalse(armor.get(1).isEquipped());
-    assertEquals(LifestyleLevel.MIDDLE, loaded.getEquipment().getLifestyle().getLevel());
-    assertEquals(3, loaded.getEquipment().getLifestyle().getMonths());
+    assertEquals(LifestyleLevel.MIDDLE, loaded.getEquipment().getMainLifestyle().getLevel());
+    assertEquals(3, loaded.getEquipment().getMainLifestyle().getMonths());
     assertEquals(original.getEquipment().getSpentNuyen(), loaded.getEquipment().getSpentNuyen());
   }
 
@@ -74,8 +74,8 @@ class CharacterStoreNuyenArmorRoundtripTest {
     Character loaded = CharacterStore.load(tempFile());
 
     assertTrue(loaded.getEquipment().getArmor().isEmpty());
-    assertEquals(LifestyleLevel.STREET, loaded.getEquipment().getLifestyle().getLevel());
-    assertEquals(1, loaded.getEquipment().getLifestyle().getMonths());
+    assertEquals(LifestyleLevel.STREET, loaded.getEquipment().getMainLifestyle().getLevel());
+    assertEquals(1, loaded.getEquipment().getMainLifestyle().getMonths());
   }
 
   @Test
@@ -89,8 +89,8 @@ class CharacterStoreNuyenArmorRoundtripTest {
     Character loaded = CharacterStore.load(tempFile());
 
     assertEquals(1, loaded.getEquipment().getArmor().size());
-    assertEquals(LifestyleLevel.STREET, loaded.getEquipment().getLifestyle().getLevel());
-    assertEquals(1, loaded.getEquipment().getLifestyle().getMonths());
+    assertEquals(LifestyleLevel.STREET, loaded.getEquipment().getMainLifestyle().getLevel());
+    assertEquals(1, loaded.getEquipment().getMainLifestyle().getMonths());
   }
 
   @Test

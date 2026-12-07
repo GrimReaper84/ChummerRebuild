@@ -614,6 +614,36 @@ erweiterbar. Nutzerentscheidungen 2026-11-29, `docs/plaene/archiv/rk_paket2_meta
 **Warum:** Paket 5a des Runner-Kompendiums (Version 1.1). Nutzerentscheidungen 2026-11-29,
 `docs/plaene/archiv/rk_paket5a_erweiterter_lebensstil_plan.md`; mehrere Lebensstile und permanenter Kauf folgen mit 5b.
 
+### ADR-078: Mehrere Lebensstile, permanenter Kauf ganz und teilweise (2026-12-07)
+- **Permanenter Kauf (GRW S. 312, für alle):** Der ganze Lebensstil kostet einmal 100 Monatskosten, danach keine Monate
+  mehr (Monate, „Monat bezahlen“ und „Aussetzen“ gesperrt mit Grund). Der Kaufpreis wird beim Kauf gemerkt; spätere
+  Prozente (Ogermagen) ändern ihn nicht. Bei der Erschaffung zählt er gegen das Ressourcengeld und lässt sich
+  zurücknehmen, in der Karriere wird er gebucht.
+  - Permanent Gekauftes lässt sich nicht steigern (RK S. 167): Stufe, Kategorien, Gaben und Mitbewohner sind gesperrt,
+    bis verkauft ist; Stufenwechsel und „Lebensstil ändern“ verweigert auch das Modell.
+  - Solange Schulden oder ein Verzug offen sind, ist kein Kauf möglich: Er würde die gesenkten Stufen bezahlen, und
+    „Schulden tilgen“ brächte die alten kostenlos zurück.
+  - Verkauf nur in der Karriere und ab Mittelschicht: 2W6 × 10 % des Kaufpreises, 1W6 ohne SIN-Mensch oder in Eile;
+    der Wurf ist editierbar (`LifestyleSaleDialog`), der Erlös wird als Verkauf gebucht. Danach bleibt der Lebensstil
+    als normaler mit einem bezahlten Monat (das Buch sagt nichts dazu).
+- **Teilkauf (RK S. 167, nur erweitert):** Eine Kategorie kostet ihren Anteil an allen LP × Monatskosten aller LP × 100
+  (Beispiel Kat: Unterhaltung 4 von 20 LP → 200.000 ¥). Danach rechnen die Monatskosten nur die übrigen LP;
+  Lebensstilgaben und Mitbewohner bleiben laufend. Die gekaufte Kategorie ist gesperrt und sinkt beim Verzug nicht. Der
+  Verkauf einer Kategorie folgt der Regel des ganzen Lebensstils, „ab Mittelschicht“ bezogen auf ihre Stufe. Ein späterer
+  Kauf des ganzen Lebensstils kostet nur den Rest und schließt die Kategorien in den Kaufpreis ein.
+- **Mehrere Lebensstile (RK S. 167, nur mit RK):** `Equipment` hält eine Liste, der **Hauptlebensstil steht vorn**
+  (`getMainLifestyle()`). Nur er bestimmt Startkapital (GRW S. 114) und Treuhandfonds (RK S. 107); solange ein
+  Treuhandfonds zahlt, lässt sich die Markierung nicht verschieben. Kosten addieren sich in ¥; Gaben mit
+  Kostenprozenten gelten für jeden Lebensstil. Ein neuer Lebensstil beginnt als Straße (kostenlos). Anlegen,
+  Umbenennen, Hauptlebensstil wechseln und Entfernen schreiben in der Karriere einen Log-Eintrag ohne Betrag
+  (Rückgängig). Ein Lebensstil mit offenen Schulden lässt sich nicht entfernen. Ohne RK bleibt es bei einem; vorhandene Zusatzlebensstile bleiben und melden das
+  abgeschaltete Regelwerk (ADR-061).
+- **Datei:** `lifestyles` (Liste, Hauptlebensstil zuerst) mit Name, permanent, Kaufpreis und gekauften Kategorien; das
+  alte Feld `lifestyle` wird nur noch gelesen und als einziger Lebensstil übernommen.
+
+**Warum:** Paket 5b des Runner-Kompendiums (Version 1.1). Nutzerentscheidungen 2026-11-29,
+`docs/plaene/archiv/rk_paket5b_lebensstile_permanent_plan.md`.
+
 ## Architektur und Code
 
 ### ADR-010: Ein Top-Level-Typ pro Datei (2026-08-06)

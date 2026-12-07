@@ -57,7 +57,7 @@ class CharacterSpecTest {
     assertEquals(2, contact.getLoyalty());
     assertEquals("Deutsch", c.getNativeLanguage().getName());
     assertTrue(c.getKnowledgeSkills().stream().anyMatch(k -> k.getName().equals("Englisch") && k.getRating() == 2));
-    assertEquals(LifestyleLevel.MIDDLE, c.getEquipment().getLifestyle().getLevel());
+    assertEquals(LifestyleLevel.MIDDLE, c.getEquipment().getMainLifestyle().getLevel());
     assertEquals(10, c.getNuyenBP());
     assertEquals(3, c.getEdge().getValue());
     Gear focus = c.getEquipment().getGear().getLast();

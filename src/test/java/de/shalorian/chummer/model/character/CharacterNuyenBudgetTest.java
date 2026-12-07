@@ -65,8 +65,8 @@ class CharacterNuyenBudgetTest {
   void lifestyleCostTimesMonthsCounts() {
     Character c = mensch();
     c.setNuyenBP(10);
-    c.getEquipment().getLifestyle().setLevel(LifestyleLevel.LOW);
-    c.getEquipment().getLifestyle().setMonths(3);
+    c.getEquipment().getMainLifestyle().setLevel(LifestyleLevel.LOW);
+    c.getEquipment().getMainLifestyle().setMonths(3);
 
     assertEquals(6_000, c.getEquipment().getSpentNuyen());
     assertEquals(44_000, c.getRemainingNuyen());
@@ -93,7 +93,7 @@ class CharacterNuyenBudgetTest {
     c.setNuyenBP(1);
     c.getEquipment().addCyberware(cyberware("Smartlink"));
     c.getEquipment().addArmor(armor("Panzerjacke"));
-    c.getEquipment().getLifestyle().setLevel(LifestyleLevel.MIDDLE);
+    c.getEquipment().getMainLifestyle().setLevel(LifestyleLevel.MIDDLE);
 
     assertEquals(1_000 + 900 + 5_000, c.getEquipment().getSpentNuyen());
     assertEquals(5_000 - 6_900, c.getRemainingNuyen());

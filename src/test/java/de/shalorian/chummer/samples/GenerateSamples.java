@@ -82,6 +82,7 @@ public final class GenerateSamples {
     samples.put("wechselbalg-drake", changelingDrake());
     samples.put("connections-feinde", connectionsAndEnemies());
     samples.put("lebensstil-erweitert", advancedLifestyle());
+    samples.put("zwei-lebensstile", twoLifestyles());
     return samples;
   }
 
@@ -273,7 +274,7 @@ public final class GenerateSamples {
     Character c = new Character("Lebensstil erweitert", MetatypeDataLoader.find("Mensch"));
     c.getRuleOptions().setBookEnabled("RC", true);
     c.getRuleOptions().setMissedLifestylePayments(true);
-    Lifestyle lifestyle = c.getEquipment().getLifestyle();
+    Lifestyle lifestyle = c.getEquipment().getMainLifestyle();
     lifestyle.setLevel(LifestyleLevel.MIDDLE);
     lifestyle.setAdvanced(true);
     lifestyle.setGrade(LifestyleCategory.COMFORT, LifestyleGrade.SQUATTER);
@@ -286,7 +287,27 @@ public final class GenerateSamples {
     c.setNuyenBP(10);
     c.finalizeCreation(10, DATE);
     LifestyleArrears arrears = lifestyle.arrearsOutcome(2_000);
-    c.lapseLifestyleMonth(arrears, Map.of(LifestyleCategory.ENTERTAINMENT, LifestyleGrade.LOW));
+    c.lapseLifestyleMonth(lifestyle, arrears, Map.of(LifestyleCategory.ENTERTAINMENT, LifestyleGrade.LOW));
+    return c;
+  }
+
+  /**
+   * Zwei Lebensstile (RK S. 167, ADR-078): Wohnung Unterschicht als Hauptlebensstil, dazu ein erweiterter Unterschlupf
+   * Oberschicht mit permanent gekaufter Unterhaltung (200.000 ¥, danach 6.000 ¥ im Monat); SIN-Mensch für 2W6 beim
+   * Verkauf. Abgeschlossen, damit Verkauf, permanenter Kauf und Hauptlebensstil-Wechsel prüfbar sind.
+   */
+  private static Character twoLifestyles() {
+    Character c = new Character("Zwei Lebensstile", MetatypeDataLoader.find("Mensch"));
+    c.getRuleOptions().setBookEnabled("RC", true);
+    c.addQuality(Objects.requireNonNull(QualityDataLoader.findByName("SIN-Mensch (normale SIN)")), false);
+    c.getEquipment().getMainLifestyle().setLevel(LifestyleLevel.LOW);
+    Lifestyle hideout = c.addLifestyle("Unterschlupf");
+    hideout.setLevel(LifestyleLevel.HIGH);
+    hideout.setAdvanced(true);
+    hideout.buyPermanentCategory(LifestyleCategory.ENTERTAINMENT);
+    c.setNativeLanguage("Englisch");
+    c.setNuyenBP(50);
+    c.finalizeCreation(10, DATE);
     return c;
   }
 

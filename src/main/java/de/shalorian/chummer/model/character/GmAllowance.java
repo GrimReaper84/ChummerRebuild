@@ -2,7 +2,6 @@ package de.shalorian.chummer.model.character;
 
 import de.shalorian.chummer.model.character.equipment.Equipment;
 import de.shalorian.chummer.model.character.gear.Gear;
-import de.shalorian.chummer.model.character.lifestyle.Lifestyle;
 import de.shalorian.chummer.model.character.spirit.Spirit;
 import de.shalorian.chummer.model.character.technomancer.ComplexForm;
 import java.util.ArrayList;
@@ -93,9 +92,8 @@ final class GmAllowance {
         add -> w.setGmFreeNuyen(w.getGmFreeNuyen() + add))));
     equipment.getVehicles().forEach(v -> entries.add(new GmCostEntry(v, v.getNuyenCost(),
         add -> v.setGmFreeNuyen(v.getGmFreeNuyen() + add))));
-    Lifestyle lifestyle = equipment.getLifestyle();
-    entries.add(new GmCostEntry(lifestyle, lifestyle.getNuyenCost(),
-        add -> lifestyle.setGmFreeNuyen(lifestyle.getGmFreeNuyen() + add)));
+    equipment.getLifestyles().forEach(l -> entries.add(new GmCostEntry(l, l.getNuyenCost(),
+        add -> l.setGmFreeNuyen(l.getGmFreeNuyen() + add))));
     return entries;
   }
 

@@ -1,5 +1,6 @@
 package de.shalorian.chummer.persistence;
 
+import de.shalorian.chummer.model.character.lifestyle.Lifestyle;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -8,6 +9,15 @@ import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 class LifestyleEntry {
+
+  /** Name des Lebensstils (RK S. 167); fehlt in älteren Dateien, dann „Wohnung“. */
+  public @NonNull String name = Lifestyle.DEFAULT_NAME;
+  /** Ganz permanent gekauft (GRW S. 312); fehlt in älteren Dateien, dann nein. */
+  public boolean permanent;
+  /** Kaufpreis des permanenten Lebensstils in ¥. */
+  public int purchasePrice;
+  /** Permanent gekaufte Kategorien ({@code LifestyleCategory}-Name → Kaufpreis in ¥, RK S. 167), nur erweitert. */
+  public @NonNull Map<String, Integer> permanentCategories = new LinkedHashMap<>();
 
   /** Gratis-Anteil aus dem Spielleiter-Modus (ADR-070); fehlt in älteren Dateien, dann 0. */
   public int gmFreeNuyen;

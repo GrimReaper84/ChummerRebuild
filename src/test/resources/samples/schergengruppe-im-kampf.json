@@ -127,7 +127,11 @@
       } ],
       "gear" : [ ],
       "vehicles" : [ ],
-      "lifestyle" : {
+      "lifestyles" : [ {
+        "name" : "Wohnung",
+        "permanent" : false,
+        "purchasePrice" : 0,
+        "permanentCategories" : { },
         "gmFreeNuyen" : 0,
         "level" : "STREET",
         "months" : 1,
@@ -138,7 +142,7 @@
         "qualities" : [ ],
         "roommates" : 0,
         "gradesBeforeArrears" : null
-      },
+      } ],
       "reputation" : {
         "streetCredBonus" : 0,
         "notorietyBonus" : 0,
@@ -365,7 +369,11 @@
       } ],
       "gear" : [ ],
       "vehicles" : [ ],
-      "lifestyle" : {
+      "lifestyles" : [ {
+        "name" : "Wohnung",
+        "permanent" : false,
+        "purchasePrice" : 0,
+        "permanentCategories" : { },
         "gmFreeNuyen" : 0,
         "level" : "STREET",
         "months" : 1,
@@ -376,7 +384,7 @@
         "qualities" : [ ],
         "roommates" : 0,
         "gradesBeforeArrears" : null
-      },
+      } ],
       "reputation" : {
         "streetCredBonus" : 0,
         "notorietyBonus" : 0,

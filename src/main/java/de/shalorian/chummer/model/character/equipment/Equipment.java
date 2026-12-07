@@ -95,7 +95,8 @@ public class Equipment {
   private final List<Weapon> weapons = new ArrayList<>();
   private final List<Gear> gear = new ArrayList<>();
   private final List<Vehicle> vehicles = new ArrayList<>();
-  private final @NonNull Lifestyle lifestyle = new Lifestyle();
+  /** Lebensstile, der Hauptlebensstil zuerst; nie leer. */
+  private final List<Lifestyle> lifestyles = new ArrayList<>(List.of(new Lifestyle()));
   private @Nullable Gear activeCommlink;
 
   /** Leere Ausrüstung für {@code owner}; ruft im Konstruktor nichts auf dem Charakter auf. */
@@ -748,21 +749,67 @@ public class Equipment {
   // --- Lebensstil & Nuyen-Summe ---
 
   /**
-   * Der Lebensstil des Charakters — immer vorhanden, Default Straße/1 Monat. Aufrufer ändern Stufe
-   * und Monate direkt am zurückgegebenen Objekt (analog {@link Character#getBiography()}).
+   * Der Hauptlebensstil — immer vorhanden, Default Straße/1 Monat. Er bestimmt Startkapital (GRW S. 114) und Treuhandfonds
+   * (RK S. 107). Aufrufer ändern Stufe und Monate direkt am zurückgegebenen Objekt (analog
+   * {@link Character#getBiography()}).
    */
-  public @NonNull Lifestyle getLifestyle() {
+  public @NonNull Lifestyle getMainLifestyle() {
+    return lifestyles.getFirst();
+  }
+
+  /**
+   * Alle Lebensstile, der Hauptlebensstil zuerst. Das GRW kennt nur einen (S. 312), mit dem Runner-Kompendium sind
+   * mehrere möglich, z.B. Wohnung und Unterschlupf; ihre Kosten addieren sich (RK S. 167).
+   */
+  public @NonNull List<Lifestyle> getLifestyles() {
+    return Collections.unmodifiableList(lifestyles);
+  }
+
+  /** Legt einen weiteren Lebensstil (Straße, ein Monat) an; ob das Regelwerk das erlaubt, prüft {@code Character}. */
+  public @NonNull Lifestyle addLifestyle(@NonNull String name) {
+    Lifestyle lifestyle = new Lifestyle();
+    lifestyle.setName(name);
+    lifestyles.add(lifestyle);
     return lifestyle;
   }
 
   /**
+   * Entfernt einen weiteren Lebensstil.
+   *
+   * @throws IllegalArgumentException beim Hauptlebensstil
+   */
+  public void removeLifestyle(@NonNull Lifestyle lifestyle) {
+    if (lifestyles.indexOf(lifestyle) == 0) {
+      throw new IllegalArgumentException("Der Hauptlebensstil lässt sich nicht entfernen");
+    }
+    lifestyles.remove(lifestyle);
+  }
+
+  /** Macht {@code lifestyle} zum Hauptlebensstil (rückt nach vorn); die übrigen behalten ihre Reihenfolge. */
+  public void setMainLifestyle(@NonNull Lifestyle lifestyle) {
+    if (!lifestyles.remove(lifestyle)) {
+      throw new IllegalArgumentException("Unbekannter Lebensstil");
+    }
+    lifestyles.addFirst(lifestyle);
+  }
+
+  /** Ersetzt die Lebensstile aus einer Speicherdatei, den Hauptlebensstil zuerst; eine leere Liste ändert nichts. */
+  public void restoreLifestyles(@NonNull List<Lifestyle> restored) {
+    if (!restored.isEmpty()) {
+      lifestyles.clear();
+      lifestyles.addAll(restored);
+    }
+  }
+
+  /**
    * Summe aller Kaufpreise, die gegen das Ressourcengeld zählen: Cyber-/Bioware, Rüstung, Waffen,
-   * übrige Ausrüstung, Fahrzeuge und Lebensstil (Monatskosten × Monate). Zentrale Summenstelle — künftige
+   * übrige Ausrüstung, Fahrzeuge und alle Lebensstile (permanente Käufe plus Monatskosten × Monate). Zentrale Summenstelle — künftige
    * Kaufkategorien werden hier ergänzt. GRW S. 111: Bei der Erschaffung wird jeder Gegenstand zum vollen
    * Preis bezahlt.
    */
   public int getSpentNuyen() {
     return getCyberwareNuyenCost() + getArmorNuyenCost() + getWeaponNuyenCost()
-        + getGearNuyenCost() + getVehicleNuyenCost() + charged(lifestyle.getNuyenCost(), lifestyle.getGmFreeNuyen());
+        + getGearNuyenCost() + getVehicleNuyenCost()
+        + lifestyles.stream().mapToInt(l -> charged(l.getNuyenCost(), l.getGmFreeNuyen())).sum();
   }
 }
