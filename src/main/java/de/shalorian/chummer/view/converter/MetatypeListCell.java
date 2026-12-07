@@ -1,8 +1,10 @@
 package de.shalorian.chummer.view.converter;
 
 import de.shalorian.chummer.model.character.metatype.MetatypeData;
+import java.util.function.Supplier;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.ListCell;
+import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -12,12 +14,26 @@ import org.jspecify.annotations.Nullable;
 public class MetatypeListCell extends ListCell<MetatypeData> {
 
   private static final String VARIANT_INDENT = "    ";
-  private static final MetatypeStringConverter CONVERTER = new MetatypeStringConverter();
 
-  /** Richtet Converter und eingerückte Listenzellen an einer Metatyp-Auswahl ein. */
+  private final @NonNull MetatypeStringConverter converter;
+
+  private MetatypeListCell(@NonNull MetatypeStringConverter converter) {
+    this.converter = converter;
+  }
+
+  /** Richtet Converter und eingerückte Listenzellen an einer Metatyp-Auswahl ein, Kosten in BP. */
   public static void install(ComboBox<MetatypeData> box) {
-    box.setConverter(CONVERTER);
-    box.setCellFactory(_ -> new MetatypeListCell());
+    install(box, () -> "BP");
+  }
+
+  /**
+   * Wie {@link #install(ComboBox)} mit der Einheit der Erschaffungsart (ADR-079); ein erneuter Aufruf frischt die Anzeige
+   * auf, z.B. nach einem Wechsel der Erschaffungsart.
+   */
+  public static void install(ComboBox<MetatypeData> box, @NonNull Supplier<@NonNull String> unit) {
+    MetatypeStringConverter converter = new MetatypeStringConverter(unit);
+    box.setConverter(converter);
+    box.setCellFactory(_ -> new MetatypeListCell(converter));
   }
 
   @Override
@@ -27,6 +43,6 @@ public class MetatypeListCell extends ListCell<MetatypeData> {
       setText(null);
       return;
     }
-    setText((item.isVariant() ? VARIANT_INDENT : "") + CONVERTER.toString(item));
+    setText((item.isVariant() ? VARIANT_INDENT : "") + converter.toString(item));
   }
 }

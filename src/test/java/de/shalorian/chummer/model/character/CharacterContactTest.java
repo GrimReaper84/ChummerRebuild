@@ -49,7 +49,7 @@ class CharacterContactTest {
     void contactBpIsZeroWithoutContacts() {
         Character c = mensch("Test");
 
-        assertEquals(0, c.getContactBP());
+        assertEquals(0, c.getContactCreationCost());
     }
 
     @Test
@@ -60,7 +60,7 @@ class CharacterContactTest {
         contact.setConnection(4);
         contact.setLoyalty(3);
 
-        assertEquals(7, c.getContactBP()); // (4 + 3) * 1
+        assertEquals(7, c.getContactCreationCost()); // (4 + 3) * 1
     }
 
     @Test
@@ -72,7 +72,7 @@ class CharacterContactTest {
         c.getContacts().get(1).setConnection(5);
         c.getContacts().get(1).setLoyalty(5); // = 10
 
-        assertEquals(13, c.getContactBP());
+        assertEquals(13, c.getContactCreationCost());
     }
 
     @Test
@@ -82,7 +82,7 @@ class CharacterContactTest {
         c.addContact("Sam", null);
         c.getContacts().getFirst().setConnection(3);
 
-        assertEquals(baseline + c.getContactBP(), c.getSpentBP());
+        assertEquals(baseline + c.getContactCreationCost(), c.getSpentBP());
     }
 
     @Test
@@ -97,7 +97,7 @@ class CharacterContactTest {
         c.removeContact(contact);
 
         assertTrue(c.getSpentBP() < spentWithContact);
-        assertEquals(0, c.getContactBP());
+        assertEquals(0, c.getContactCreationCost());
     }
 
     @Test

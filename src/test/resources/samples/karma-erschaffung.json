@@ -1,0 +1,153 @@
+{
+  "name" : "Karma-Erschaffung",
+  "metatype" : "Mensch",
+  "critter" : null,
+  "critterPowers" : [ ],
+  "critterWeaknesses" : [ ],
+  "critterSkills" : { },
+  "created" : false,
+  "creationMethod" : "KARMA",
+  "startKarma" : 750,
+  "nuyenBP" : 40,
+  "qualityDebt" : 0,
+  "physicalDamage" : 0,
+  "stunDamage" : 0,
+  "selectedQualities" : [ {
+    "name" : "SIN-Mensch (normale SIN)",
+    "gratis" : false,
+    "choice" : ""
+  } ],
+  "attributes" : {
+    "STR" : 1,
+    "AGI" : 4,
+    "LOG" : 1,
+    "BOD" : 1,
+    "WIL" : 1,
+    "CHA" : 1,
+    "INT" : 3,
+    "REA" : 3
+  },
+  "edge" : 2,
+  "edgeBurned" : 0,
+  "edgeSpent" : 0,
+  "magic" : null,
+  "resonance" : null,
+  "skills" : [ {
+    "name" : "Gewehre",
+    "rating" : 2,
+    "specialization" : null,
+    "exoticTarget" : null
+  }, {
+    "name" : "Pistolen",
+    "rating" : 2,
+    "specialization" : null,
+    "exoticTarget" : null
+  }, {
+    "name" : "Schnellfeuerwaffen",
+    "rating" : 2,
+    "specialization" : null,
+    "exoticTarget" : null
+  }, {
+    "name" : "Ausweichen",
+    "rating" : 3,
+    "specialization" : null,
+    "exoticTarget" : null
+  }, {
+    "name" : "Wahrnehmung",
+    "rating" : 2,
+    "specialization" : null,
+    "exoticTarget" : null
+  } ],
+  "knowledgeSkills" : [ {
+    "name" : "Englisch",
+    "category" : "LANGUAGE",
+    "rating" : 0,
+    "nativeLanguage" : true,
+    "specialization" : null
+  }, {
+    "name" : "Gangs von Seattle",
+    "category" : "STREET",
+    "rating" : 3,
+    "nativeLanguage" : false,
+    "specialization" : null
+  } ],
+  "contacts" : [ {
+    "gmFreeBp" : 0,
+    "name" : "Schieberin",
+    "description" : null,
+    "connection" : 3,
+    "loyalty" : 2,
+    "kind" : "PERSON",
+    "modifiers" : { },
+    "networkType" : null,
+    "grantedBy" : null
+  } ],
+  "enemies" : [ ],
+  "decoupledGroups" : [ ],
+  "karmaLog" : [ ],
+  "nuyenLog" : [ ],
+  "biography" : {
+    "alias" : "",
+    "sex" : "",
+    "age" : "",
+    "eyes" : "",
+    "height" : "",
+    "weight" : "",
+    "skin" : "",
+    "hair" : "",
+    "description" : "",
+    "background" : "",
+    "concept" : "",
+    "notes" : "",
+    "playerName" : "",
+    "gameNotes" : "",
+    "portrait" : null
+  },
+  "tradition" : "HERMETIC",
+  "spellNames" : [ ],
+  "complexForms" : [ ],
+  "adeptPowers" : [ ],
+  "adeptMagic" : 0,
+  "initiation" : {
+    "grade" : 0,
+    "techniques" : [ ]
+  },
+  "spirits" : [ ],
+  "gmFreeSpells" : [ ],
+  "cyberware" : [ ],
+  "armor" : [ ],
+  "weapons" : [ ],
+  "gear" : [ ],
+  "vehicles" : [ ],
+  "lifestyles" : [ {
+    "name" : "Wohnung",
+    "permanent" : false,
+    "purchasePrice" : 0,
+    "permanentCategories" : { },
+    "gmFreeNuyen" : 0,
+    "level" : "STREET",
+    "months" : 1,
+    "missedMonths" : 0,
+    "debt" : 0,
+    "advanced" : false,
+    "grades" : { },
+    "qualities" : [ ],
+    "roommates" : 0,
+    "gradesBeforeArrears" : null
+  } ],
+  "reputation" : {
+    "streetCredBonus" : 0,
+    "notorietyBonus" : 0,
+    "burnedStreetCred" : 0,
+    "awarenessAdjustment" : 0
+  },
+  "rules" : {
+    "limbArmorAverage" : false,
+    "lateAwakening" : false,
+    "missedLifestylePayments" : false,
+    "decoupleAtCreation" : false,
+    "removeIncludedParts" : false,
+    "freeKnowledgeAtKarmaCreation" : false,
+    "books" : [ "RC" ]
+  }
+}

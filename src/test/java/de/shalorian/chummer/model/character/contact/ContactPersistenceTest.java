@@ -52,7 +52,7 @@ class ContactPersistenceTest {
     assertEquals(7, contacts.get(1).getModifiedConnection());
     assertEquals(Map.of(GroupModifier.MEMBERS, 4, GroupModifier.INFLUENCE, 1), contacts.get(1).getModifiers());
     assertEquals(NetworkType.SPECIALIZED, contacts.get(2).getNetworkType());
-    assertEquals(c.getContactBP(), loaded.getContactBP());
+    assertEquals(c.getContactCreationCost(), loaded.getContactCreationCost());
     Enemy loadedEnemy = loaded.getEnemies().getFirst();
     assertEquals("alte Rechnung", loadedEnemy.getConnection().getDescription());
     assertEquals(8, loadedEnemy.getBonus());
@@ -71,7 +71,7 @@ class ContactPersistenceTest {
     assertEquals(ContactKind.PERSON, contact.getKind());
     assertNull(contact.getNetworkType());
     assertEquals(Map.of(), contact.getModifiers());
-    assertEquals(4, loaded.getContactBP());
+    assertEquals(4, loaded.getContactCreationCost());
     assertEquals(List.of(), loaded.getEnemies());
   }
 }

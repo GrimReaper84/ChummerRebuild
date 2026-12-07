@@ -41,7 +41,7 @@ public class ComplexFormSelectDialogController extends CatalogSelectDialogContro
 
   public void setCharacter(@NonNull Character character) {
     this.character = character;
-    costLabel.setText(character.isCreated()
+    costLabel.setText(character.isCreated() || character.isKarmaCreation()
         ? ComplexForm.KARMA_NEW + " Karma"
         : ComplexForm.BP_PER_RATING + " BP");
     updateList();

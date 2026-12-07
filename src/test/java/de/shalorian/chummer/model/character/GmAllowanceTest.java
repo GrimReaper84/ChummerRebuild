@@ -187,7 +187,7 @@ class GmAllowanceTest {
         """, StandardCharsets.UTF_8);
     Character loaded = CharacterStore.load(file.toFile());
     assertEquals(0, loaded.getContacts().getFirst().getGmFreeBp());
-    assertEquals(4, loaded.getContactBP());
+    assertEquals(4, loaded.getContactCreationCost());
   }
 
   private static GearData gear(String name) {

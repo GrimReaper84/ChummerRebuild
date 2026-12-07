@@ -244,7 +244,8 @@ public final class TechnomancerTabBuilder {
           "Zu Spielbeginn höchstens doppelt so viele Komplexe Formen wie Logik (GRW S. 112)");
       return;
     }
-    String bpProblem = ch.getBpShortfallProblem(ComplexForm.MIN_RATING * ComplexForm.BP_PER_RATING);
+    String bpProblem = ch.getCreationShortfallProblem(ch.creationCost(ComplexForm.MIN_RATING * ComplexForm.BP_PER_RATING,
+        ComplexForm.KARMA_NEW));
     if (bpProblem != null) {
       host.services().warn("Komplexe Form hinzufügen", bpProblem);
       return;

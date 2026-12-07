@@ -104,8 +104,8 @@ final class KnowledgeSkillSection {
     knowledgeSkillsContainer.getChildren().add(header);
 
     if (!ch.isCreated()) {
-      Runnable poolRefresh = () -> poolLabel.setText(
-          ch.getKnowledgeSkillPointsUsed() + " / " + ch.getKnowledgeSkillPointPool()
+      Runnable poolRefresh = () -> poolLabel.setText(ch.isKarmaCreation() ? karmaKnowledgeText(ch)
+          : ch.getKnowledgeSkillPointsUsed() + " / " + ch.getKnowledgeSkillPointPool()
               + " Punkte" + (ch.getKnowledgeSkillOverflowBP() > 0
               ? " (" + ch.getKnowledgeSkillOverflowBP() + " BP über Pool)" : ""));
       knowledgeSkillRefreshers.add(poolRefresh);
@@ -287,6 +287,11 @@ final class KnowledgeSkillSection {
           }
 
           @Override
+          public int karmaCreationStepCost() {
+            return character.getKnowledgeSkillKarmaCreationStep(skill);
+          }
+
+          @Override
           public void increment() {
             skill.setRating(skill.getRating() + 1);
           }
@@ -412,5 +417,16 @@ final class KnowledgeSkillSection {
     } else {
       applyKnowledgeSkillSpecializationInCreationMode(skill, character, newSpec);
     }
+  }
+
+  /**
+   * Kopfzeile bei der Karma-Erschaffung: die Summe in Karma; mit der Regel-Einstellung freie Wissenspunkte zusätzlich
+   * deren Pool ((INT + LOG) × 3), sonst der Hinweis, dass nur die Muttersprache kostenlos ist (RK S. 45).
+   */
+  private static @NonNull String karmaKnowledgeText(@NonNull Character ch) {
+    String karma = ch.getKnowledgeSkillKarmaAtCreation() + " Karma";
+    return ch.getRuleOptions().isFreeKnowledgeAtKarmaCreation()
+        ? karma + ", freie Punkte (INT + LOG) × 3 = " + ch.getKnowledgeSkillPointPool()
+        : karma + ", nur die Muttersprache kostenlos (RK S. 45)";
   }
 }

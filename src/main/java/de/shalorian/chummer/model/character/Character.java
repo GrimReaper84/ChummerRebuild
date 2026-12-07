@@ -12,6 +12,9 @@ import de.shalorian.chummer.model.character.attribute.SpecialAttributeType;
 import de.shalorian.chummer.model.character.condition.AttributeTest;
 import de.shalorian.chummer.model.character.condition.CheatSheetItem;
 import de.shalorian.chummer.model.character.contact.ContactKind;
+import de.shalorian.chummer.model.character.creation.CreationMethod;
+import de.shalorian.chummer.model.character.creation.KarmaCreationCosts;
+import de.shalorian.chummer.model.character.creation.StartKarma;
 import de.shalorian.chummer.model.character.contact.Enemy;
 import de.shalorian.chummer.model.character.contact.GroupModifier;
 import de.shalorian.chummer.model.character.cyberware.Cyberware;
@@ -65,6 +68,7 @@ import de.shalorian.chummer.model.character.skill.KnowledgeSkillCategory;
 import de.shalorian.chummer.model.character.skill.Skill;
 import de.shalorian.chummer.model.character.skill.SkillCategory;
 import de.shalorian.chummer.model.character.skill.SkillDataLoader;
+import de.shalorian.chummer.model.character.spirit.Spirit;
 import de.shalorian.chummer.model.character.spirit.SpiritKind;
 import de.shalorian.chummer.model.character.spirit.Spirits;
 import de.shalorian.chummer.model.character.technomancer.ComplexForm;
@@ -113,19 +117,13 @@ public class Character {
   public static final int MAX_GROUP_RATING_AT_CREATION = 4;
   /** Grund für die 6/5-Regel der Erschaffung (aktive und Wissensfertigkeiten). */
   private static final String SIX_FIVE_RULE = "Bei der Erschaffung eine Fertigkeit auf 6 oder zwei auf 5 (GRW S. 108)";
-  private static final int KARMA_NEW_SKILL_GROUP = 10;
   private static final int KNOWLEDGE_SKILL_BP_PER_OVERFLOW_POINT = 2;
-  private static final int KNOWLEDGE_SKILL_KARMA_NEW = 2;
-  private static final int KNOWLEDGE_SKILL_KARMA_PER_RATING = 1;
   private static final int ACTIVE_SKILL_SPECIALIZATION_BP = 2;
-  private static final int SPECIALIZATION_KARMA_COST = 2;
   private static final int MIN_RATING_FOR_SPECIALIZATION = 1;
   private static final int CONTACT_BP_PER_POINT = 1;
   /** BP für einen Zauber bei der Erschaffung. */
   public static final int SPELL_BP_COST = 3;
   /** BP für einen neuen Kontakt bei der Erschaffung (Connection und Loyalität je 1). */
-  public static final int NEW_CONTACT_BP = 2 * Contact.MIN_RATING * CONTACT_BP_PER_POINT;
-  private static final int SPELL_KARMA_COST = 5;
   private static final int SPELL_CAP_MULTIPLIER = 2;
   private static final String SPELLCASTING_SKILL = "Spruchzauberei";
   private static final String RITUAL_SPELLCASTING_SKILL = "Ritualzauberei";
@@ -200,6 +198,11 @@ public class Character {
   private @Nullable CritterTraits critter;
   private @NonNull Tradition tradition = Tradition.HERMETIC;
   private boolean created = false;
+  /** Erschaffungsart, im Dialog „Neu“ gewählt (ADR-079). */
+  private final @NonNull CreationMethod creationMethod;
+  /** Startkarma der Karma-Erschaffung (RK S. 44), bei BP 0. */
+  private int startKarma;
+  /** Ressourcen-Punkte: BP bzw. bei der Karma-Erschaffung in Nuyen getauschtes Karma. */
   private int nuyenBP = 0;
   /** Restschuld aus Verschuldet in ¥ nach dem Abschluss (RK S. 116), siehe {@link #getQualityDebt()}. */
   private int qualityDebt;
@@ -210,6 +213,18 @@ public class Character {
   private int stunDamage = 0;
 
   public Character(@NonNull String name, @NonNull MetatypeData metatype) {
+    this(name, metatype, CreationMethod.BP, 0);
+  }
+
+  /**
+   * Neuer Charakter mit Erschaffungsart; {@code startKarma} gilt nur für {@link CreationMethod#KARMA} (RK S. 44).
+   *
+   * @throws IllegalArgumentException bei Karma mit einem Startkarma außerhalb der erlaubten Spanne
+   */
+  public Character(@NonNull String name, @NonNull MetatypeData metatype, @NonNull CreationMethod creationMethod,
+      int startKarma) {
+    this.creationMethod = creationMethod;
+    this.startKarma = creationMethod == CreationMethod.KARMA ? checkedStartKarma(startKarma) : 0;
     this.name = name;
     this.metatype = metatype;
     this.attributes = new EnumMap<>(AttributeType.class);
@@ -356,13 +371,28 @@ public class Character {
     if (newValue > attr.getMax()) {
       return "Rassenmaximum %d erreicht".formatted(attr.getMax());
     }
-    int projectedAttributeBP = getAttributeBP() - attr.getBpCost() + attr.getBpCostForValue(newValue);
-    if (projectedAttributeBP > MAX_ATTRIBUTE_BP) {
+    if (isKarmaCreation()) {
+      String cap = getAttributeKarmaCapProblem(newValue * KarmaCreationCosts.PER_ATTRIBUTE_RATING);
+      if (cap != null) {
+        return cap;
+      }
+    } else if (getAttributeBP() - attr.getBpCost() + attr.getBpCostForValue(newValue) > MAX_ATTRIBUTE_BP) {
       return "Höchstens %d BP für Attribute (GRW S. 106)".formatted(MAX_ATTRIBUTE_BP);
     }
     boolean wouldMaximize = attr.getMin() != attr.getMax() && newValue == attr.getMax();
     return wouldMaximize && getMaximizedAttributeCount() > 0
         ? "Nur ein Attribut auf dem Rassenmaximum (GRW S. 106)" : null;
+  }
+
+  /**
+   * Bei der Karma-Erschaffung der Grund, wenn {@code extraKarma} für ein Attribut (auch Edge, Magie, Resonanz) die
+   * Attributgrenze überschreitet (RK S. 45), sonst {@code null}; bei BP, in der Karriere und im Spielleiter-Modus nie.
+   */
+  public @Nullable String getAttributeKarmaCapProblem(int extraKarma) {
+    if (!isKarmaCreation() || created || gmMode || getAttributeKarmaAtCreation() + extraKarma <= getAttributeKarmaCap()) {
+      return null;
+    }
+    return "Höchstens %d Karma für Attribute (RK S. 45)".formatted(getAttributeKarmaCap());
   }
 
   /**
@@ -1152,7 +1182,7 @@ public class Character {
    */
   public int getGroupKarmaCost(@NonNull String groupName) {
     int rating = getGroupRating(groupName);
-    return rating == 0 ? KARMA_NEW_SKILL_GROUP : (rating + 1) * 5;
+    return rating == 0 ? KarmaCreationCosts.NEW_SKILL_GROUP : (rating + 1) * KarmaCreationCosts.PER_SKILL_GROUP_RATING;
   }
 
   /**
@@ -1216,14 +1246,22 @@ public class Character {
   }
 
   /**
-   * Höchstens in Ressourcen fließende BP: {@value #MAX_NUYEN_BP} (GRW S. 110), mit Reiche Eltern 60 (RK S. 107).
+   * Höchstens in Ressourcen fließende Erschaffungspunkte: {@value #MAX_NUYEN_BP} BP (GRW S. 110), mit Reiche Eltern 60
+   * (RK S. 107); bei der Karma-Erschaffung 100 Karma, mit Reiche Eltern 120 (RK S. 45).
    */
   public int getMaxNuyenBp() {
     return maxNuyenBp(qualities);
   }
 
-  private static int maxNuyenBp(@NonNull List<CharacterQuality> from) {
-    return MAX_NUYEN_BP + qualityModifierSum(from, QualityModifierKind.RESOURCE_BP_MAX, List.of(""));
+  private int maxNuyenBp(@NonNull List<CharacterQuality> from) {
+    int bonus = qualityModifierSum(from, QualityModifierKind.RESOURCE_BP_MAX, List.of(""));
+    return isKarmaCreation() ? KarmaCreationCosts.MAX_NUYEN_KARMA + bonus * KarmaCreationCosts.PER_QUALITY_GP
+        : MAX_NUYEN_BP + bonus;
+  }
+
+  /** Nuyen je Ressourcen-Punkt: 5.000 ¥ je BP (GRW S. 110) bzw. 2.500 ¥ je Karma (RK S. 45). */
+  public int getNuyenPerResourcePoint() {
+    return creationCost(NUYEN_PER_BP, KarmaCreationCosts.NUYEN_PER_KARMA);
   }
 
   // --- Schulden aus Verschuldet (RK S. 116) ---
@@ -1591,11 +1629,11 @@ public class Character {
       with.add(new CharacterQuality(data, QualitySource.SELECTED));
       if (data.type() == QualityType.POSITIVE
           && limitedQualityBP(with, QualityType.POSITIVE) > MAX_POSITIVE_QUALITY_BP) {
-        return "Höchstens %d BP für Gaben bei der Erschaffung".formatted(MAX_POSITIVE_QUALITY_BP);
+        return "Höchstens %s für Gaben bei der Erschaffung".formatted(qualityPointsText(MAX_POSITIVE_QUALITY_BP));
       }
       if (data.type() == QualityType.NEGATIVE
           && limitedQualityBP(with, QualityType.NEGATIVE) + getEnemyBonus() > MAX_NEGATIVE_QUALITY_BP) {
-        return "Höchstens %d BP aus Handicaps bei der Erschaffung".formatted(MAX_NEGATIVE_QUALITY_BP);
+        return "Höchstens %s aus Handicaps bei der Erschaffung".formatted(qualityPointsText(MAX_NEGATIVE_QUALITY_BP));
       }
     }
     return null;
@@ -1965,7 +2003,7 @@ public class Character {
         .forEach(c -> lines.add("Connection " + c.getName() + " wird mit entfernt")));
     int remainingMaxBp = maxNuyenBp(remaining);
     if (nuyenBP > remainingMaxBp) {
-      lines.add("Ressourcen %d → %d BP".formatted(nuyenBP, remainingMaxBp));
+      lines.add("Ressourcen %d → %d %s".formatted(nuyenBP, remainingMaxBp, creationMethod.getUnit()));
     }
     KnowledgeSkill secondLanguage = getSecondNativeLanguage();
     if (secondLanguage != null && maxNativeLanguages(remaining) < 2) {
@@ -2048,6 +2086,20 @@ public class Character {
    */
   public int getQualityKarmaCost(@NonNull QualityData data) {
     return Math.abs(data.bp()) * 2;
+  }
+
+  /**
+   * GP einer Gabe, eines Handicaps oder ihrer Grenze als Anzeige in der Einheit der Erschaffungsart, z.B. die Grenze
+   * 35 GP als „35 BP“ (GRW S. 114, 118) bzw. „70 Karma“ (RK S. 45). Intern bleiben Grenzen in GP, damit die rassischen
+   * Ausnahmen (ADR-073/075) gleich greifen.
+   */
+  public @NonNull String qualityPointsText(int gp) {
+    return getQualityCreationCost(gp) + (inKarmaCreation() ? " Karma" : " BP");
+  }
+
+  /** Ob der Charakter gerade mit Karma erschaffen wird (noch nicht abgeschlossen). */
+  private boolean inKarmaCreation() {
+    return isKarmaCreation() && !created;
   }
 
   /**
@@ -2171,10 +2223,16 @@ public class Character {
     }
     List<String> problems = new ArrayList<>();
     if (getPositiveQualityBP() > MAX_POSITIVE_QUALITY_BP) {
-      problems.add("Gaben: %d von höchstens %d GP.".formatted(getPositiveQualityBP(), MAX_POSITIVE_QUALITY_BP));
+      problems.add(isKarmaCreation()
+          ? "Gaben: %d von höchstens %s.".formatted(getQualityCreationCost(getPositiveQualityBP()),
+              qualityPointsText(MAX_POSITIVE_QUALITY_BP))
+          : "Gaben: %d von höchstens %d GP.".formatted(getPositiveQualityBP(), MAX_POSITIVE_QUALITY_BP));
     }
     if (getNegativeQualityBP() > MAX_NEGATIVE_QUALITY_BP) {
-      problems.add("Handicaps: %d von höchstens %d GP.".formatted(getNegativeQualityBP(), MAX_NEGATIVE_QUALITY_BP));
+      problems.add(isKarmaCreation()
+          ? "Handicaps: %d von höchstens %s.".formatted(getQualityCreationCost(getNegativeQualityBP()),
+              qualityPointsText(MAX_NEGATIVE_QUALITY_BP))
+          : "Handicaps: %d von höchstens %d GP.".formatted(getNegativeQualityBP(), MAX_NEGATIVE_QUALITY_BP));
     }
     if (hasQualityBonus(QualityBonusType.REQUIRES_ENEMY) && !hasVendettaEnemy()) {
       problems.add("Vendetta: " + VENDETTA_REASON + ".");
@@ -2386,7 +2444,8 @@ public class Character {
       return "Höchstwert %d erreicht".formatted(KnowledgeSkill.MAX_RATING);
     }
     int contribution = isKnowledgeSkillCostDoubled(skill.getCategory()) ? 2 : 1;
-    if (getKnowledgeSkillPointsUsed() + contribution > getKnowledgeSkillPointPool() * 2) {
+    // die Verdopplungsgrenze gehört zum Wissenspool des GRW; die Karma-Erschaffung kennt sie nicht (RK S. 45)
+    if (!isKarmaCreation() && getKnowledgeSkillPointsUsed() + contribution > getKnowledgeSkillPointPool() * 2) {
       return "Höchstens doppelt so viele Wissenspunkte wie frei (GRW S. 109)";
     }
     if (newValue <= 4) {
@@ -2435,7 +2494,7 @@ public class Character {
     if (created || gmMode) {
       return true;
     }
-    return getKnowledgeSkillPointsUsed() + 1 <= getKnowledgeSkillPointPool() * 2;
+    return isKarmaCreation() || getKnowledgeSkillPointsUsed() + 1 <= getKnowledgeSkillPointPool() * 2;
   }
 
   /**
@@ -2467,7 +2526,7 @@ public class Character {
       return true;
     }
     return created ? getKarmaTotal() >= getSpecializationKarmaCost()
-        : currentSpec != null || getRemainingBP() >= bpCost;
+        : currentSpec != null || getRemainingCreationPoints() >= creationCost(bpCost, KarmaCreationCosts.SPECIALIZATION);
   }
 
   /**
@@ -2478,7 +2537,7 @@ public class Character {
    * Rating-Steigerungen, das GRW nennt für Spezialisierungen aber keine solche Sonderregel.
    */
   public int getSpecializationKarmaCost() {
-    return SPECIALIZATION_KARMA_COST;
+    return KarmaCreationCosts.SPECIALIZATION;
   }
 
   /**
@@ -2489,8 +2548,8 @@ public class Character {
   public int getKnowledgeSkillKarmaCost(@NonNull KnowledgeSkill skill) {
     int rating = skill.getRating();
     int cost = rating == 0
-        ? KNOWLEDGE_SKILL_KARMA_NEW
-        : (rating + 1 + cappedKnowledgeQualityBonus(skill, rating + 1)) * KNOWLEDGE_SKILL_KARMA_PER_RATING;
+        ? KarmaCreationCosts.NEW_KNOWLEDGE_SKILL
+        : (rating + 1 + cappedKnowledgeQualityBonus(skill, rating + 1)) * KarmaCreationCosts.PER_KNOWLEDGE_SKILL_RATING;
     return isKnowledgeSkillCostDoubled(skill.getCategory()) ? cost * 2 : cost;
   }
 
@@ -3212,7 +3271,7 @@ public class Character {
    */
   public @Nullable String getContactModifierProblem(@NonNull Contact contact, int delta) {
     String limit = getConnectionLimitProblem(contact, delta);
-    return limit != null || delta <= 0 ? limit : getBpShortfallProblem(delta * CONTACT_BP_PER_POINT);
+    return limit != null || delta <= 0 ? limit : getCreationShortfallProblem(delta * getContactPointCreationCost());
   }
 
   /**
@@ -3236,21 +3295,6 @@ public class Character {
   public @Nullable String getEnemyModifierProblem(@NonNull Enemy enemy, int delta) {
     String limit = getConnectionLimitProblem(enemy.getConnection(), delta);
     return limit != null ? limit : getEnemyChangeProblem(delta);
-  }
-
-  /**
-   * BP-Kosten aller Kontakte zusammen: (Connection + Loyalty) × 1 Punkt je Kontakt, aus dem
-   * allgemeinen Budget, ohne Freibetrag (die ursprünglich angenommene CHA×2-Freimenge ist im
-   * C#-Original nur eine standardmäßig deaktivierte Hausregel, siehe
-   * {@code docs/kontakte_analyse.md}). Wird nur während der Erstellung angezeigt/geprüft — im
-   * Karrieremodus bleiben Kontakte kostenlos änderbar (SR4-Grundregelwerk: Connections werden
-   * nicht mit Karma gekauft, siehe {@code docs/kontakte_java_analyse.md}).
-   */
-  public int getContactBP() {
-    return contacts.stream()
-        .filter(c -> c.getGrantedBy() == null)
-        .mapToInt(c -> Math.max(0, c.getRatingPoints() * CONTACT_BP_PER_POINT - c.getGmFreeBp()))
-        .sum();
   }
 
   /**
@@ -3311,7 +3355,7 @@ public class Character {
     }
     int added = Math.min(MAX_ENEMY_BONUS, enemyBonusSum(extra)) - getEnemyBonus();
     return added > 0 && getNegativeQualityBP() + added > MAX_NEGATIVE_QUALITY_BP
-        ? "Höchstens %d BP aus Handicaps bei der Erschaffung".formatted(MAX_NEGATIVE_QUALITY_BP) : null;
+        ? "Höchstens %s aus Handicaps bei der Erschaffung".formatted(qualityPointsText(MAX_NEGATIVE_QUALITY_BP)) : null;
   }
 
   // --- Zauber ---
@@ -3341,17 +3385,9 @@ public class Character {
     gmFreeSpells.remove(name);
   }
 
-  /**
-   * BP-Kosten aller gelernten Zauber: fixer Preis {@value #SPELL_BP_COST} BP pro Zauber
-   * (SR4-Grundregelwerk), unabhängig von Kategorie oder Kraftstufe.
-   */
-  public int getSpellBP() {
-    return (int) spells.stream().filter(s -> !gmFreeSpells.contains(s.name())).count() * SPELL_BP_COST;
-  }
-
   /** Karma-Kosten im Karrieremodus, um einen weiteren Zauber zu lernen — fixer Preis, keine Staffelung. */
   public int getSpellKarmaCost() {
-    return SPELL_KARMA_COST;
+    return KarmaCreationCosts.SPELL;
   }
 
   /**
@@ -3399,12 +3435,6 @@ public class Character {
 
   public void removeComplexForm(@NonNull String name) {
     complexForms.removeIf(cf -> cf.getName().equals(name));
-  }
-
-  /** BP-Kosten aller gelernten Komplexen Formen: Rating × {@link ComplexForm#getBpCostPerRating()}. */
-  public int getComplexFormBP() {
-    return complexForms.stream()
-        .mapToInt(cf -> Math.max(0, cf.getRating() * cf.getBpCostPerRating() - cf.getGmFreeBp())).sum();
   }
 
   /**
@@ -3542,7 +3572,7 @@ public class Character {
    * Startgeld aus Verschuldet ({@link #getDebtStartingNuyen()}).
    */
   public int getResourceNuyen() {
-    return nuyenBP * NUYEN_PER_BP + (created ? 0 : getDebtStartingNuyen());
+    return nuyenBP * getNuyenPerResourcePoint() + (created ? 0 : getDebtStartingNuyen());
   }
 
   /**
@@ -3566,9 +3596,14 @@ public class Character {
    */
   public @NonNull List<String> getFinalizeProblems() {
     List<String> problems = new ArrayList<>();
-    int remainingBp = getRemainingBP();
-    if (remainingBp < 0) {
-      problems.add("Es wurden %d BP mehr ausgegeben, als zur Verfügung stehen.".formatted(-remainingBp));
+    int remainingPoints = getRemainingCreationPoints();
+    if (remainingPoints < 0) {
+      problems.add("Es wurden %d %s mehr ausgegeben, als zur Verfügung stehen.".formatted(-remainingPoints,
+          creationMethod.getUnit()));
+    }
+    if (isKarmaCreation() && getAttributeKarmaAtCreation() > getAttributeKarmaCap()) {
+      problems.add("Attribute: %d von höchstens %d Karma (RK S. 45).".formatted(getAttributeKarmaAtCreation(),
+          getAttributeKarmaCap()));
     }
     int remaining = getRemainingNuyen();
     if (remaining < 0) {
@@ -3597,6 +3632,14 @@ public class Character {
     return finalizeCreation(diceSum, LocalDate.now(ZoneId.systemDefault()));
   }
 
+  /**
+   * Restkarma der Karma-Erschaffung, das beim Abschluss ins Spiel geht: höchstens 5, der Rest verfällt (RK S. 46,
+   * Nutzerentscheidung); bei BP 0.
+   */
+  public int getCarriedOverKarma() {
+    return isKarmaCreation() && !created ? KarmaCreationCosts.carryOver(getRemainingCreationPoints()) : 0;
+  }
+
   /** Wie {@link #finalizeCreation(int)} mit festem Buchungsdatum (z.B. für reproduzierbare Testfälle). */
   public int finalizeCreation(int diceSum, @NonNull LocalDate date) {
     if (created) {
@@ -3610,10 +3653,279 @@ public class Character {
     nuyenLog.add(new LogEntry(
         "Startkapital (Lebensstil " + equipment.getMainLifestyle().getLevel().getDisplayName() + ")",
         startingCapital, date, LogCategory.START));
+    int carriedKarma = getCarriedOverKarma();
+    if (carriedKarma > 0) {
+      karmaLog.add(new LogEntry("Startkarma (Rest der Karma-Erschaffung)", carriedKarma, date, LogCategory.START));
+    }
     qualityDebt = getQualityDebt();
     nuyenBP = 0;
     created = true;
     return startingCapital;
+  }
+
+  // --- Erschaffungsart und Erschaffungspunkte (ADR-079) ---
+
+  public @NonNull CreationMethod getCreationMethod() {
+    return creationMethod;
+  }
+
+  /** Ob der Charakter mit Karma erschaffen wird bzw. wurde (RK S. 44–47). */
+  public boolean isKarmaCreation() {
+    return creationMethod == CreationMethod.KARMA;
+  }
+
+  /** Startkarma der Karma-Erschaffung, bei BP 0. */
+  public int getStartKarma() {
+    return startKarma;
+  }
+
+  /**
+   * Ändert das Startkarma; die Spielleitung legt es fest (RK S. 44), die Oberfläche bietet das im Spielleiter-Modus bei
+   * der Erschaffung an.
+   *
+   * @throws IllegalStateException    bei BP oder nach dem Abschluss
+   * @throws IllegalArgumentException außerhalb der erlaubten Spanne
+   */
+  public void setStartKarma(int startKarma) {
+    if (!isKarmaCreation() || created) {
+      throw new IllegalStateException("Startkarma gibt es nur bei der Karma-Erschaffung");
+    }
+    this.startKarma = checkedStartKarma(startKarma);
+  }
+
+  private static int checkedStartKarma(int karma) {
+    if (karma < StartKarma.MIN || karma > StartKarma.MAX) {
+      throw new IllegalArgumentException("Startkarma muss zwischen %d und %d liegen".formatted(StartKarma.MIN,
+          StartKarma.MAX));
+    }
+    return karma;
+  }
+
+  /** Budget der Erschaffung: 400 BP (GRW S. 104) bzw. das Startkarma (RK S. 44). */
+  public int getCreationPointBudget() {
+    return isKarmaCreation() ? startKarma : TOTAL_BP;
+  }
+
+  /** Ausgegebene Erschaffungspunkte in der Einheit der Erschaffungsart. */
+  public int getSpentCreationPoints() {
+    return isKarmaCreation() ? getSpentKarmaAtCreation() : getSpentBP();
+  }
+
+  /** Übrige Erschaffungspunkte (BP bzw. Karma), darf bei Überziehen negativ sein. */
+  public int getRemainingCreationPoints() {
+    return getCreationPointBudget() - getSpentCreationPoints();
+  }
+
+  /** Wählt die Kosten der Erschaffungsart: {@code bpCost} bei BP, {@code karmaCost} bei Karma. */
+  public int creationCost(int bpCost, int karmaCost) {
+    return isKarmaCreation() ? karmaCost : bpCost;
+  }
+
+  /**
+   * Erschaffungskosten eines Punkts Connectionstufe bzw. Loyalität: 1 BP (GRW S. 112) bzw. 2 Karma (RK S. 46); auch
+   * Gruppen-Modifikatoren zählen so.
+   */
+  public int getContactPointCreationCost() {
+    return creationCost(CONTACT_BP_PER_POINT, KarmaCreationCosts.PER_CONTACT_POINT);
+  }
+
+  /** Erschaffungskosten eines Zaubers: 3 BP (GRW S. 112) bzw. 5 Karma (RK S. 45). */
+  public int getSpellCreationCost() {
+    return creationCost(SPELL_BP_COST, KarmaCreationCosts.SPELL);
+  }
+
+  /** Erschaffungskosten eines Diensts: 1 BP (GRW S. 112/113) bzw. 2 Karma (RK S. 46). */
+  public int getServiceCreationCost() {
+    return creationCost(1, KarmaCreationCosts.PER_SERVICE);
+  }
+
+  /**
+   * Erschaffungskosten einer Gabe bzw. Bonus eines Handicaps zu {@code gp} GP: GP bzw. bei der Karma-Erschaffung GP × 2
+   * Karma (RK S. 45); nach dem Abschluss wie bisher die GP (Anzeige als BP).
+   */
+  public int getQualityCreationCost(int gp) {
+    return inKarmaCreation() ? gp * KarmaCreationCosts.PER_QUALITY_GP : gp;
+  }
+
+  /** Erschaffungskosten einer Komplexen Form ohne Gratis-Anteil: Stufe × 1 BP bzw. neu 2, dann neue Stufe Karma. */
+  public int getComplexFormCreationCost(@NonNull ComplexForm form) {
+    return creationCost(form.getRating() * form.getBpCostPerRating(), KarmaCreationCosts.complexForm(form.getRating()));
+  }
+
+  /**
+   * Erschaffungskosten der Bindung eines Fokus ohne Gratis-Anteil: 1 BP je Kraft (GRW S. 112) bzw. Kraft × Faktor der
+   * Tabelle Fokusbindung (RK S. 46, gleich GRW S. 234); 0, wenn nicht gebunden.
+   */
+  public int getFocusCreationCost(@NonNull Gear focus) {
+    return !focus.isBound() ? 0 : creationCost(focus.getRating(), foci.getBindingKarma(focus));
+  }
+
+  /**
+   * Grund, wenn bei der Erschaffung für {@code cost} Erschaffungspunkte (BP bzw. Karma) nicht mehr genug übrig sind,
+   * sonst {@code null}; im Karrieremodus und im Spielleiter-Modus nie. Gemeinsame Prüfung für +/−-Knöpfe und Käufe
+   * über Dialoge, damit sich beide gleich verhalten. Die Oberfläche prüft sie vor dem Kauf; das Modell selbst lässt
+   * Überziehen zu (Vorlagen bauen schrittweise auf); {@link #getFinalizeProblems()} sperrt dann den Abschluss.
+   */
+  public @Nullable String getCreationShortfallProblem(int cost) {
+    int remaining = getRemainingCreationPoints();
+    if (created || gmMode || cost <= remaining) {
+      return null;
+    }
+    return "Nicht genug %s (%d nötig, %d übrig)".formatted(creationMethod.getUnit(), cost, Math.max(0, remaining));
+  }
+
+  /**
+   * Ausgegebenes Karma der Karma-Erschaffung (RK S. 45/46), aus dem jetzigen Stand wie {@link #getSpentBP()}: Metatyp
+   * (Karma = GP), Attribute samt Edge, Magie bzw. Resonanz, Fertigkeiten und Gruppen, Wissen, Spezialisierungen,
+   * Gaben und Handicaps × 2 (Feinde wie Handicaps), Connections, Zauber, Komplexe Formen, Geister bzw. Sprites, Foki und
+   * das in Nuyen getauschte Karma. Gratis-Anteile des Spielleiter-Modus sind abgezogen (ADR-070).
+   */
+  public int getSpentKarmaAtCreation() {
+    coverGmChanges();
+    return metatype.bpCost() + getAttributeKarmaAtCreation() + getSkillKarmaAtCreation()
+        + getKnowledgeSkillKarmaAtCreation() + getQualitiesCreationCost() + getContactCreationCost()
+        + getSpellsCreationCost() + getComplexFormsCreationCost() + getSpiritsCreationCost() + getFociCreationCost()
+        + nuyenBP;
+  }
+
+  // Summen je Bereich in der Einheit der Erschaffungsart, gemeinsam für BP und Karma (ohne Gratis-Anteile, ADR-070)
+
+  /** Gaben minus Handicaps samt Feinden: GP (GRW S. 114, 118) bzw. GP × 2 Karma (RK S. 45). */
+  public int getQualitiesCreationCost() {
+    int gp = qualities.stream()
+        .filter(q -> q.source() == QualitySource.SELECTED && !q.gratis())
+        .mapToInt(q -> q.data().bp())
+        .sum() - getEnemyBonus();
+    return creationCost(gp, gp * KarmaCreationCosts.PER_QUALITY_GP);
+  }
+
+  /**
+   * Alle Connections außer denen aus Gaben: (Connection + Loyalität samt Gruppen-Modifikatoren) × 1 BP (GRW S. 112) bzw.
+   * × 2 Karma (RK S. 46), ohne Freibetrag. Im Karrieremodus bleiben Connections kostenlos änderbar (GRW).
+   */
+  public int getContactCreationCost() {
+    return contacts.stream()
+        .filter(c -> c.getGrantedBy() == null)
+        .mapToInt(c -> Math.max(0, c.getRatingPoints() * getContactPointCreationCost() - c.getGmFreeBp()))
+        .sum();
+  }
+
+  /** Alle Zauber: je 3 BP (GRW S. 112) bzw. 5 Karma (RK S. 45). */
+  public int getSpellsCreationCost() {
+    return (int) spells.stream().filter(s -> !gmFreeSpells.contains(s.name())).count() * getSpellCreationCost();
+  }
+
+  /** Alle Komplexen Formen, je Form {@link #getComplexFormCreationCost(ComplexForm)}. */
+  public int getComplexFormsCreationCost() {
+    return complexForms.stream()
+        .mapToInt(cf -> Math.max(0, getComplexFormCreationCost(cf) - cf.getGmFreeBp())).sum();
+  }
+
+  /**
+   * Gebundene Geister bzw. registrierte Sprites bei der Erschaffung: je Dienst 1 BP (GRW S. 112/113) bzw. 2 Karma (RK
+   * S. 46); danach 0.
+   */
+  public int getSpiritsCreationCost() {
+    return created ? 0 : spirits.getAll().stream().filter(Spirit::isBound)
+        .mapToInt(sp -> Math.max(0, sp.getServices() * getServiceCreationCost() - sp.getGmFreeBp())).sum();
+  }
+
+  /** Gebundene Foki bei der Erschaffung, je Fokus {@link #getFocusCreationCost(Gear)}; danach 0. */
+  public int getFociCreationCost() {
+    return created ? 0 : foci.getBound().stream()
+        .mapToInt(f -> Math.max(0, getFocusCreationCost(f) - f.getGmFreeBindingBp())).sum();
+  }
+
+  /** Karma für Attribute einschließlich Edge, Magie bzw. Resonanz ab dem Minimum (RK S. 45). */
+  public int getAttributeKarmaAtCreation() {
+    int sum = attributes.values().stream().mapToInt(CharacterAttribute::getKarmaCreationCost).sum()
+        + edge.getKarmaCreationCost();
+    return magicOrResonance == null ? sum : sum + magicOrResonance.getKarmaCreationCost();
+  }
+
+  /** Höchstens für Attribute ausgebbares Karma: halbes Startkarma (aufgerundet) + 2 × Metatyp-GP (RK S. 45). */
+  public int getAttributeKarmaCap() {
+    return KarmaCreationCosts.attributeCap(startKarma, metatype.bpCost());
+  }
+
+  /**
+   * Karma für Aktionsfertigkeiten, Gruppen und ihre Spezialisierungen: eine gekoppelte Gruppe einmal mit Gruppenpreis,
+   * sonst jede Fertigkeit mit der Summe ihrer Steigerungsschritte wie in der Karriere (Verdopplung durch Gaben und über
+   * 6 eingeschlossen), je Spezialisierung 2 (RK S. 45).
+   */
+  public int getSkillKarmaAtCreation() {
+    int sum = 0;
+    Set<String> counted = new HashSet<>();
+    for (Skill skill : skills.values()) {
+      String group = skill.getGroupName();
+      if (group != null && !decoupledGroups.contains(group)) {
+        if (counted.add(group)) {
+          sum += KarmaCreationCosts.skillGroup(getGroupRating(group));
+        }
+      } else {
+        boolean doubled = isSkillCostDoubled(skill.getCategory());
+        for (int rating = 1; rating <= skill.getRating(); rating++) {
+          sum += Skill.karmaStepCost(rating, doubled, cappedSkillQualityBonus(skill, rating));
+        }
+      }
+      if (skill.getSpecialization() != null) {
+        sum += KarmaCreationCosts.SPECIALIZATION;
+      }
+    }
+    return sum;
+  }
+
+  /**
+   * Karma für Wissens- und Sprachfertigkeiten (RK S. 45): neu 2, dann neue Stufe (bei Ungebildet in Akademischem und
+   * Berufswissen doppelt), Spezialisierung 2, Muttersprache kostenlos. Mit der Regel-Einstellung
+   * {@link RuleOptions#isFreeKnowledgeAtKarmaCreation()} decken die freien Wissenspunkte ((INT + LOG) × 3) die billigsten
+   * Stufen, erst alle Stufen 1, dann 2 usw.; Spezialisierungen bleiben bezahlt (wie das C#-Chummer).
+   */
+  public int getKnowledgeSkillKarmaAtCreation() {
+    return knowledgeKarma(null);
+  }
+
+  /** Wie {@link #getKnowledgeSkillKarmaAtCreation()}, mit {@code raised} eine Stufe höher gerechnet (ohne Änderung). */
+  private int knowledgeKarma(@Nullable KnowledgeSkill raised) {
+    int pool = ruleOptions.isFreeKnowledgeAtKarmaCreation() ? getKnowledgeSkillPointPool() : 0;
+    int sum = 0;
+    int maxRating = knowledgeSkills.stream().mapToInt(KnowledgeSkill::getRating).max().orElse(0) + 1;
+    // Stufe für Stufe über alle Fertigkeiten, damit freie Punkte zuerst die billigsten Schritte decken
+    for (int rating = 1; rating <= maxRating; rating++) {
+      for (KnowledgeSkill skill : knowledgeSkills) {
+        int skillRating = skill.getRating() + (skill.equals(raised) ? 1 : 0);
+        if (skill.isNativeLanguage() || skillRating < rating) {
+          continue;
+        }
+        boolean doubled = isKnowledgeSkillCostDoubled(skill.getCategory());
+        int points = doubled ? 2 : 1;
+        if (points <= pool) {
+          pool -= points;
+          continue;
+        }
+        int karma = rating == 1 ? KarmaCreationCosts.NEW_KNOWLEDGE_SKILL
+            : (rating + cappedKnowledgeQualityBonus(skill, rating)) * KarmaCreationCosts.PER_KNOWLEDGE_SKILL_RATING;
+        sum += doubled ? karma * 2 : karma;
+      }
+    }
+    for (KnowledgeSkill skill : knowledgeSkills) {
+      if (!skill.isNativeLanguage() && skill.getSpecialization() != null) {
+        sum += KarmaCreationCosts.SPECIALIZATION;
+      }
+    }
+    return sum;
+  }
+
+  /**
+   * Karma, das die Steigerung dieser Wissensfertigkeit um 1 bei der Karma-Erschaffung zusätzlich kostet. Mit freien
+   * Wissenspunkten hängt das von allen Wissensfertigkeiten ab, deshalb als Unterschied der Summen (der Stand bleibt
+   * unverändert).
+   */
+  public int getKnowledgeSkillKarmaCreationStep(@NonNull KnowledgeSkill skill) {
+    if (skill.getRating() >= KnowledgeSkill.MAX_RATING) {
+      return 0;
+    }
+    return knowledgeKarma(skill) - knowledgeKarma(null);
   }
 
   // --- BP ---
@@ -3636,15 +3948,10 @@ public class Character {
       }
     }
 
-    int qualityBP = qualities.stream()
-        .filter(q -> q.source() == QualitySource.SELECTED && !q.gratis())
-        .mapToInt(q -> q.data().bp())
-        .sum() - getEnemyBonus();
-
-    return metatype.bpCost() + attrBP + skillBP + nuyenBP + qualityBP
+    return metatype.bpCost() + attrBP + skillBP + nuyenBP + getQualitiesCreationCost()
         + getKnowledgeSkillOverflowBP() + getSpecialAttributeBP()
-        + getActiveSkillSpecializationBP() + getContactBP() + getSpellBP() + getComplexFormBP()
-        + spirits.getBpCost() + foci.getBpCost();
+        + getActiveSkillSpecializationBP() + getContactCreationCost() + getSpellsCreationCost()
+        + getComplexFormsCreationCost() + getSpiritsCreationCost() + getFociCreationCost();
   }
 
   /**
@@ -3652,25 +3959,13 @@ public class Character {
    * Karrieremodus nie.
    */
   public boolean isCreationOverspent() {
-    return !created && (getRemainingBP() < 0 || getRemainingNuyen() < 0);
+    return !created && (getRemainingCreationPoints() < 0 || getRemainingNuyen() < 0);
   }
 
   public int getRemainingBP() {
     return TOTAL_BP - getSpentBP();
   }
 
-  /**
-   * Grund, wenn bei der Erschaffung für {@code bpCost} BP nicht mehr genug übrig sind, sonst {@code null}; im
-   * Karrieremodus und im Spielleiter-Modus nie. Gemeinsame Prüfung für +/−-Knöpfe und Käufe über Dialoge, damit sich
-   * beide gleich verhalten. Die Oberfläche prüft sie vor dem Kauf; das Modell selbst lässt Überziehen zu (Vorlagen
-   * bauen schrittweise auf); {@link #getFinalizeProblems()} sperrt dann den Abschluss.
-   */
-  public @Nullable String getBpShortfallProblem(int bpCost) {
-    if (created || gmMode || bpCost <= getRemainingBP()) {
-      return null;
-    }
-    return "Nicht genug BP (%d nötig, %d übrig)".formatted(bpCost, Math.max(0, getRemainingBP()));
-  }
 
   // --- Karma & Nuyen Log ---
 
@@ -3722,6 +4017,9 @@ public class Character {
     }
     equipment.getWeapons().forEach(weapon -> addWeaponSources(weapon, owned));
     equipment.getGear().forEach(gear -> addGearSources(gear, owned));
+    if (isKarmaCreation()) {
+      owned.add(() -> RUNNER_COMPENDIUM); // Karma-Erschaffung (RK S. 44)
+    }
     if (equipment.getLifestyles().size() > 1) {
       owned.add(() -> RUNNER_COMPENDIUM); // mehrere Lebensstile (RK S. 167)
     }

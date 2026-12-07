@@ -6,6 +6,8 @@
   "critterWeaknesses" : [ ],
   "critterSkills" : { },
   "created" : false,
+  "creationMethod" : "BP",
+  "startKarma" : 0,
   "nuyenBP" : 16,
   "qualityDebt" : 0,
   "physicalDamage" : 0,
@@ -843,6 +845,7 @@
     "missedLifestylePayments" : true,
     "decoupleAtCreation" : true,
     "removeIncludedParts" : true,
+    "freeKnowledgeAtKarmaCreation" : false,
     "books" : [ "SM" ]
   }
 }

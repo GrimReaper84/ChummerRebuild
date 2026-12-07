@@ -9,6 +9,8 @@ import de.shalorian.chummer.model.character.contact.ContactKind;
 import de.shalorian.chummer.model.character.contact.Enemy;
 import de.shalorian.chummer.model.character.contact.GroupModifier;
 import de.shalorian.chummer.model.character.contact.NetworkType;
+import de.shalorian.chummer.model.character.creation.CreationMethod;
+import de.shalorian.chummer.model.character.creation.StartKarma;
 import de.shalorian.chummer.model.character.LogCategory;
 import de.shalorian.chummer.model.character.LogEntry;
 import de.shalorian.chummer.model.character.adept.AdeptPowerData;
@@ -159,6 +161,8 @@ public class CharacterStore {
         .map(s -> new SkillEntry(s.getBaseName(), s.getRating(), s.getSpecialization(), s.getExoticTarget()))
         .toList();
     data.created = character.isCreated();
+    data.creationMethod = character.getCreationMethod().name();
+    data.startKarma = character.getStartKarma();
     data.nuyenBP = character.getNuyenBP();
     data.qualityDebt = character.isCreated() ? character.getQualityDebt() : 0;
     data.physicalDamage = character.getPhysicalDamage();
@@ -228,6 +232,7 @@ public class CharacterStore {
     data.rules = new RuleOptionsEntry(rules.isLimbArmorAverage(), rules.isLateAwakening(),
         rules.isMissedLifestylePayments(), rules.isDecoupleAtCreation(), List.copyOf(rules.getExtraBooks()));
     data.rules.removeIncludedParts = rules.isRemoveIncludedParts();
+    data.rules.freeKnowledgeAtKarmaCreation = rules.isFreeKnowledgeAtKarmaCreation();
 
     return data;
   }
@@ -364,7 +369,10 @@ public class CharacterStore {
     CritterData critter = data.critter == null ? null
         : Objects.requireNonNull(CritterDataLoader.findByName(data.critter), "Unbekannter Critter: " + data.critter);
     MetatypeData metatype = critter == null ? MetatypeDataLoader.find(metatypeName) : CritterMetatype.of(critter);
-    Character character = new Character(charName, metatype);
+    CreationMethod method = enumOrNull(CreationMethod.class, data.creationMethod);
+    Character character = method == CreationMethod.KARMA
+        ? new Character(charName, metatype, method, Math.clamp(data.startKarma, StartKarma.MIN, StartKarma.MAX))
+        : new Character(charName, metatype);
     if (critter != null) {
       CritterTraits traits = new CritterTraits(critter, data.critterPowers, data.critterWeaknesses);
       data.critterSkills.forEach(traits::setSpecialSkill);
@@ -896,6 +904,7 @@ public class CharacterStore {
     rules.setMissedLifestylePayments(data.rules.missedLifestylePayments);
     rules.setDecoupleAtCreation(data.rules.decoupleAtCreation);
     rules.setRemoveIncludedParts(data.rules.removeIncludedParts);
+    rules.setFreeKnowledgeAtKarmaCreation(data.rules.freeKnowledgeAtKarmaCreation);
     data.rules.books.forEach(code -> rules.setBookEnabled(code, true));
   }
 

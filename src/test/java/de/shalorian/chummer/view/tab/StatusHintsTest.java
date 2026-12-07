@@ -8,6 +8,7 @@ import de.shalorian.chummer.model.character.adept.AdeptPower;
 import de.shalorian.chummer.model.character.adept.AdeptPowerDataLoader;
 import de.shalorian.chummer.model.character.attribute.AttributeType;
 import de.shalorian.chummer.model.character.attribute.SpecialAttribute;
+import de.shalorian.chummer.model.character.creation.CreationMethod;
 import de.shalorian.chummer.model.character.cyberware.Cyberware;
 import de.shalorian.chummer.model.character.cyberware.CyberwareDataLoader;
 import de.shalorian.chummer.model.character.cyberware.CyberwareGrade;
@@ -32,6 +33,15 @@ class StatusHintsTest {
   @Test
   void freshCharacterHasNoHints() {
     assertTrue(StatusHints.of(mensch()).isEmpty());
+  }
+
+  /** Karma-Erschaffung (ADR-079): Überziehen wird in Karma gemeldet. */
+  @Test
+  void overspentKarmaAtCreation() {
+    Character c = new Character("Test", MetatypeDataLoader.find("Mensch"), CreationMethod.KARMA, 100);
+    c.setNuyenBP(100);
+    c.getAttribute(AttributeType.STR).setValue(2);
+    assertEquals(List.of("Karma um 10 überzogen"), StatusHints.of(c).stream().filter(h -> h.contains("Karma")).toList());
   }
 
   @Test

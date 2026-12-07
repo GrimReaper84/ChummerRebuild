@@ -86,7 +86,7 @@ public class Foci {
   }
 
   /**
-   * Bindet {@code focus}; die Kosten (BP über {@link #getBpCost()}, Karma im Karrieremodus) bucht der Aufrufer.
+   * Bindet {@code focus}; die Kosten (BP über {@code Character#getFociCreationCost()}, Karma im Karrieremodus) bucht der Aufrufer.
    *
    * @throws IllegalArgumentException wenn {@link #getBindProblem} einen Grund liefert
    */
@@ -99,7 +99,7 @@ public class Foci {
   }
 
   /**
-   * Löst die Bindung (und damit die Aktivierung). Bei der Erschaffung sinken die BP über {@link #getBpCost()}; im
+   * Löst die Bindung (und damit die Aktivierung). Bei der Erschaffung sinken die BP über {@code Character#getFociCreationCost()}; im
    * Karrieremodus wird kein Karma erstattet.
    */
   public void unbind(@NonNull Gear focus) {
@@ -131,12 +131,6 @@ public class Foci {
       }
     }
     focus.setFocusState(focus.isBound(), active);
-  }
-
-  /** BP bei der Erschaffung: 1 je Kraftpunkt gebundener Foki (S. 112, 123); danach 0. */
-  public int getBpCost() {
-    return owner.isCreated() ? 0
-        : getBound().stream().mapToInt(f -> Math.max(0, f.getRating() - f.getGmFreeBindingBp())).sum();
   }
 
   /**

@@ -1,6 +1,7 @@
 package de.shalorian.chummer.view.dialog;
 
 import de.shalorian.chummer.model.character.Character;
+import de.shalorian.chummer.model.character.creation.KarmaCreationCosts;
 import de.shalorian.chummer.model.character.lifestyle.LifestyleLevel;
 import de.shalorian.chummer.utils.Numbers;
 import java.util.Optional;
@@ -22,6 +23,10 @@ import org.jspecify.annotations.Nullable;
  */
 public class FinalizeDialogController {
 
+  @FXML
+  private Label karmaCaption;
+  @FXML
+  private Label karmaLabel;
   @FXML
   private Label lifestyleLabel;
   @FXML
@@ -61,6 +66,18 @@ public class FinalizeDialogController {
     remainingLabel.setText(Numbers.nuyen(remainingNuyen) + " (verfällt)");
     bonusLabel.setText("+" + level.restBonus(remainingNuyen)
         + "  (+1 je 100 ¥ Restgeld, max. " + (level.getDice() * 3) + ")");
+    boolean karma = character.isKarmaCreation();
+    karmaCaption.setVisible(karma);
+    karmaCaption.setManaged(karma);
+    karmaLabel.setVisible(karma);
+    karmaLabel.setManaged(karma);
+    if (karma) {
+      int rest = Math.max(0, character.getRemainingCreationPoints());
+      int carried = character.getCarriedOverKarma();
+      karmaLabel.setText("%s, davon %s als Startkarma ins Spiel (höchstens %s, RK S. 46)%s".formatted(
+          Numbers.integer(rest), Numbers.integer(carried), Numbers.integer(KarmaCreationCosts.MAX_CARRY_OVER),
+          rest > carried ? "; %s verfallen".formatted(Numbers.integer(rest - carried)) : ""));
+    }
     onRoll();
   }
 

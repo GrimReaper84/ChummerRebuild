@@ -21,7 +21,7 @@ public final class FooterText {
   public static @NonNull String of(@NonNull Character character) {
     String first = character.isCreated()
         ? "Karma: " + character.getKarmaTotal()
-        : "BP: " + character.getRemainingBP();
+        : character.getCreationMethod().getUnit() + ": " + character.getRemainingCreationPoints();
     int nuyen = character.isCreated() ? character.getNuyenTotal() : character.getRemainingNuyen();
     return first + SEPARATOR + "Nuyen: " + Numbers.nuyen(nuyen) + SEPARATOR + "Essenz: "
         + ESSENCE_FORMAT.toString(character.getEssence());

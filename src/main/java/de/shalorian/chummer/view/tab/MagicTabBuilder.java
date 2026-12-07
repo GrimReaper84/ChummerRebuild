@@ -182,7 +182,7 @@ public final class MagicTabBuilder {
           "Kein weiterer Zauber ohne höheres Spruchzauberei-/Ritualzauberei-Rating möglich");
       return;
     }
-    String bpProblem = ch.getBpShortfallProblem(Character.SPELL_BP_COST);
+    String bpProblem = ch.getCreationShortfallProblem(ch.getSpellCreationCost());
     if (bpProblem != null) {
       host.services().warn("Zauber hinzufügen", bpProblem);
       return;

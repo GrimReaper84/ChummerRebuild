@@ -3,6 +3,7 @@ package de.shalorian.chummer.samples;
 import de.shalorian.chummer.model.character.Character;
 import de.shalorian.chummer.model.character.Contact;
 import de.shalorian.chummer.model.character.contact.ContactKind;
+import de.shalorian.chummer.model.character.creation.CreationMethod;
 import de.shalorian.chummer.model.character.lifestyle.Lifestyle;
 import de.shalorian.chummer.model.character.lifestyle.LifestyleArrears;
 import de.shalorian.chummer.model.character.lifestyle.LifestyleCategory;
@@ -24,6 +25,7 @@ import de.shalorian.chummer.model.character.gear.GearDataLoader;
 import de.shalorian.chummer.model.character.initiation.TechniqueDataLoader;
 import de.shalorian.chummer.model.character.option.RuleOptions;
 import de.shalorian.chummer.model.character.quality.QualityDataLoader;
+import de.shalorian.chummer.model.character.skill.KnowledgeSkillCategory;
 import de.shalorian.chummer.model.character.spirit.Spirit;
 import de.shalorian.chummer.model.character.spirit.SpiritDataLoader;
 import de.shalorian.chummer.model.character.vehicle.Vehicle;
@@ -83,6 +85,7 @@ public final class GenerateSamples {
     samples.put("connections-feinde", connectionsAndEnemies());
     samples.put("lebensstil-erweitert", advancedLifestyle());
     samples.put("zwei-lebensstile", twoLifestyles());
+    samples.put("karma-erschaffung", karmaCreation());
     return samples;
   }
 
@@ -308,6 +311,32 @@ public final class GenerateSamples {
     c.setNativeLanguage("Englisch");
     c.setNuyenBP(50);
     c.finalizeCreation(10, DATE);
+    return c;
+  }
+
+  /**
+   * Karma-Erschaffung (RK S. 44–47, ADR-079): Mensch mit 750 Startkarma, noch in der Erschaffung und teilweise
+   * ausgegeben (Attribute, Fertigkeiten, eine Gruppe, Wissen, Gabe/Handicap, Connection, 40 Karma in Nuyen), damit
+   * Kosten, Grenzen und Abschluss mit Restkarma prüfbar sind.
+   */
+  private static Character karmaCreation() {
+    Character c = new Character("Karma-Erschaffung", MetatypeDataLoader.find("Mensch"), CreationMethod.KARMA, 750);
+    c.getRuleOptions().setBookEnabled("RC", true);
+    c.getAttribute(AttributeType.AGI).setValue(4);
+    c.getAttribute(AttributeType.REA).setValue(3);
+    c.getAttribute(AttributeType.INT).setValue(3);
+    Objects.requireNonNull(c.getSkill("Ausweichen")).setRating(3);
+    Objects.requireNonNull(c.getSkill("Wahrnehmung")).setRating(2);
+    c.raiseGroup("Feuerwaffen");
+    c.raiseGroup("Feuerwaffen");
+    c.setNativeLanguage("Englisch");
+    c.addKnowledgeSkill("Gangs von Seattle", KnowledgeSkillCategory.STREET);
+    c.getKnowledgeSkills().getLast().setRating(3);
+    c.addQuality(Objects.requireNonNull(QualityDataLoader.findByName("SIN-Mensch (normale SIN)")), false);
+    c.addContact("Schieberin", null);
+    c.getContacts().getLast().setConnection(3);
+    c.getContacts().getLast().setLoyalty(2);
+    c.setNuyenBP(40);
     return c;
   }
 

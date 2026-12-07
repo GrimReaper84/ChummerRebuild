@@ -644,6 +644,40 @@ erweiterbar. Nutzerentscheidungen 2026-11-29, `docs/plaene/archiv/rk_paket2_meta
 **Warum:** Paket 5b des Runner-Kompendiums (Version 1.1). Nutzerentscheidungen 2026-11-29,
 `docs/plaene/archiv/rk_paket5b_lebensstile_permanent_plan.md`.
 
+### ADR-079: Karma-Erschaffung (2026-12-07)
+- **Erschaffungsart:** Im Dialog „Neu“ wählt man für einen Charakter BP (GRW) oder Karma (RK S. 44–47); Karma nur mit
+  angehaktem Runner-Kompendium. Die Art steht danach fest (`CreationMethod`, gespeichert als `creationMethod`, alte
+  Dateien sind BP). Archetypen und Vorlagen bleiben BP-Charaktere.
+- **Startkarma:** 500 (einfach), 750 (normal, vorausgewählt), 1.000 (fortgeschritten) oder eine eigene Zahl
+  (100–5.000). Die Spielleitung legt es fest (RK S. 44), deshalb ist es bei der Erschaffung im Spielleiter-Modus im
+  Kopf des Charakters änderbar.
+- **Kosten:** Die Tabelle des RK (S. 45) ist die Steigerungstabelle der Karriere. Die Summe entsteht aus dem Stand wie
+  bei BP (`Character.getSpentKarmaAtCreation`), die +/−-Zeilen zeigen die Kosten des nächsten Schritts und geben bei
+  „−“ das Karma zurück. Abweichungen von der Karriere: Connections kosten (Stufe + Loyalität) × 2, Geister bzw. Sprites
+  2 je Dienst, Attribute ohne den Zuschlag aus Adeptenkräften. Der Metatyp kostet Karma in Höhe seiner GP (RK
+  Schritt 1 und Tabelle; der Kasten „Umrechnung“ mit × 2 gilt für fertige Charaktere, das C#-Chummer berechnet
+  standardmäßig nichts).
+- **Grenzen:** Attribute samt Edge, Magie und Resonanz höchstens halbes Startkarma (aufgerundet) + 2 × Metatyp-GP; das
+  Beispiel des Buchs (455, Magie und Edge außerhalb) gilt als Druckfehler. Gaben und Handicaps je 70 Karma, intern
+  weiter 35 GP, damit die rassischen Ausnahmen (ADR-073/075) gleich greifen. Ressourcen 1 Karma = 2.500 ¥, höchstens
+  100 Karma (Reiche Eltern +20). Die übrigen Erschaffungsgrenzen gelten wie bei BP; die Verdopplungsgrenze des
+  Wissenspools entfällt.
+- **Wissen:** Nur die Muttersprache ist kostenlos (RK S. 45). Die Regel-Einstellung „Karma-Erschaffung: freie
+  Wissenspunkte“ gibt die Punkte des GRW ((INT + LOG) × 3) wie das alte Chummer: Sie decken die billigsten Stufen
+  (erst alle Stufen 1, dann 2 …), Spezialisierungen bleiben bezahlt.
+- **Abschluss:** Startkapital wie GRW S. 114. Vom Restkarma gehen höchstens 5 als „Startkarma“ ins Karma-Log (RK
+  S. 46), der Rest verfällt; der Abschlussdialog nennt beides.
+- **Spielleiter-Gratisanteile (ADR-070)** stehen in der Einheit der Erschaffungsart.
+- **Eine Quelle je Wert:** Die Karma-Werte stehen nur in `KarmaCreationCosts`; die Karrierekosten verweisen darauf. Die
+  Summen je Bereich (Gaben, Connections, Zauber, Formen, Geister, Foki) gelten für BP und Karma gemeinsam. Ein Test
+  sichert ab, dass jeder angezeigte Schritt die Summe genau um seine Kosten erhöht. Anzeigen nennen die Einheit der
+  Erschaffungsart, auch beim Metatyp („Elf (30 Karma)“); nach dem Abschluss stehen GP wie bisher als BP.
+- **Nicht umgesetzt:** „Das Karmasystem frisieren“ (Initiation, Wandlung usw. bei der Erschaffung, RK S. 46),
+  Prioritätensystem, Umrechnung fertiger BP-Charaktere.
+
+**Warum:** Letzter Baustein der Charaktererschaffung aus dem Runner-Kompendium; Release 1.1 erst mit vollständigem RK
+(Nutzerentscheidung 2026-12-07). Entscheidungen 2026-12-07, `docs/plaene/archiv/karma_erschaffung_plan.md`.
+
 ## Architektur und Code
 
 ### ADR-010: Ein Top-Level-Typ pro Datei (2026-08-06)

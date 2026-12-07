@@ -205,14 +205,6 @@ public class Spirits {
     spirit.setBound(bound);
   }
 
-  /** BP bei der Erschaffung: 1 je Dienst gebundener Geister und registrierter Sprites (S. 112/113); danach 0. */
-  public int getBpCost() {
-    if (owner.isCreated()) {
-      return 0;
-    }
-    return entries.stream().filter(Spirit::isBound).mapToInt(s -> Math.max(0, s.getServices() - s.getGmFreeBp())).sum();
-  }
-
   /**
    * Hinweise auf Einträge einer Art, die nach späteren Änderungen (Charisma, Magie bzw. Resonanz, Essenz, Herbeirufen
    * bzw. Kompilieren) nicht mehr den Regeln entsprechen, sonst leer: mehr gebundene bzw. registrierte als Charisma

@@ -458,7 +458,8 @@ public final class ContactTabBuilder {
     title.getStyleClass().add(STYLE_SECTION_TITLE);
     Label sum = new Label();
     sum.getStyleClass().add(STYLE_BP_LABEL);
-    Runnable sumRefresh = () -> sum.setText("%d / %d BP".formatted(ch.getEnemyBonus(), Character.MAX_ENEMY_BONUS));
+    Runnable sumRefresh = () -> sum.setText("%d / %s".formatted(ch.getQualityCreationCost(ch.getEnemyBonus()),
+        ch.qualityPointsText(Character.MAX_ENEMY_BONUS)));
     contactRefreshers.add(sumRefresh);
     sumRefresh.run();
     Button addBtn = iconTextButton("Hinzufügen", FontAwesomeSolid.PLUS, "Feind hinzufügen (Handicap Feind, RK S. 110)");
@@ -476,8 +477,9 @@ public final class ContactTabBuilder {
     contactsContainer.getChildren().add(header);
 
     if (ch.getEnemies().isEmpty()) {
-      Label empty = new Label("Keine Feinde. Jeder Feind bringt BP in Höhe von Connection plus Feindschaftsstufe und"
-          + " +1 Schlechten Ruf (RK S. 110).");
+      Label empty = new Label(("Keine Feinde. Jeder Feind bringt %s in Höhe von Connection plus Feindschaftsstufe"
+          + "%s und +1 Schlechten Ruf (RK S. 110).").formatted(ch.getCreationMethod().getUnit(),
+          ch.isKarmaCreation() ? " (× 2)" : ""));
       empty.getStyleClass().add(STYLE_DETAIL_HINT);
       empty.setWrapText(true);
       contactsContainer.getChildren().add(empty);
@@ -516,7 +518,7 @@ public final class ContactTabBuilder {
     // Eigenes Label: die Kostenspalte der Zeile blendet die Einstellung „Kosten zeigen“ aus.
     Label bonus = new Label();
     bonus.getStyleClass().add(STYLE_ATTR_VALUE);
-    Runnable bonusRefresh = () -> bonus.setText(enemy.getBonus() + " BP");
+    Runnable bonusRefresh = () -> bonus.setText(ch.qualityPointsText(enemy.getBonus()));
     contactRefreshers.add(bonusRefresh);
     bonusRefresh.run();
 
@@ -558,7 +560,8 @@ public final class ContactTabBuilder {
     if (ch == null) {
       return;
     }
-    String bpProblem = ch.getBpShortfallProblem(Character.NEW_CONTACT_BP);
+    // eine neue Connection beginnt mit Connection und Loyalität auf dem Minimum
+    String bpProblem = ch.getCreationShortfallProblem(2 * Contact.MIN_RATING * ch.getContactPointCreationCost());
     if (bpProblem != null) {
       host.services().warn("Kontakt hinzufügen", bpProblem);
       return;

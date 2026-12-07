@@ -1,12 +1,12 @@
 package de.shalorian.chummer.model.character.attribute;
 
+import de.shalorian.chummer.model.character.creation.KarmaCreationCosts;
 import org.jspecify.annotations.NonNull;
 
 public class SpecialAttribute {
 
   private static final int BP_PER_POINT = 10;
   private static final int RACIAL_MAX_BONUS = 15;
-  private static final int KARMA_PER_POINT = 5;
 
   private final @NonNull SpecialAttributeType type;
   private final int min;
@@ -105,7 +105,12 @@ public class SpecialAttribute {
     return cost;
   }
 
+  /** Karma der Karma-Erschaffung für den jetzigen Wert: Summe der neuen Stufen × 5 ab dem Minimum (RK S. 45). */
+  public int getKarmaCreationCost() {
+    return KarmaCreationCosts.attribute(min, value);
+  }
+
   public int getKarmaCost() {
-    return (value + 1) * KARMA_PER_POINT;
+    return (value + 1) * KarmaCreationCosts.PER_ATTRIBUTE_RATING;
   }
 }

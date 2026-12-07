@@ -159,7 +159,8 @@ public final class QualityTabBuilder {
         int used = type == QualityType.POSITIVE
             ? ch.getPositiveQualityBP()
             : ch.getNegativeQualityBP();
-        limitLabel.setText(used + " / " + Character.MAX_POSITIVE_QUALITY_BP + " BP");
+        limitLabel.setText(ch.getQualityCreationCost(used) + " / " + ch.qualityPointsText(
+            Character.MAX_POSITIVE_QUALITY_BP));
       };
       qualityRefreshers.add(limitRefresh);
       limitRefresh.run();
@@ -183,7 +184,9 @@ public final class QualityTabBuilder {
     if (q.gratis()) {
       costLabel.setText("Gratis");
     } else {
-      costLabel.setText(Math.abs(q.data().bp()) + " BP");
+      // GP als „BP“, bei der Karma-Erschaffung GP × 2 Karma (RK S. 45)
+      costLabel.setText(character != null ? character.qualityPointsText(Math.abs(q.data().bp()))
+          : Math.abs(q.data().bp()) + " BP");
     }
 
     Label sourceLabel = new Label(isMetatype ? "(Metatyp)" : "");
@@ -219,11 +222,11 @@ public final class QualityTabBuilder {
   private void addEnemyRow(@NonNull GridPane grid, int row, @NonNull Character ch) {
     Label name = new Label("Feind");
     name.getStyleClass().add(STYLE_ATTR_NAME);
-    name.setTooltip(new Tooltip(("RK S. 110: je Feind Connection plus Feindschaftsstufe, höchstens %d BP;"
-        + " +1 Schlechter Ruf je Feind").formatted(Character.MAX_ENEMY_BONUS)));
+    name.setTooltip(new Tooltip(("RK S. 110: je Feind Connection plus Feindschaftsstufe, höchstens %s;"
+        + " +1 Schlechter Ruf je Feind").formatted(ch.qualityPointsText(Character.MAX_ENEMY_BONUS))));
     Label cost = new Label();
     cost.getStyleClass().add(STYLE_ATTR_BP);
-    Runnable costRefresh = () -> cost.setText(ch.getEnemyBonus() + " BP");
+    Runnable costRefresh = () -> cost.setText(ch.qualityPointsText(ch.getEnemyBonus()));
     qualityRefreshers.add(costRefresh);
     costRefresh.run();
     Label source = new Label("(aus den Feinden im Kontakte-Tab)");

@@ -97,24 +97,29 @@ final class GmAllowance {
     return entries;
   }
 
+  /**
+   * Einträge mit Erschaffungspunkten; die Kosten und damit die Gratis-Anteile stehen in der Einheit der Erschaffungsart
+   * (BP bzw. Karma, ADR-079).
+   */
   private @NonNull List<GmCostEntry> bpEntries() {
     List<GmCostEntry> entries = new ArrayList<>();
     // Connections aus Gaben (Mafiasoldat) kosten nichts und brauchen keinen Gratis-Anteil.
     owner.getContacts().stream().filter(c -> c.getGrantedBy() == null).forEach(contact -> entries.add(
-        new GmCostEntry(contact, contact.getRatingPoints(), add -> contact.setGmFreeBp(contact.getGmFreeBp() + add))));
+        new GmCostEntry(contact, contact.getRatingPoints() * owner.getContactPointCreationCost(),
+            add -> contact.setGmFreeBp(contact.getGmFreeBp() + add))));
     for (ComplexForm form : owner.getComplexForms()) {
-      entries.add(new GmCostEntry(form, form.getRating() * form.getBpCostPerRating(),
+      entries.add(new GmCostEntry(form, owner.getComplexFormCreationCost(form),
           add -> form.setGmFreeBp(form.getGmFreeBp() + add)));
     }
     for (Spirit spirit : owner.getSpirits().getAll()) {
-      entries.add(new GmCostEntry(spirit, spirit.isBound() ? spirit.getServices() : 0,
+      entries.add(new GmCostEntry(spirit, spirit.isBound() ? spirit.getServices() * owner.getServiceCreationCost() : 0,
           add -> spirit.setGmFreeBp(spirit.getGmFreeBp() + add)));
     }
     for (Gear focus : owner.getFoci().getAll()) {
-      entries.add(new GmCostEntry(focus, focus.isBound() ? focus.getRating() : 0,
+      entries.add(new GmCostEntry(focus, owner.getFocusCreationCost(focus),
           add -> focus.setGmFreeBindingBp(focus.getGmFreeBindingBp() + add)));
     }
-    owner.getSpells().forEach(spell -> entries.add(new GmCostEntry(spell, Character.SPELL_BP_COST,
+    owner.getSpells().forEach(spell -> entries.add(new GmCostEntry(spell, owner.getSpellCreationCost(),
         _ -> owner.markSpellGmFree(spell.name()))));
     return entries;
   }

@@ -33,14 +33,14 @@ class SyndicateAndVendettaTest {
 
   @Test
   void soldierGetsFreeSyndicateContact() {
-    int before = c.getContactBP();
+    int before = c.getContactCreationCost();
     c.addQuality(quality("Mafiasoldat"), false);
     Contact syndicate = c.getContacts().getFirst();
     assertEquals("Verbrechersyndikat", syndicate.getName());
     assertEquals(ContactKind.GROUP, syndicate.getKind());
     assertEquals(8, syndicate.getModifiedConnection());
     assertEquals(4, syndicate.getLoyalty());
-    assertEquals(before, c.getContactBP());
+    assertEquals(before, c.getContactCreationCost());
     assertEquals("Aus der Gabe Mafiasoldat (RK S. 106)", c.getContactLockReason(syndicate));
 
     CharacterQuality soldier = c.getSelectedQualities().getFirst();

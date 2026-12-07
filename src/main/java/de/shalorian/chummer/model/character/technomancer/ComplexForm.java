@@ -1,5 +1,6 @@
 package de.shalorian.chummer.model.character.technomancer;
 
+import de.shalorian.chummer.model.character.creation.KarmaCreationCosts;
 import de.shalorian.chummer.model.character.skill.Skill;
 import org.jspecify.annotations.NonNull;
 
@@ -18,9 +19,9 @@ public class ComplexForm {
   /** BP-Kosten pro Stufenpunkt bei Erstellung — fixer Preis, keine Staffelung (GRW S. 112: 1 GP je Stufe). */
   public static final int BP_PER_RATING = 1;
   /** Karma-Kosten, um eine neue Komplexe Form (Stufe 1) zu erlernen (GRW: 2 Karma). */
-  public static final int KARMA_NEW = 2;
+  public static final int KARMA_NEW = KarmaCreationCosts.NEW_COMPLEX_FORM;
 
-  private static final int KARMA_PER_RATING = 1;
+  private static final int KARMA_PER_RATING = KarmaCreationCosts.PER_COMPLEX_FORM_RATING;
 
   /** Gratis-Anteil (BP) aus dem Spielleiter-Modus bei der Erschaffung, ADR-070; zählt nicht gegen die 400 BP. */
   private int gmFreeBp;

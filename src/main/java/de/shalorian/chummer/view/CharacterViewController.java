@@ -5,12 +5,14 @@ import static de.shalorian.chummer.view.grid.GridSupport.setWarnStyle;
 import de.shalorian.chummer.model.character.Character;
 import de.shalorian.chummer.model.character.LogEntry;
 import de.shalorian.chummer.model.character.condition.CheatSheetItem;
+import de.shalorian.chummer.model.character.creation.StartKarma;
 import de.shalorian.chummer.model.character.initiation.TechniqueKind;
 import de.shalorian.chummer.model.character.metatype.MetatypeData;
 import de.shalorian.chummer.model.character.option.RuleOptions;
 import de.shalorian.chummer.model.character.quality.CharacterQuality;
 import de.shalorian.chummer.utils.Numbers;
 import de.shalorian.chummer.view.converter.MetatypeListCell;
+import de.shalorian.chummer.view.dialog.DialogButtons;
 import de.shalorian.chummer.view.dialog.DialogHandle;
 import de.shalorian.chummer.view.dialog.FinalizeDialogController;
 import de.shalorian.chummer.view.shell.CharacterSection;
@@ -45,6 +47,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
+import javafx.css.PseudoClass;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.scene.Node;
@@ -53,8 +56,10 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TableView;
+import javafx.scene.control.TextInputDialog;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.ToggleGroup;
+import javafx.scene.control.Tooltip;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
@@ -70,6 +75,8 @@ import org.kordamp.ikonli.fontawesome6.FontAwesomeSolid;
  * CharacterTabHost}) laufen hier zusammen, und hier wird entschieden, was neu gebaut wird.
  */
 public class CharacterViewController implements CharacterTabHost {
+
+  private static final PseudoClass BLOCKED = PseudoClass.getPseudoClass("blocked");
 
   @FXML
   private Label nameLabel;
@@ -91,6 +98,12 @@ public class CharacterViewController implements CharacterTabHost {
   private Button undoBtn;
   @FXML
   private HBox nuyenBpBox;
+  @FXML
+  private HBox startKarmaBox;
+  @FXML
+  private Label startKarmaLabel;
+  @FXML
+  private Button startKarmaBtn;
   @FXML
   private Label nuyenBpValueLabel;
   @FXML
@@ -238,7 +251,8 @@ public class CharacterViewController implements CharacterTabHost {
     vehicleTab = new VehicleTabBuilder(vehicleContainer, this);
     logTab = new LogTabBuilder(karmaTable, nuyenTable, karmaTotalLabel, nuyenTotalLabel, this);
 
-    MetatypeListCell.install(metatypeBox);
+    // Kosten des Metatyps in der Einheit der Erschaffungsart des gezeigten Charakters (ADR-079)
+    MetatypeListCell.install(metatypeBox, () -> character == null ? "BP" : character.getCreationMethod().getUnit());
     metatypeBox.valueProperty().addListener((_, old, newVal) -> {
       if (character == null || newVal == null || old == null || newVal.equals(character.getMetatype())) {
         return;
@@ -618,9 +632,11 @@ public class CharacterViewController implements CharacterTabHost {
       return;
     }
     int bp = character.getNuyenBP();
-    nuyenBpValueLabel.setText(bp + " BP (" + Numbers.nuyen(character.getResourceNuyen()) + ")");
+    nuyenBpValueLabel.setText(bp + " " + character.getCreationMethod().getUnit() + " ("
+        + Numbers.nuyen(character.getResourceNuyen()) + ")");
     nuyenBpMinusBtn.setDisable(bp <= 0);
-    nuyenBpPlusBtn.setDisable(bp >= character.getMaxNuyenBp() || (character.getRemainingBP() <= 0 && !character.isGmMode()));
+    nuyenBpPlusBtn.setDisable(bp >= character.getMaxNuyenBp()
+        || (character.getRemainingCreationPoints() <= 0 && !character.isGmMode()));
   }
 
   @FXML
@@ -677,6 +693,55 @@ public class CharacterViewController implements CharacterTabHost {
     }
   }
 
+  /**
+   * Startkarma der Karma-Erschaffung im Kopf (nur bei der Erschaffung); „Ändern“ nur im Spielleiter-Modus, sonst
+   * gesperrt mit Grund (RK S. 44: die Spielleitung legt es fest).
+   */
+  private void updateStartKarmaDisplay() {
+    if (character == null) {
+      return;
+    }
+    boolean shown = character.isKarmaCreation() && !character.isCreated();
+    startKarmaBox.setVisible(shown);
+    startKarmaBox.setManaged(shown);
+    startKarmaLabel.setText(Numbers.integer(character.getStartKarma()) + " Karma");
+    boolean gm = character.isGmMode();
+    startKarmaBtn.pseudoClassStateChanged(BLOCKED, !gm);
+    startKarmaBtn.setTooltip(new Tooltip(gm ? "Startkarma ändern (RK S. 44)"
+        : "Nur im Spielleiter-Modus (RK S. 44: die Spielleitung legt es fest)"));
+  }
+
+  @FXML
+  private void onChangeStartKarma() {
+    if (character == null) {
+      return;
+    }
+    if (!character.isGmMode()) {
+      services.warn("Startkarma", "Das Startkarma legt die Spielleitung fest; ändern im Spielleiter-Modus (RK S. 44).");
+      return;
+    }
+    TextInputDialog dialog = new TextInputDialog(String.valueOf(character.getStartKarma()));
+    dialog.getDialogPane().getButtonTypes().setAll(DialogButtons.OK, DialogButtons.CANCEL);
+    TabServices.applyDialogStyle(dialog);
+    dialog.setTitle("Startkarma");
+    dialog.setHeaderText("Startkarma der Karma-Erschaffung (typisch 750, RK S. 44)");
+    dialog.setContentText("Karma:");
+    Character shown = character;
+    dialog.showAndWait().map(String::strip).ifPresent(text -> {
+      try {
+        // die Spanne prüft das Modell; eine ungültige Eingabe meldet es mit IllegalArgumentException
+        shown.setStartKarma(Integer.parseInt(text));
+      } catch (IllegalArgumentException _) {
+        services.warn("Startkarma", "Bitte eine Zahl zwischen %s und %s angeben.".formatted(
+            Numbers.integer(StartKarma.MIN), Numbers.integer(StartKarma.MAX)));
+        return;
+      }
+      updateStartKarmaDisplay();
+      onBpChanged();
+      refreshRows();
+    });
+  }
+
   private void updateModeDisplay() {
     if (character == null) {
       return;
@@ -693,6 +758,7 @@ public class CharacterViewController implements CharacterTabHost {
     updateUndoButton();
     nuyenBpBox.setVisible(!career);
     nuyenBpBox.setManaged(!career);
+    updateStartKarmaDisplay();
     metatypeBox.setVisible(!career);
     metatypeBox.setManaged(!career);
     metatypeLabelCareer.setVisible(career);

@@ -44,7 +44,8 @@ final class FociSection {
     Label title = new Label("Foki");
     title.getStyleClass().add(STYLE_SECTION_TITLE);
     String summary = "gebunden %d / Magie %d · Kraft %d / %d".formatted(foci.getBound().size(), magic,
-        foci.getBoundForce(), Foci.FORCE_PER_MAGIC * magic) + (ch.isCreated() ? "" : " · " + foci.getBpCost() + " BP");
+        foci.getBoundForce(), Foci.FORCE_PER_MAGIC * magic)
+        + (ch.isCreated() ? "" : " · " + ch.getFociCreationCost() + " " + ch.getCreationMethod().getUnit());
     Label summaryLabel = new Label(summary);
     summaryLabel.getStyleClass().add(STYLE_BP_LABEL);
     HBox header = new HBox(12, title, summaryLabel);
@@ -63,8 +64,10 @@ final class FociSection {
     MigPane grid = new MigPane("", "[][center][][]");
     grid.getStyleClass().add(STYLE_ATTR_GRID);
     VBox.setMargin(grid, new Insets(8, 0, 0, 0));
-    // Bindungskosten je Modus: bei der Erschaffung 1 BP je Kraft (S. 112), danach Kraft × Faktor Karma (S. 234)
-    addHeaderRow(grid, "Fokus", "Kraft", "Zustand", ch.isCreated() ? "Bindung (Karma)" : "Bindung (BP)");
+    // Bindungskosten je Modus: bei der Erschaffung 1 BP je Kraft (S. 112), danach und bei der Karma-Erschaffung
+    // (RK S. 46) Kraft × Faktor Karma (S. 234)
+    boolean karma = ch.isCreated() || ch.isKarmaCreation();
+    addHeaderRow(grid, "Fokus", "Kraft", "Zustand", karma ? "Bindung (Karma)" : "Bindung (BP)");
     int row = 1;
     for (Gear focus : all) {
       String state = !focus.isBound() ? "ungebunden" : focus.isFocusActive() ? "gebunden, aktiv" : "gebunden";
@@ -72,7 +75,7 @@ final class FociSection {
       addRowCells(grid, row++, name,
           styled(new Label(String.valueOf(focus.getRating())), STYLE_ATTR_VALUE),
           styled(new Label(state), STYLE_ATTR_RANGE),
-          styled(new Label(String.valueOf(ch.isCreated() ? foci.getBindingKarma(focus) : focus.getRating())),
+          styled(new Label(String.valueOf(karma ? foci.getBindingKarma(focus) : focus.getRating())),
               STYLE_ATTR_RANGE));
     }
     Label hint = styled(new Label("Binden und Aktivieren im Bereich Ausrüstung, im Detail des Fokus."),

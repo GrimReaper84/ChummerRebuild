@@ -58,6 +58,8 @@ public class SettingsDialogController {
   @FXML
   private CheckBox removeIncludedPartsBox;
   @FXML
+  private CheckBox freeKnowledgeKarmaBox;
+  @FXML
   private VBox booksBox;
 
   private final Map<CheatSheetItem, CheckBox> cheatSheetBoxes = new EnumMap<>(CheatSheetItem.class);
@@ -81,6 +83,8 @@ public class SettingsDialogController {
     missedPaymentsBox.setTooltip(new Tooltip("Monat aussetzen im Karrieremodus nach GRW S. 312"));
     decoupleAtCreationBox.setTooltip(new Tooltip("Ausnahme von GRW S. 108, wenn der Spielleiter sie erlaubt"));
     removeIncludedPartsBox.setTooltip(new Tooltip("Hausregel gegen GRW S. 367 (Gasventile)\nAuch Smartgun, Schalldämpfer usw."));
+    freeKnowledgeKarmaBox.setTooltip(new Tooltip("Nicht im RK (S. 45: nur die Muttersprache kostenlos)\n"
+        + "Wie die Option des alten Chummer; deckt die billigsten Stufen"));
     for (RulebookData book : RulebookDataLoader.getAll()) {
       CheckBox box = new CheckBox(book.name() + " (" + book.code() + ")");
       if (book.core()) {
@@ -122,6 +126,7 @@ public class SettingsDialogController {
     missedPaymentsBox.setSelected(ruleOptions.isMissedLifestylePayments());
     decoupleAtCreationBox.setSelected(ruleOptions.isDecoupleAtCreation());
     removeIncludedPartsBox.setSelected(ruleOptions.isRemoveIncludedParts());
+    freeKnowledgeKarmaBox.setSelected(ruleOptions.isFreeKnowledgeAtKarmaCreation());
     for (Map.Entry<String, CheckBox> book : bookBoxes.entrySet()) {
       book.getValue().setSelected(ruleOptions.isBookEnabled(book.getKey()));
     }
@@ -148,6 +153,7 @@ public class SettingsDialogController {
       ruleOptions.setMissedLifestylePayments(missedPaymentsBox.isSelected());
       ruleOptions.setDecoupleAtCreation(decoupleAtCreationBox.isSelected());
       ruleOptions.setRemoveIncludedParts(removeIncludedPartsBox.isSelected());
+      ruleOptions.setFreeKnowledgeAtKarmaCreation(freeKnowledgeKarmaBox.isSelected());
       for (Map.Entry<String, CheckBox> book : bookBoxes.entrySet()) {
         ruleOptions.setBookEnabled(book.getKey(), book.getValue().isSelected());
       }

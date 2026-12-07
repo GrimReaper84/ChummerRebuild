@@ -77,7 +77,8 @@ public class QualitySelectDialogController
 
   /** Gaben kosten bei der Erschaffung BP; reichen sie nicht, ist die Gabe gesperrt wie ein +-Knopf (Gratis nie). */
   private @Nullable String bpProblem(@NonNull Character ch, @NonNull QualityData q) {
-    return gratisBox.isSelected() || q.type() != QualityType.POSITIVE ? null : ch.getBpShortfallProblem(q.bp());
+    return gratisBox.isSelected() || q.type() != QualityType.POSITIVE ? null
+        : ch.getCreationShortfallProblem(ch.getQualityCreationCost(q.bp()));
   }
 
   @Override
@@ -103,7 +104,10 @@ public class QualitySelectDialogController
 
   @Override
   protected @NonNull String costText(@NonNull Character ch, @NonNull QualityData q, @NonNull String choice) {
-    return gratisBox.isSelected() ? "Gratis" : Math.abs(q.bp()) + " BP";
+    if (gratisBox.isSelected()) {
+      return "Gratis";
+    }
+    return ch.qualityPointsText(Math.abs(q.bp()));
   }
 
   @Override

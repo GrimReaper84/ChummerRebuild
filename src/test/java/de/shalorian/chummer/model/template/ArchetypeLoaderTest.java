@@ -77,8 +77,8 @@ class ArchetypeLoaderTest {
     points.put("attributes", c.getAttributeBP() + c.getSpecialAttributeBP());
     points.put("qualities", c.getPositiveQualityBP() - c.getNegativeQualityBP());
     points.put("resources", c.getNuyenBP());
-    points.put("contacts", c.getContactBP());
-    points.put("magic", c.getSpellBP() + c.getComplexFormBP() + c.getSpirits().getBpCost() + c.getFoci().getBpCost());
+    points.put("contacts", c.getContactCreationCost());
+    points.put("magic", c.getSpellsCreationCost() + c.getComplexFormsCreationCost() + c.getSpiritsCreationCost() + c.getFociCreationCost());
     int known = points.values().stream().mapToInt(Integer::intValue).sum();
     points.put("skills", c.getSpentBP() - known);
     return points;

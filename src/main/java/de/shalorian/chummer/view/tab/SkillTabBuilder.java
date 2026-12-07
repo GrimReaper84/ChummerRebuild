@@ -466,10 +466,11 @@ public final class SkillTabBuilder {
       confirm.setTitle("Gruppe auskoppeln");
       confirm.setHeaderText("Skillgruppe \"" + groupName + "\" wirklich auskoppeln?");
       int rating = character.getGroupRating(groupName);
-      String costInfo = rating > 0
-          ? "\nAchtung: Die " + groupName + "-Skills werden ab jetzt einzeln bepreist "
-          + "(je " + (rating * 4) + " BP statt " + (rating * 10) + " BP gesamt)."
-          : "";
+      String costInfo = rating == 0 ? ""
+          : character.isKarmaCreation() && !character.isCreated()
+              ? "\nAchtung: Die " + groupName + "-Skills werden ab jetzt einzeln mit Karma bepreist (RK S. 45)."
+              : "\nAchtung: Die " + groupName + "-Skills werden ab jetzt einzeln bepreist "
+                  + "(je " + (rating * 4) + " BP statt " + (rating * 10) + " BP gesamt).";
       confirm.setContentText(
           "Nach dem Auskoppeln können die Skills der Gruppe unabhängig voneinander "
               + "erhöht werden." + costInfo);

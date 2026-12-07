@@ -20,8 +20,22 @@ public class RuleOptions {
   private boolean missedLifestylePayments;
   private boolean decoupleAtCreation;
   private boolean removeIncludedParts;
+  private boolean freeKnowledgeAtKarmaCreation;
   /** Zugeschaltete Zusatzbände (Kürzel); das Grundregelwerk ist immer aktiv und steht nicht darin. */
   private final Set<String> extraBooks = new TreeSet<>();
+
+  /**
+   * Karma-Erschaffung mit den freien Wissenspunkten des GRW ((INT + LOG) × 3, S. 109): Das Runner-Kompendium nennt nur
+   * die Muttersprache als kostenlos (S. 45); das alte Chummer bot die Punkte als Option an. Wirkt nur bei Karma-Charakteren
+   * in der Erschaffung.
+   */
+  public boolean isFreeKnowledgeAtKarmaCreation() {
+    return freeKnowledgeAtKarmaCreation;
+  }
+
+  public void setFreeKnowledgeAtKarmaCreation(boolean freeKnowledgeAtKarmaCreation) {
+    this.freeKnowledgeAtKarmaCreation = freeKnowledgeAtKarmaCreation;
+  }
 
   /**
    * Gliedpanzerung als Durchschnitt über die fünf Körperteile (zwei Arme, zwei Beine, Torso) statt als Summe aller
@@ -111,6 +125,7 @@ public class RuleOptions {
     missedLifestylePayments = other.missedLifestylePayments;
     decoupleAtCreation = other.decoupleAtCreation;
     removeIncludedParts = other.removeIncludedParts;
+    freeKnowledgeAtKarmaCreation = other.freeKnowledgeAtKarmaCreation;
     extraBooks.clear();
     extraBooks.addAll(other.extraBooks);
   }

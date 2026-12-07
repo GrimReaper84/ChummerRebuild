@@ -1,5 +1,6 @@
 package de.shalorian.chummer.model.character.skill;
 
+import de.shalorian.chummer.model.character.creation.KarmaCreationCosts;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
@@ -150,8 +151,17 @@ public class Skill {
    * {@value #MAX_RATING} doppelt (Talentiert, GRW S. 117).
    */
   public int getKarmaCost(boolean doubled, int qualityBonus) {
-    int cost = rating == 0 ? 4 : (rating + 1 + qualityBonus) * 2;
-    if (rating + 1 > MAX_RATING) {
+    return karmaStepCost(rating + 1, doubled, qualityBonus);
+  }
+
+  /**
+   * Karma für den Schritt auf {@code newRating} (siehe {@link #getKarmaCost}); auch für die Gesamtkosten der
+   * Karma-Erschaffung (RK S. 45: dieselbe Tabelle).
+   */
+  public static int karmaStepCost(int newRating, boolean doubled, int qualityBonus) {
+    int cost = newRating == 1 ? KarmaCreationCosts.NEW_ACTIVE_SKILL
+        : (newRating + qualityBonus) * KarmaCreationCosts.PER_ACTIVE_SKILL_RATING;
+    if (newRating > MAX_RATING) {
       cost *= 2;
     }
     return doubled ? cost * 2 : cost;

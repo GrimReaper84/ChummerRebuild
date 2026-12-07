@@ -48,7 +48,8 @@ public class SpellSelectDialogController extends CatalogSelectDialogController<S
 
   public void setCharacter(@NonNull Character character) {
     this.character = character;
-    costLabel.setText(character.isCreated() ? character.getSpellKarmaCost() + " Karma" : "3 BP");
+    costLabel.setText(character.isCreated() ? character.getSpellKarmaCost() + " Karma"
+        : character.getSpellCreationCost() + " " + character.getCreationMethod().getUnit());
     updateList();
   }
 

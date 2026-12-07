@@ -19,6 +19,11 @@ public class CharacterData {
   /** Sonderfertigkeiten ohne Eintrag in skills.xml (Fliegen). */
   public @NonNull Map<String, Integer> critterSkills = new HashMap<>();
   public boolean created = false;
+  /** {@code CreationMethod}-Name; fehlt in Dateien vor ADR-079, dann BP. */
+  public @NonNull String creationMethod = "BP";
+  /** Startkarma der Karma-Erschaffung (RK S. 44), bei BP 0. */
+  public int startKarma = 0;
+  /** Ressourcen-Punkte: BP bzw. bei der Karma-Erschaffung in Nuyen getauschtes Karma. */
   public int nuyenBP = 0;
   /** Restschuld aus der Gabe Verschuldet nach dem Abschluss (RK S. 116). */
   public int qualityDebt = 0;

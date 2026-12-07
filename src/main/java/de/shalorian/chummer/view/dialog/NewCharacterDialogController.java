@@ -1,5 +1,6 @@
 package de.shalorian.chummer.view.dialog;
 
+import de.shalorian.chummer.model.character.creation.CreationMethod;
 import de.shalorian.chummer.model.character.metatype.MetatypeData;
 import de.shalorian.chummer.model.character.metatype.MetatypeDataLoader;
 import de.shalorian.chummer.model.character.option.RuleOptions;
@@ -42,6 +43,7 @@ import org.jspecify.annotations.Nullable;
 public class NewCharacterDialogController {
 
   private static final double QUESTION_WIDTH = 360;
+  private static final String RUNNER_COMPENDIUM = "RC";
 
   @FXML
   private ToggleButton characterBtn;
@@ -64,6 +66,8 @@ public class NewCharacterDialogController {
   @FXML
   private Label templateInfo;
   @FXML
+  private VBox creationBox;
+  @FXML
   private Button createButton;
 
   private @Nullable Stage stage;
@@ -71,6 +75,7 @@ public class NewCharacterDialogController {
   /** Antwort je Zusatzband: Kürzel → gewählter Ja-Knopf; ohne Eintrag noch unbeantwortet. */
   private final Map<String, ToggleGroup> bookAnswers = new LinkedHashMap<>();
   private final BooleanProperty booksAnswered = new SimpleBooleanProperty(true);
+  private final CreationMethodSection creation = new CreationMethodSection(this::onCreationMethodChanged);
 
   public void setStage(@NonNull Stage stage) {
     this.stage = stage;
@@ -78,7 +83,9 @@ public class NewCharacterDialogController {
 
   @FXML
   public void initialize() {
-    MetatypeListCell.install(metatypeBox);
+    installMetatypeCells();
+    creationBox.getChildren().add(creation.getNode());
+    creation.setKarmaAllowed(false);
     buildBookQuestions();
     fillMetatypes();
     // neue Dokumente haben nur das Grundregelwerk aktiv (ADR-061); Vorlagen anderer Regelwerke erscheinen nicht
@@ -155,6 +162,7 @@ public class NewCharacterDialogController {
 
   private void onBookAnswered() {
     booksAnswered.set(bookAnswers.values().stream().allMatch(g -> g.getSelectedToggle() != null));
+    creation.setKarmaAllowed(getEnabledBooks().contains(RUNNER_COMPENDIUM));
     fillMetatypes();
     showKind(characterBtn);
   }
@@ -186,8 +194,18 @@ public class NewCharacterDialogController {
       button.setSelected(button.equals(chosen));
     }
     show(List.of(booksBox), chosen.equals(characterBtn) && !bookAnswers.isEmpty());
-    show(List.of(metatypeLabel, metatypeBox), chosen.equals(characterBtn) && booksAnswered.get());
+    show(List.of(metatypeLabel, metatypeBox, creationBox), chosen.equals(characterBtn) && booksAnswered.get());
     show(List.of(templateLabel, templateBox), chosen.equals(templateBtn));
+    fitWindow();
+  }
+
+  /** Metatyp-Kosten in der Einheit der gewählten Erschaffungsart, z.B. „Elf  (30 Karma)“ (ADR-079). */
+  private void installMetatypeCells() {
+    MetatypeListCell.install(metatypeBox, () -> creation.getMethod().getUnit());
+  }
+
+  private void onCreationMethodChanged() {
+    installMetatypeCells();
     fitWindow();
   }
 
@@ -235,6 +253,16 @@ public class NewCharacterDialogController {
 
   public @NonNull MetatypeData getSelectedMetatype() {
     return metatypeBox.getValue();
+  }
+
+  /** Gewählte Erschaffungsart des neuen Charakters (ADR-079). */
+  public @NonNull CreationMethod getCreationMethod() {
+    return creation.getMethod();
+  }
+
+  /** Gewähltes Startkarma; nur bei {@link CreationMethod#KARMA} von Bedeutung. */
+  public int getStartKarma() {
+    return creation.getStartKarma();
   }
 
   /** Gewählte Vorlage, wenn „Vorlagen“ aktiv ist, sonst {@code null}. */

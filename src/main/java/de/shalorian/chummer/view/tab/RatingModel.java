@@ -1,5 +1,6 @@
 package de.shalorian.chummer.view.tab;
 
+import de.shalorian.chummer.model.character.creation.KarmaCreationCosts;
 import de.shalorian.chummer.view.grid.RowModel;
 import java.util.function.IntConsumer;
 import java.util.function.IntSupplier;
@@ -8,7 +9,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * +/−-Modell für eine Stufe eines Kontakts oder Feindes (Connection, Loyalität, Feindschaft): 1 BP je Punkt bei der
- * Erschaffung, kein Karma. Mit {@code lock} ist die Zeile fest (Connection aus einer Gabe, Feinde in der Karriere):
+ * Erschaffung (bei der Karma-Erschaffung 2 Karma), in der Karriere kein Karma. Mit {@code lock} ist die Zeile fest (Connection aus einer Gabe, Feinde in der Karriere):
  * + ist mit dem Grund gesperrt, − deaktiviert.
  */
 class RatingModel implements RowModel {
@@ -63,6 +64,12 @@ class RatingModel implements RowModel {
   @Override
   public int karmaStepCost() {
     return 0;
+  }
+
+  /** Karma-Erschaffung: 2 Karma je Punkt Connectionstufe bzw. Loyalität (RK S. 46). */
+  @Override
+  public int karmaCreationStepCost() {
+    return KarmaCreationCosts.PER_CONTACT_POINT;
   }
 
   @Override

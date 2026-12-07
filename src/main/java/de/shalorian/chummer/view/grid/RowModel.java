@@ -46,6 +46,15 @@ public interface RowModel {
    */
   int karmaStepCost();
 
+  /**
+   * Kosten des nächsten Schritts bei der Karma-Erschaffung (RK S. 45); standardmäßig wie in der Karriere, weil die
+   * Tabelle des RK der Steigerungstabelle entspricht. Abweichungen (z.B. Connections, die in der Karriere nichts
+   * kosten) überschreiben das.
+   */
+  default int karmaCreationStepCost() {
+    return karmaStepCost();
+  }
+
   void increment();
 
   void decrement();

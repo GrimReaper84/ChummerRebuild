@@ -118,6 +118,8 @@
 | RK Paket 4: Gruppen- und virtuelle Connections, Feinde, Mafiasoldat, Vendetta (S. 106, 110, 115, 132–141) | ✅ | **2026-11-29** (ADR-076): Art und Modifikatoren mit BP nach modifizierter Stufe, Grenze 14; Feinde als Liste mit Handicap Feind (≤ 25 GP) und Schlechtem Ruf; Mafiasoldat-Connection 8/4 gratis; Vendetta nur mit Feind ab Stufe 4 |
 | RK Paket 5a: erweiterter Lebensstil, Lebensstilgaben, Mitbewohner, SIN-Hinweis, Kleinausrüstung (S. 37–38, 158–173) | ✅ | **2026-11-29** (ADR-077): einfach/erweitert je Charakter, fünf Kategorien mit LP-Kostentabelle, 68 Lebensstilgaben/-handicaps, Verzug nach RK S. 168, Mitbewohner +10 % auch ohne RK, Grenzkontroll-Ausrüstung und Haushaltsdrohnen |
 | RK Paket 5b: mehrere Lebensstile, permanenter Kauf (GRW S. 312, RK S. 167) | ✅ | **2026-12-07** (ADR-078): permanenter Kauf für alle mit Verkauf (2W6/1W6 × 10 %), Teilkauf einzelner Kategorien, mehrere Lebensstile mit Hauptlebensstil |
+| RK: Karma-Erschaffung (S. 44–47) | ✅ | **2026-12-07** (ADR-079): Erschaffungsart im Dialog „Neu“, Startkarma 500/750/1.000/eigene, Kosten nach der Steigerungstabelle, Grenzen (Attribute inkl. Sonderattribute, 70/70, 100 Karma Ressourcen), Restkarma ≤ 5; freie Wissenspunkte als Regel-Einstellung |
+| RK: „Das Karmasystem frisieren“ (Initiation usw. bei der Erschaffung, S. 46), Prioritätensystem (S. 41–44) | ❌ | Optionalregeln, zurückgestellt |
 | RK: Optionalregeln Connections (variable Stufe, Pflege, Fraktionen, S. 138–141), Beispielconnections | ❌ | Bewusst draußen (Plan Paket 4) |
 | RK Paket 3: Wechselbälger, Ruhende Metagene, Drakes, Latente Dracomorphose (S. 77–81) | ✅ | **2026-11-29** (ADR-075): Wechselbalg-Rahmen außerhalb der 35 GP mit Pflicht beim Abschluss, zulässige GRW-/RK-Einträge (S. 117); Drake außerhalb der 35 GP, Magie 1, Askennen/Astralkampf, ohne Tradition keine Initiation und Foki, Werte der Drake-Gestalt als Hinweis |
 | RK: SURGE und Dracomorphose im Spiel | ❌ | Von Hand im Spielleiter-Modus (Nutzerentscheidung) |
@@ -456,13 +458,10 @@ README-Roadmap sind erledigt; es folgten (Stand: mit Release 1.0.0 abgeschlossen
 **Release 1.0.0 (2026-11-24):** veröffentlicht, als das Grundregelwerk weitgehend umgesetzt war (Release-Technik
 ADR-043). Punkt 15 (Drogen, Toxine, Granaten) bleibt optional offen.
 
-**Version 1.1 (in Arbeit):** Fertigkeiten-Tab (ADR-072) und das Runner-Kompendium als erster Zusatzband: Pakete 1–4
-5a/5b fertig (ADR-073 bis ADR-078). Vor dem Tag `v1.1.0`:
-Version in `gradle.properties` hochsetzen, `docs/beta_checkliste.md` (Abschnitte 4a–4f) durchklicken.
-
-**Danach:** die **Erschaffung mit Karma** statt BP (Nutzerentscheidung 2026-11-19): Erschaffungsart im Dialog „Neu“
-wählbar, Kosten nach Karma statt BP, eigene Grenzen. Die Regeln stehen im Runner-Kompendium (Seiten beim Planen am
-Buch prüfen), das C#-Original kennt die Erschaffungsart; das Buch ist seit ADR-073 zuschaltbar.
+**Version 1.1 (in Arbeit):** Fertigkeiten-Tab (ADR-072) und das Runner-Kompendium als erster Zusatzband: Pakete 1–4,
+5a/5b und die Karma-Erschaffung fertig (ADR-073 bis ADR-079). Das Release wartet, bis das Runner-Kompendium
+vollständig umgesetzt ist (Nutzerentscheidung 2026-12-07). Vor dem Tag `v1.1.0`: Version in `gradle.properties`
+hochsetzen, `docs/beta_checkliste.md` (Abschnitte 4a–4g) durchklicken.
 
 **Danach (zurückgestellt, Reihenfolge offen):** Fahrzeugkampf-Manöver (Abschnitt 14), Zubehör an
 Fahrzeugwaffen, Lagerorte und Eigennamen für Ausrüstung, Waffen, Rüstung und Fahrzeuge (Abschnitte 13/14),
@@ -475,13 +474,13 @@ Regelwerk-Auswahl (ADR-061; Kandidaten: Waffenmodifikationen, Lebensstil-Ausbaus
   2. Straßenmagie (Traditionen, Mentorgeister, Metamagie, Geasa), 3. Arsenal 2070 (Waffen, Ausrüstung,
   Modifikationen), 4. Vernetzt (Matrix, Echos, Sprites; rückt vor, sobald jemand Hacker spielt), 5. Bodytech; danach
   Parazoologie (mehr Critter in der Vorlagenliste), Fronteinsatz, Parabotanik. Quellen sind die deutschen Ausgaben.
-- **Runner-Kompendium (Stand 2026-11-30, Pakete 1–4 und 5a fertig, ADR-073 bis ADR-077):** Inventar in `docs/analysen/runners_kompendium_inventar.md` (lokal), Text per
+- **Runner-Kompendium (Stand 2026-12-07, Pakete 1–5b und Karma-Erschaffung fertig, ADR-073 bis ADR-079):** Inventar in `docs/analysen/runners_kompendium_inventar.md` (lokal), Text per
   eigener OCR in `docs/rulebooks/runners_kompendium*.txt`, PDF-Seite = Buchseite. Kürzel `RC`. Pakete in dieser
   Reihenfolge: 1. `books.xml`-Eintrag + allgemeine Gaben/Handicaps, 2. Metavarianten mit metagenetischen
   Gaben/Handicaps (holt ADR-047 für RK-Charaktere zurück), 3. Wechselbälger und Drakes, 4. Connections (Gruppen,
   virtuelle Connections, Feinde), 5. erweiterter Lebensstil (je Charakter wählbar neben dem GRW-Lebensstil); die
-  Kleinausrüstung jederzeit. Die 35-GP-Grenze gilt für die RK-Sonderfälle nicht (Buchregel). Karma-Erschaffung erst
-  nach dem Release (siehe oben).
+  Kleinausrüstung jederzeit. Die 35-GP-Grenze gilt für die RK-Sonderfälle nicht (Buchregel). Karma-Erschaffung
+  umgesetzt (ADR-079).
   - **Zurückgestellt, nicht vergessen:** *Sonderrassen* (MMVV-Infizierte, intelligente Critter, Gestaltwandler, KIs,
     Freie Geister; brauchen Straßenmagie, BodyTech bzw. Vernetzt), *Optionalregeln* (Prioritätensystem, Verhaltenskodex
     S. 105, Infizierten-Varianten, Chromcritter, Gestaltwandler-Varianten, Connection-Kästen S. 134–141, Systeme

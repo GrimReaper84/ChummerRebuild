@@ -55,7 +55,7 @@ class FociTest {
     c.getFoci().bind(power);
     assertEquals(3, c.getSpentBP() - before);
     c.setCreated(true);
-    assertEquals(0, c.getFoci().getBpCost());
+    assertEquals(0, c.getFociCreationCost());
   }
 
   @Test

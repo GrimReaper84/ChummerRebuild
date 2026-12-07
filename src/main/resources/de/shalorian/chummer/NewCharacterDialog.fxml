@@ -46,6 +46,9 @@
                GridPane.columnIndex="1" GridPane.rowIndex="1"/>
     </GridPane>
 
+    <!-- Charakter: Erschaffungsart BP oder Karma (RK) und Startkarma, im Controller gebaut (ADR-079) -->
+    <VBox fx:id="creationBox"/>
+
     <HBox spacing="10" alignment="CENTER_RIGHT">
         <Button text="Abbrechen" onAction="#onCancel" styleClass="btn-secondary"/>
         <Button fx:id="createButton" text="Erstellen" onAction="#onCreate"

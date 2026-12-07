@@ -249,6 +249,12 @@
         <Button onAction="#onNuyenBpPlus" styleClass="attr-btn" text="+" fx:id="nuyenBpPlusBtn"/>
         <Label styleClass="bp-value" text="0 BP (0 ¥)" fx:id="nuyenBpValueLabel"/>
       </HBox>
+      <!-- Karma-Erschaffung (ADR-079): Startkarma, im Spielleiter-Modus änderbar (RK S. 44) -->
+      <HBox alignment="CENTER_LEFT" spacing="8" fx:id="startKarmaBox" managed="false" visible="false">
+        <Label styleClass="bp-label" text="Startkarma:"/>
+        <Label styleClass="bp-value" fx:id="startKarmaLabel"/>
+        <Button onAction="#onChangeStartKarma" styleClass="btn-secondary" text="Ändern" fx:id="startKarmaBtn"/>
+      </HBox>
       <Region HBox.hgrow="ALWAYS"/>
       <Label managed="false" styleClass="warn-text" visible="false" fx:id="gmBanner"
         text="Spielleiter-Modus: Änderungen ohne Kosten und Sperren"/>

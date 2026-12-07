@@ -368,7 +368,8 @@ public class GearSelectDialogController extends CatalogSelectDialogController<Ge
           + Numbers.nuyen(Gear.MAX_CHOSEN_PACK_PRICE) + ").";
     } else if (focusType != null) {
       // GRW S. 112 und Tabelle S. 234
-      rule = "Binden: bei der Erschaffung 1 BP je Kraft, danach Kraft × " + focusType.getKarmaFactor() + " Karma.";
+      rule = "Binden: bei der Erschaffung 1 BP je Kraft, danach und bei der Karma-Erschaffung (RK S. 46) Kraft × "
+          + focusType.getKarmaFactor() + " Karma.";
     } else {
       return data.note();
     }

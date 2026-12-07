@@ -2,6 +2,7 @@ package de.shalorian.chummer.view.tab;
 
 import de.shalorian.chummer.model.character.Character;
 import de.shalorian.chummer.model.character.LogCategory;
+import de.shalorian.chummer.utils.Numbers;
 import de.shalorian.chummer.view.grid.RowControls;
 import de.shalorian.chummer.view.grid.RowModel;
 import java.util.List;
@@ -126,17 +127,22 @@ public final class IncrementWiring {
     Label costLabel = controls.costLabel();
     Button minus = controls.minus();
     Button plus = controls.plus();
+    // Karma-Erschaffung (ADR-079): Kosten des nächsten Schritts wie in der Karriere, aber aus dem Startkarma und mit −
+    boolean karma = character.isKarmaCreation();
     Supplier<@Nullable String> problem = () -> {
       if (model.value() >= model.max()) {
         return maxText(model);
       }
-      String bpProblem = character.getBpShortfallProblem(model.bpStepCost());
-      return bpProblem != null ? bpProblem : model.incrementProblem();
+      String shortfall = character.getCreationShortfallProblem(karma ? model.karmaCreationStepCost()
+          : model.bpStepCost());
+      return shortfall != null ? shortfall : model.incrementProblem();
     };
 
     Runnable refresh = () -> {
       valueLabel.setText(model.valueDisplayText());
-      costLabel.setText(model.bpDisplayText());
+      costLabel.setText(!karma ? model.bpDisplayText()
+          : model.value() >= model.max() ? "–"
+          : model.karmaCreationStepCost() == 0 ? "frei" : Numbers.signed(model.karmaCreationStepCost()) + KARMA_SUFFIX);
       minus.setDisable(model.value() <= model.min());
       block(plus, problem.get());
     };

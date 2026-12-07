@@ -324,7 +324,8 @@ final class GearTabBuilder {
     bindBtn.setOnAction(_ -> {
       if (focus.isBound()) {
         if (host.services().confirmYesNo("Fokus lösen", focus.getDisplayName() + " lösen?",
-            character.isCreated() ? "Gezahltes Karma wird nicht erstattet." : "Die BP werden wieder frei.")) {
+            character.isCreated() ? "Gezahltes Karma wird nicht erstattet."
+                : "Die %s werden wieder frei.".formatted(character.getCreationMethod().getUnit()))) {
           foci.unbind(focus);
           onChanged.run();
         }
@@ -332,8 +333,9 @@ final class GearTabBuilder {
       }
       String problem = foci.getBindProblem(focus);
       if (problem == null) {
-        // Bindung kostet bei der Erschaffung 1 BP je Kraft (GRW S. 112)
-        problem = character.getBpShortfallProblem(focus.getRating());
+        // Bindung kostet bei der Erschaffung 1 BP je Kraft (GRW S. 112) bzw. Kraft × Faktor Karma (RK S. 46)
+        problem = character.getCreationShortfallProblem(character.creationCost(focus.getRating(),
+            foci.getBindingKarma(focus)));
       }
       if (problem != null) {
         host.services().warn("Fokus binden", problem);

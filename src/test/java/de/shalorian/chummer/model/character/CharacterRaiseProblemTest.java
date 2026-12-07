@@ -73,13 +73,13 @@ class CharacterRaiseProblemTest {
   void bpShortfallOnlyAtCreationAndOutsideGmMode() {
     Character c = Objects.requireNonNull(ArchetypeLoader.findByName("Straßensamurai")).create();
     assertEquals(0, c.getRemainingBP());
-    assertEquals("Nicht genug BP (3 nötig, 0 übrig)", c.getBpShortfallProblem(Character.SPELL_BP_COST));
-    assertNull(c.getBpShortfallProblem(0));
+    assertEquals("Nicht genug BP (3 nötig, 0 übrig)", c.getCreationShortfallProblem(Character.SPELL_BP_COST));
+    assertNull(c.getCreationShortfallProblem(0));
     c.setGmMode(true);
-    assertNull(c.getBpShortfallProblem(3));
+    assertNull(c.getCreationShortfallProblem(3));
     c.setGmMode(false);
     c.setCreated(true);
-    assertNull(c.getBpShortfallProblem(3));
+    assertNull(c.getCreationShortfallProblem(3));
   }
 
   @Test

@@ -105,7 +105,7 @@ class CharacterSpiritsTest {
     assertNull(spirits.getAddProblem(data("Feuergeist"), 7, 4, true, List.of()));
     Spirit fire = new Spirit(data("Feuergeist"), 7, 4, true);
     spirits.add(fire);
-    assertEquals(0, spirits.getBpCost());
+    assertEquals(0, c.getSpiritsCreationCost());
     spirits.setServices(fire, 0);
     spirits.setServices(fire, 6);
     assertEquals(6, fire.getServices());

@@ -1,5 +1,6 @@
 package de.shalorian.chummer.model.character.attribute;
 
+import de.shalorian.chummer.model.character.creation.KarmaCreationCosts;
 import org.jspecify.annotations.NonNull;
 
 public class CharacterAttribute {
@@ -95,10 +96,15 @@ public class CharacterAttribute {
     return cost;
   }
 
+  /** Karma der Karma-Erschaffung für den jetzigen Wert: Summe der neuen Stufen × 5 ab dem Minimum (RK S. 45). */
+  public int getKarmaCreationCost() {
+    return KarmaCreationCosts.attribute(getMin(), value);
+  }
+
   /**
    * Karma-Kosten um dieses Attribut um 1 zu erhöhen (neuer Wert × 5).
    */
   public int getKarmaCost() {
-    return (value + 1) * 5;
+    return (value + 1) * KarmaCreationCosts.PER_ATTRIBUTE_RATING;
   }
 }

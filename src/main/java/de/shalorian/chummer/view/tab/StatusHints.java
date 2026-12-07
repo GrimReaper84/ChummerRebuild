@@ -25,9 +25,9 @@ public final class StatusHints {
   public static @NonNull List<String> of(@NonNull Character character) {
     List<String> hints = new ArrayList<>();
     if (!character.isCreated()) {
-      int bp = character.getRemainingBP();
-      if (bp < 0) {
-        hints.add("BP um " + -bp + " überzogen");
+      int points = character.getRemainingCreationPoints();
+      if (points < 0) {
+        hints.add(character.getCreationMethod().getUnit() + " um " + -points + " überzogen");
       }
       int nuyen = character.getRemainingNuyen();
       if (nuyen < 0) {

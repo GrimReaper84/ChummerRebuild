@@ -35,7 +35,7 @@ class GroupContactTest {
     contact.setModifier(GroupModifier.MEMBERS, 4);
     contact.setModifier(GroupModifier.INFLUENCE, 1);
     assertEquals(7, contact.getModifiedConnection());
-    assertEquals(9, c.getContactBP());
+    assertEquals(9, c.getContactCreationCost());
     assertEquals("Mitglieder +4, Einfluss +1", contact.getModifiersText());
   }
 

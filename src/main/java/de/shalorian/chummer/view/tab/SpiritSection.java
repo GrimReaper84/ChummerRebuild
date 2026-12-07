@@ -77,8 +77,8 @@ final class SpiritSection {
     Label title = styled(new Label(kind.getPluralName()), STYLE_SECTION_TITLE);
     String count = "%s %d / Charisma %d".formatted(kind.getBoundName(), spirits.countBound(kind),
         spirits.getBoundLimit());
-    Label countLabel = styled(new Label(ch.isCreated() ? count : count + " · " + spirits.getBpCost() + " BP"),
-        STYLE_BP_LABEL);
+    Label countLabel = styled(new Label(ch.isCreated() ? count
+        : count + " · " + ch.getSpiritsCreationCost() + " " + ch.getCreationMethod().getUnit()), STYLE_BP_LABEL);
     Button addBtn = iconTextButton("Hinzufügen", FontAwesomeSolid.PLUS, kind.getDisplayName() + " hinzufügen");
     addBtn.setOnAction(_ -> onAdd(ch));
     Region spacer = new Region();
@@ -229,8 +229,8 @@ final class SpiritSection {
   private void changeServices(@NonNull Character ch, @NonNull Spirit spirit, int services) {
     String problem = ch.getSpirits().getServicesProblem(spirit, services);
     if (problem == null && spirit.isBound() && services > spirit.getServices()) {
-      // jeder Dienst eines gebundenen Eintrags kostet bei der Erschaffung 1 BP (GRW S. 112/113)
-      problem = ch.getBpShortfallProblem(services - spirit.getServices());
+      // jeder Dienst eines gebundenen Eintrags kostet bei der Erschaffung 1 BP (GRW S. 112/113) bzw. 2 Karma (RK S. 46)
+      problem = ch.getCreationShortfallProblem((services - spirit.getServices()) * ch.getServiceCreationCost());
     }
     if (problem != null) {
       host.services().warn("Dienste", problem);

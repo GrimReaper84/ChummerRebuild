@@ -60,7 +60,7 @@ class CharacterSpellTest {
     Character c = mensch("Test");
     c.addSpell(heilen());
 
-    assertEquals(3, c.getSpellBP());
+    assertEquals(3, c.getSpellsCreationCost());
   }
 
   @Test

@@ -13,6 +13,8 @@ class RuleOptionsEntry {
   public boolean decoupleAtCreation;
   /** Mitgelieferte Teile von Waffen ausbauen (ADR-071); fehlt in älteren Dateien, dann aus. */
   public boolean removeIncludedParts;
+  /** Freie Wissenspunkte bei der Karma-Erschaffung (ADR-079); fehlt in älteren Dateien, dann aus. */
+  public boolean freeKnowledgeAtKarmaCreation;
   /** Kürzel der zugeschalteten Zusatzbände; das Grundregelwerk ist immer aktiv und wird nicht gespeichert. */
   public @NonNull List<String> books = new ArrayList<>();
 

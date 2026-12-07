@@ -89,7 +89,7 @@ public final class AttributeTabBuilder {
     MigPane grid = buildAttributeMigPane();
 
     boolean career = character.isCreated();
-    String costHeader = career ? "Karma" : "BP-Kosten";
+    String costHeader = career || character.isKarmaCreation() ? "Karma" : "BP-Kosten";
     String[] headers = {"Attribut", "", "", "Wert", "", "(Aug)", "Bereich",
         wiring.isCostColumnShown() ? costHeader : ""};
     addHeaderRow(grid, headers);
@@ -230,6 +230,12 @@ public final class AttributeTabBuilder {
           }
 
           @Override
+          public @Nullable String incrementProblem() {
+            // Edge, Magie und Resonanz zählen bei der Karma-Erschaffung in die Attributgrenze (RK S. 45)
+            return character.getAttributeKarmaCapProblem(attr.getKarmaCost());
+          }
+
+          @Override
           public void increment() {
             attr.setValue(attr.getValue() + 1);
           }
@@ -288,6 +294,11 @@ public final class AttributeTabBuilder {
           }
 
           @Override
+          public int karmaCreationStepCost() {
+            return attr.getKarmaCost(); // RK S. 45: neue Stufe × 5, ohne Adeptenkräfte
+          }
+
+          @Override
           public void increment() {
             changeValue(character, attr, 1);
           }
@@ -312,8 +323,9 @@ public final class AttributeTabBuilder {
   private void changeValue(@NonNull Character character, @NonNull CharacterAttribute attr, int delta) {
     int knowledgeBefore = character.getKnowledgeSkillOverflowBP();
     attr.setValue(attr.getValue() + delta);
-    // BP zählen nur bei der Erschaffung; im Spielleiter-Modus wird nichts gebucht
-    if (character.isCreated() || character.isGmMode()) {
+    // BP zählen nur bei der Erschaffung; im Spielleiter-Modus wird nichts gebucht; die Karma-Erschaffung kennt den
+    // Wissenspool nur als Option, ihre Kosten stehen direkt an den Wissensfertigkeiten
+    if (character.isCreated() || character.isGmMode() || character.isKarmaCreation()) {
       return;
     }
     int knowledgeChange = character.getKnowledgeSkillOverflowBP() - knowledgeBefore;

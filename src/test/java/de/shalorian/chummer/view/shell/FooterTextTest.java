@@ -8,6 +8,7 @@ import de.shalorian.chummer.model.character.Character;
 import de.shalorian.chummer.model.character.LogCategory;
 import de.shalorian.chummer.model.character.LogEntry;
 import de.shalorian.chummer.model.character.attribute.AttributeType;
+import de.shalorian.chummer.model.character.creation.CreationMethod;
 import de.shalorian.chummer.model.character.cyberware.Cyberware;
 import de.shalorian.chummer.model.character.cyberware.CyberwareDataLoader;
 import de.shalorian.chummer.model.character.cyberware.CyberwareGrade;
@@ -29,6 +30,14 @@ class FooterTextTest {
     c.setNuyenBP(2);
     assertEquals("BP: " + c.getRemainingBP() + "  |  Nuyen: 10000 ¥  |  Essenz: 6,00", FooterText.of(c));
     assertFalse(c.isCreationOverspent());
+  }
+
+  /** Karma-Erschaffung (ADR-079): übriges Startkarma, 1 Karma = 2.500 ¥ (RK S. 45). */
+  @Test
+  void karmaCreationShowsRemainingKarma() {
+    Character c = new Character("Test", MetatypeDataLoader.find("Mensch"), CreationMethod.KARMA, 750);
+    c.setNuyenBP(4);
+    assertEquals("Karma: 746  |  Nuyen: 10000 ¥  |  Essenz: 6,00", FooterText.of(c));
   }
 
   @Test

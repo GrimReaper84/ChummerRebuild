@@ -142,9 +142,10 @@ public class SpiritSelectDialogController extends CatalogSelectDialogController<
     }
     String problem = character.getSpirits().getAddProblem(data, forceSpinner.getValue(), servicesSpinner.getValue(),
         boundCheck.isSelected(), List.copyOf(chosenOptions));
-    // gebundene Geister bzw. registrierte Sprites kosten bei der Erschaffung 1 BP je Dienst (GRW S. 112/113)
+    // gebundene Geister bzw. registrierte Sprites kosten bei der Erschaffung 1 BP (GRW S. 112/113) bzw. 2 Karma
+    // (RK S. 46) je Dienst
     return problem != null || !boundCheck.isSelected() ? problem
-        : character.getBpShortfallProblem(servicesSpinner.getValue());
+        : character.getCreationShortfallProblem(servicesSpinner.getValue() * character.getServiceCreationCost());
   }
 
   /** Baut die Auswahl bei einer anderen Art neu, kürzt sie auf die erlaubte Zahl und sperrt die übrigen. */
