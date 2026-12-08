@@ -258,9 +258,7 @@ public record SheetContent(
     if (melee) {
       all.add(c.getEquipment().getUnarmedAttack());
     }
-    all.addAll(c.getEquipment().getWeapons());
-    all.addAll(c.getEquipment().getArmorWeapons());
-    all.addAll(c.getEquipment().getImplantWeapons());
+    all.addAll(c.getEquipment().getAllWeapons());
     return all.stream()
         .filter(weapon -> weapon.getData().category().isMelee() == melee)
         .map(weapon -> WeaponDetails.of(weapon, c))

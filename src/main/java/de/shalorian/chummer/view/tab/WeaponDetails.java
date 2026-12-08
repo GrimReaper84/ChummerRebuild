@@ -68,7 +68,7 @@ public record WeaponDetails(
         // Formel nur, wenn der Schaden aus der Stärke kommt (Munition ändert sonst auch feste Werte).
         data.damage().contains("STR") && !damage.equals(data.damage()) ? data.damage() : "",
         equipment.getWeaponArmorPiercingText(weapon), equipment.getWeaponArmorType(weapon),
-        equipment.getWeaponRangeBands(weapon));
+        equipment.getWeaponReachText(weapon), equipment.getWeaponRangeBands(weapon));
   }
 
   /**
@@ -79,13 +79,13 @@ public record WeaponDetails(
    */
   static @NonNull WeaponDetails ofMounted(@NonNull Weapon weapon) {
     return build(weapon, Numbers.NO_VALUE, null, 0, null, weapon.getData().damage(), "", weapon.getData().armorPiercing(), "",
-        weapon.getRangeBands(0));
+        weapon.getData().reach(), weapon.getRangeBands(0));
   }
 
   /** Gemeinsamer Aufbau; nur Fertigkeit, Schaden und Reichweiten hängen vom Einsatz ab. */
   private static @NonNull WeaponDetails build(@NonNull Weapon weapon, @NonNull String skillText,
       @Nullable DicePool dicePool, int skillRating, @Nullable String specialization, @NonNull String damage,
-      @NonNull String damageFormula, @NonNull String armorPiercing, @NonNull String armorType,
+      @NonNull String damageFormula, @NonNull String armorPiercing, @NonNull String armorType, @NonNull String reach,
       @Nullable RangeBands bands) {
     WeaponData data = weapon.getData();
     WeaponRange range = data.range();
@@ -101,7 +101,7 @@ public record WeaponDetails(
         weapon.getRecoil().displayText(),
         orDash(armorPiercing),
         armorType,
-        orDash(data.reach()),
+        orDash(reach),
         orDash(data.mode()),
         orDash(data.ammo()),
         weapon.getAvailabilityText(),

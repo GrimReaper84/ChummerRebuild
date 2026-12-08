@@ -51,6 +51,7 @@ import de.shalorian.chummer.model.critter.CritterDataLoader;
 import de.shalorian.chummer.model.critter.CritterMetatype;
 import de.shalorian.chummer.model.critter.CritterTraits;
 import de.shalorian.chummer.model.character.option.RuleOptions;
+import de.shalorian.chummer.model.character.quality.ManicPhase;
 import de.shalorian.chummer.model.character.quality.QualityData;
 import de.shalorian.chummer.model.character.quality.QualityDataLoader;
 import de.shalorian.chummer.model.character.quality.QualitySource;
@@ -151,6 +152,7 @@ public class CharacterStore {
     data.edge = character.getEdge().getValue();
     data.edgeBurned = character.getEdge().getBurned();
     data.edgeSpent = character.getEdgeSpent();
+    data.manicPhase = character.getManicPhase().name();
     if (character.hasMagic()) {
       data.magic = Objects.requireNonNull(character.getMagicOrResonance()).getValue();
     } else if (character.hasResonance()) {
@@ -959,6 +961,7 @@ public class CharacterStore {
       character.getEdge().load(data.edge, data.edgeBurned);
     }
     character.loadEdgeSpent(data.edgeSpent);
+    character.setManicPhase(Objects.requireNonNullElse(enumOrNull(ManicPhase.class, data.manicPhase), ManicPhase.STABLE));
   }
 
   private static void applySkills(@NonNull Character character, @NonNull CharacterData data) {

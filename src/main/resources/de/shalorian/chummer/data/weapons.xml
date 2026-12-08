@@ -330,6 +330,112 @@
         <page>373</page>
     </item>
 
+    <!-- Natürliche Waffen aus metagenetischen Gaben (Runner-Kompendium S. 118-123, am Seitenbild geprüft): nicht kaufbar,
+         erscheinen solange der Charakter die Gabe hat (<modifier kind="natural_weapon"> in qualities.xml) -->
+
+    <item>
+        <name>Fangzähne</name>
+        <category>Waffenlos</category>
+        <reach>−1</reach>
+        <damage>(STR÷2−1)K</damage>
+        <ap>–</ap>
+        <cost>0</cost>
+        <builtin/>
+        <note>Biss aus der Gabe Fangzähne; Waffenloser Kampf.</note>
+        <source>RC</source>
+        <page>119</page>
+    </item>
+
+    <item>
+        <name>Klauen</name>
+        <category>Waffenlos</category>
+        <reach>–</reach>
+        <damage>(STR÷2)K</damage>
+        <ap>–</ap>
+        <cost>0</cost>
+        <builtin/>
+        <note>Klauen aus der Gabe Klauen; Waffenloser Kampf.</note>
+        <source>RC</source>
+        <page>120</page>
+    </item>
+
+    <item>
+        <name>Hauer</name>
+        <category>Waffenlos</category>
+        <reach>–</reach>
+        <damage>(STR÷2+1)K</damage>
+        <ap>–</ap>
+        <cost>0</cost>
+        <builtin/>
+        <note>Verlängerte Hauer aus der gleichnamigen Gabe; Waffenloser Kampf ohne Abzug auf die Reichweite.</note>
+        <source>RC</source>
+        <page>123</page>
+    </item>
+
+    <item>
+        <name>Greifvogelschnabel</name>
+        <category>Waffenlos</category>
+        <reach>–</reach>
+        <damage>(STR÷2)K</damage>
+        <ap>–</ap>
+        <cost>0</cost>
+        <builtin/>
+        <note>Hieb mit dem Schnabel aus der Gabe Schnabel (Greifvogel); Waffenloser Kampf.</note>
+        <source>RC</source>
+        <page>122</page>
+    </item>
+
+    <item>
+        <name>Stachelschwanz</name>
+        <category>Exotische Nahkampfwaffen</category>
+        <reach>1</reach>
+        <damage>(STR÷2+2)K</damage>
+        <ap>–</ap>
+        <cost>0</cost>
+        <builtin/>
+        <note>Schwanz mit Stachel aus der Gabe Funktionaler Schwanz; eigene Exotische Nahkampfwaffe.</note>
+        <source>RC</source>
+        <page>119</page>
+    </item>
+
+    <item>
+        <name>Hörner</name>
+        <category>Exotische Nahkampfwaffen</category>
+        <reach>−1</reach>
+        <damage>(STR÷2+1)K</damage>
+        <ap>–</ap>
+        <cost>0</cost>
+        <builtin/>
+        <note>Stoß mit den Hörnern aus der Gabe Spitze Hörner; eigene Exotische Nahkampfwaffe.</note>
+        <source>RC</source>
+        <page>123</page>
+    </item>
+
+    <item>
+        <name>Stacheln</name>
+        <category>Exotische Nahkampfwaffen</category>
+        <reach>–</reach>
+        <damage>(STR÷2+1)K</damage>
+        <ap>+1</ap>
+        <cost>0</cost>
+        <builtin/>
+        <note>Stacheln im Fell aus der Gabe Tierbehaarung; treffen nur jemanden, der den Charakter festhält.</note>
+        <source>RC</source>
+        <page>123</page>
+    </item>
+
+    <item>
+        <name>Spucken</name>
+        <category>Spezielle Waffen</category>
+        <damage>4K</damage>
+        <ap>−Hälfte</ap>
+        <cost>0</cost>
+        <builtin/>
+        <note>Ätzender Speichel als Säureangriff (GRW S. 195); eigene Exotische Fernkampfwaffe mit Geschicklichkeit, Reichweite Konstitution in Metern, einmal je Kampf.</note>
+        <source>RC</source>
+        <page>118</page>
+    </item>
+
     <!-- ── BÖGEN (S. 361) ──────────────────────────────────────── -->
 
     <item>

@@ -37,6 +37,8 @@ public class CharacterData {
   public int edgeBurned = 0;
   /** Ausgegebene Edgepunkte seit dem letzten Auffrischen; fehlt in Dateien vor ADR-057. */
   public int edgeSpent = 0;
+  /** Phase von Manisch-depressiv (RK S. 112, {@code ManicPhase}); fehlt in Dateien vor ADR-080 (dann stabil). */
+  public @NonNull String manicPhase = "STABLE";
   /**
    * Wert des freigeschalteten Magic- oder Resonance-Attributs, oder null wenn nicht freigeschaltet.
    */

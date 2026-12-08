@@ -40,6 +40,7 @@ import de.shalorian.chummer.model.character.option.RuleOptions;
 import de.shalorian.chummer.model.character.reputation.Reputation;
 import de.shalorian.chummer.model.character.reputation.ReputationScore;
 import de.shalorian.chummer.model.character.quality.CharacterQuality;
+import de.shalorian.chummer.model.character.quality.ManicPhase;
 import de.shalorian.chummer.model.character.quality.QualityBonusType;
 import de.shalorian.chummer.model.character.equipment.Availability;
 import de.shalorian.chummer.model.character.lifestyle.Lifestyle;
@@ -89,6 +90,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -206,6 +208,8 @@ public class Character {
   private int nuyenBP = 0;
   /** Restschuld aus Verschuldet in ¥ nach dem Abschluss (RK S. 116), siehe {@link #getQualityDebt()}. */
   private int qualityDebt;
+  /** Eingestellte Phase von Manisch-depressiv (RK S. 112); wirkt nur mit dem Handicap. */
+  private @NonNull ManicPhase manicPhase = ManicPhase.STABLE;
   /** Eingetragener Schaden im Zustandsmonitor (Kästchen), siehe {@link #getPhysicalDamage()}. */
   private int physicalDamage = 0;
   /** Ausgegebene Edgepunkte seit dem letzten Auffrischen (GRW S. 98/99). */
@@ -1514,6 +1518,18 @@ public class Character {
         - equipment.countAboveCreationAvailability());
   }
 
+  // --- Manisch-depressiv (RK S. 112) ---
+
+  /** Eingestellte Phase von Manisch-depressiv; ohne das Handicap ohne Wirkung. */
+  public @NonNull ManicPhase getManicPhase() {
+    return manicPhase;
+  }
+
+  /** Stellt die Phase von Manisch-depressiv ein; laut RK S. 112 würfelt die Spielleitung sie täglich aus. */
+  public void setManicPhase(@NonNull ManicPhase manicPhase) {
+    this.manicPhase = manicPhase;
+  }
+
   // --- Qualities ---
 
   public @NonNull List<CharacterQuality> getQualities() {
@@ -2573,13 +2589,15 @@ public class Character {
     int attribute = linkedAttributeValue(skill.getLinkedAttribute());
     int powers = adeptPowerDice(skill);
     int implantDice = implantDice(skill);
-    int giftDice = qualityModifierSum(QualityModifierKind.SKILL_DICE, skillTargets(skill));
-    int shield = shieldPenalty(isPhysicalAttribute(skill.getLinkedAttribute()));
+    AttributeType linked = attributeOf(skill.getLinkedAttribute());
+    Map<String, Integer> gifts = giftDice(skill, linked == null ? EnumSet.noneOf(AttributeType.class)
+        : EnumSet.of(linked));
+    int shield = shieldPenalty(linked != null && linked.isPhysical());
     String bonusText = (powers == 0 ? "" : " + Adeptenkräfte " + powers)
         + (implantDice == 0 ? "" : " + Implantate " + implantDice)
-        + giftDiceText(skill, giftDice)
+        + giftDiceText(gifts)
         + shieldText(shield);
-    int bonus = powers + implantDice + giftDice + shield;
+    int bonus = powers + implantDice + sum(gifts) + shield;
     int rating = getEffectiveSkillRating(skill);
     if (rating > 0) {
       return Optional.of(dicePool(rating + attribute + bonus,
@@ -2602,27 +2620,69 @@ public class Character {
     if (skill.getCategory() == SkillCategory.SOCIAL) {
       dice += implants.level(ImplantEffectType.SOCIAL_SKILL_DICE);
     }
-    if (isPhysicalAttribute(skill.getLinkedAttribute())) {
+    AttributeType linked = attributeOf(skill.getLinkedAttribute());
+    if (linked != null && linked.isPhysical()) {
       dice += implants.level(ImplantEffectType.PHYSICAL_SKILL_DICE);
     }
     return dice + implants.selectedSkillDice(skill);
   }
 
   /**
-   * „ + Gaben 2 (Aufmerksamkeit 2)“ bzw. „ − Gaben 4 (Analphabet)“ für Würfel aus Gaben-Wirkungen (z.B. Aufmerksamkeit,
-   * Wasserratte, RK S. 103/108); leer ohne.
+   * Würfel aus Gaben und Handicaps je Quality für eine Probe (Schlüssel: Anzeigename): Würfel auf die Fertigkeit
+   * ({@link QualityModifierKind#SKILL_DICE}, z.B. Aufmerksamkeit RK S. 103, Zyklopenauge RK S. 127), Würfel auf Proben
+   * mit den beteiligten Attributen ({@link QualityModifierKind#TEST_DICE}, je Quality und Probe nur einmal, z.B.
+   * Geistige Behinderung auf Logik oder Willenskraft RK S. 111) und die Phase von Manisch-depressiv (RK S. 112).
+   * Qualities ohne Wirkung auf diese Probe fehlen.
+   *
+   * @param skill      die Fertigkeit der Probe, {@code null} bei Wissens- und Attributproben
+   * @param attributes die beteiligten Attribute
    */
-  private @NonNull String giftDiceText(@NonNull Skill skill, int dice) {
-    if (dice == 0) {
-      return "";
+  private @NonNull Map<String, Integer> giftDice(@Nullable Skill skill, @NonNull Set<AttributeType> attributes) {
+    List<String> skillTargets = skill == null ? List.of() : skillTargets(skill);
+    List<String> attributeTargets = attributes.stream().map(AttributeType::name).toList();
+    Map<String, Integer> dice = new LinkedHashMap<>();
+    for (CharacterQuality quality : qualities) {
+      int value = quality.data().modifiers().stream()
+          .filter(m -> matches(quality, m, QualityModifierKind.SKILL_DICE, skillTargets))
+          .mapToInt(QualityModifier::value).sum()
+          + quality.data().modifiers().stream()
+          .filter(m -> matches(quality, m, QualityModifierKind.TEST_DICE, attributeTargets))
+          .mapToInt(QualityModifier::value).findFirst().orElse(0);
+      String name = quality.displayName();
+      if (quality.data().bonuses().contains(QualityBonusType.MANIC_DEPRESSIVE)) {
+        value += manicPhase.dice(attributes);
+        name += ": " + manicPhase.getDisplayName();
+      }
+      if (value != 0) {
+        dice.merge(name, value, Integer::sum);
+      }
     }
-    String names = String.join(", ", qualityModifierNames(QualityModifierKind.SKILL_DICE, skillTargets(skill)));
-    return " %s Gaben %d (%s)".formatted(dice > 0 ? "+" : "−", Math.abs(dice), names);
+    return dice;
   }
 
-  private static boolean isPhysicalAttribute(@NonNull String abbreviation) {
-    return Arrays.stream(AttributeType.values())
-        .anyMatch(t -> t.isPhysical() && t.name().equals(abbreviation));
+  private static int sum(@NonNull Map<String, Integer> dice) {
+    return dice.values().stream().mapToInt(Integer::intValue).sum();
+  }
+
+  /**
+   * „ + Gaben 2 (Aufmerksamkeit 2)“ und „ − Gaben 4 (Analphabet)“ für Würfel aus {@link #giftDice}, Boni und Mali
+   * getrennt; leer ohne.
+   */
+  private static @NonNull String giftDiceText(@NonNull Map<String, Integer> dice) {
+    return giftDiceText(dice, true) + giftDiceText(dice, false);
+  }
+
+  private static @NonNull String giftDiceText(@NonNull Map<String, Integer> dice, boolean positive) {
+    List<String> names = dice.entrySet().stream().filter(e -> e.getValue() > 0 == positive).map(Map.Entry::getKey)
+        .toList();
+    int total = dice.values().stream().filter(v -> v > 0 == positive).mapToInt(Integer::intValue).sum();
+    return names.isEmpty() ? "" : " %s Gaben %d (%s)".formatted(positive ? "+" : "−", Math.abs(total),
+        String.join(", ", names));
+  }
+
+  /** Attribut zum verbundenen Attribut einer Fertigkeit; {@code null} bei Magie und Resonanz. */
+  private static @Nullable AttributeType attributeOf(@NonNull String abbreviation) {
+    return Arrays.stream(AttributeType.values()).filter(t -> t.name().equals(abbreviation)).findFirst().orElse(null);
   }
 
   /**
@@ -2651,7 +2711,9 @@ public class Character {
     AttributeType type = category.getLinkedAttribute();
     int attribute = getAugmentedAttributeValue(type);
     int implantDice = implants.level(ImplantEffectType.KNOWLEDGE_SKILL_DICE);
-    String bonusText = implantDice == 0 ? "" : " + Implantate " + implantDice;
+    Map<String, Integer> gifts = giftDice(null, EnumSet.of(type));
+    int bonus = implantDice + sum(gifts);
+    String bonusText = (implantDice == 0 ? "" : " + Implantate " + implantDice) + giftDiceText(gifts);
     int rating = getEffectiveKnowledgeSkillRating(knowledgeSkill);
     if (rating > 0) {
       boolean bySoft = rating > knowledgeSkill.getRating() + getKnowledgeSkillQualityBonus(knowledgeSkill);
@@ -2660,14 +2722,14 @@ public class Character {
       int giftBonus = getKnowledgeSkillQualityBonus(knowledgeSkill);
       String giftText = bySoft || giftBonus == 0 ? ""
           : qualityRatingText(QualityModifierKind.KNOWLEDGE_RATING, List.of(category.name()), giftBonus);
-      return Optional.of(dicePool(rating + attribute + implantDice,
+      return Optional.of(dicePool(rating + attribute + bonus,
           ratingBreakdown(name, rating, type.getDisplayName(), attribute) + bonusText
               + (bySoft ? SKILLSOFT_NO_EDGE : giftText)));
     }
     if (category == KnowledgeSkillCategory.LANGUAGE || isKnowledgeSkillCostDoubled(category)) {
       return Optional.empty();
     }
-    return Optional.of(defaultingPool(type.getDisplayName(), attribute, implantDice, bonusText));
+    return Optional.of(defaultingPool(type.getDisplayName(), attribute, bonus, bonusText));
   }
 
   /**
@@ -2732,9 +2794,10 @@ public class Character {
     int first = getAugmentedAttributeValue(test.getFirst());
     int second = getAugmentedAttributeValue(test.getSecond());
     int shield = shieldPenalty(test.getFirst().isPhysical() || test.getSecond().isPhysical());
-    return dicePool(first + second + shield,
+    Map<String, Integer> gifts = giftDice(null, EnumSet.of(test.getFirst(), test.getSecond()));
+    return dicePool(first + second + sum(gifts) + shield,
         ratingBreakdown(test.getFirst().getDisplayName(), first, test.getSecond().getDisplayName(), second)
-            + shieldText(shield));
+            + giftDiceText(gifts) + shieldText(shield));
   }
 
   /**
@@ -2966,10 +3029,12 @@ public class Character {
     return skill.getRating() + getSkillQualityBonus(skill);
   }
 
-  /** Ziele, unter denen Gaben-Wirkungen eine aktive Fertigkeit treffen: ihr Name und ihre Gruppe. */
+  /** Ziele, unter denen Gaben-Wirkungen eine aktive Fertigkeit treffen: ihr Name, ihre Gruppe und ihre Kategorie. */
   private static @NonNull List<String> skillTargets(@NonNull Skill skill) {
     String group = skill.getGroupName();
-    return group == null ? List.of(skill.getName()) : List.of(skill.getName(), QualityModifier.GROUP_PREFIX + group);
+    String category = QualityModifier.CATEGORY_PREFIX + skill.getCategory().name();
+    return group == null ? List.of(skill.getName(), category)
+        : List.of(skill.getName(), QualityModifier.GROUP_PREFIX + group, category);
   }
 
   /**
@@ -3537,23 +3602,54 @@ public class Character {
   /**
    * Ballistik-Schutz: angelegte Rüstung ({@link Equipment#getArmorBallistic()}) plus Mystischer Panzer (S. 231) plus
    * Implantatpanzerung (Dermalpanzerung, Titan-Kompositknochen S. 388; Orthoskin S. 393) plus Gliedpanzerung
-   * ({@link Implants#getLimbArmor()}, S. 390) plus Panzer eines Critters (S. 340).
+   * ({@link Implants#getLimbArmor()}, S. 390) plus Panzer eines Critters (S. 340) plus natürliche Panzerung aus Gaben,
+   * die wie Dermalpanzerung hinzukommt (Dermalablagerungen, RK S. 118).
    */
   public int getArmorBallistic() {
     return equipment.getArmorBallistic() + adeptPowers.level(AdeptPowerEffect.MYSTIC_ARMOR)
         + implants.level(ImplantEffectType.ARMOR_BALLISTIC) + implants.getLimbArmor()
+        + qualityModifierSum(QualityModifierKind.ARMOR_BALLISTIC)
         + (critter == null ? 0 : critter.getArmorBallistic());
   }
 
   /**
    * Stoß-Schutz: angelegte Rüstung plus Mystischer Panzer plus Implantat- und Gliedpanzerung. Panzer und Implantate
    * werden nicht getragen und zählen deshalb nicht zur Panzerungsbehinderung, die nur getragene Panzerung rechnet
-   * (S. 190).
+   * (S. 190). Natürliche Panzerung aus Gaben (Dermalablagerungen, Borkenhaut, RK S. 118/120) kommt ebenso hinzu.
    */
   public int getArmorImpact() {
     return equipment.getArmorImpact() + adeptPowers.level(AdeptPowerEffect.MYSTIC_ARMOR)
         + implants.level(ImplantEffectType.ARMOR_IMPACT) + implants.getLimbArmor()
+        + qualityModifierSum(QualityModifierKind.ARMOR_IMPACT)
         + (critter == null ? 0 : critter.getArmorImpact());
+  }
+
+  /**
+   * Natürliche Panzerung aus Gaben für den Tooltip des Schutzwerts, z.B. „Gaben: Dermalablagerungen +1/+1;
+   * Hautveränderung (Elefantenhaut) 2/5 wie getragene Panzerung“; Granithaut mit dem Hinweis auf Verstärkten Panzer
+   * (RK S. 120, GRW S. 342). Leer ohne solche Gaben.
+   */
+  public @NonNull String getNaturalArmorNote() {
+    List<String> parts = new ArrayList<>();
+    for (CharacterQuality quality : qualities) {
+      int ballistic = ownModifierSum(quality, QualityModifierKind.ARMOR_BALLISTIC);
+      int impact = ownModifierSum(quality, QualityModifierKind.ARMOR_IMPACT);
+      if (ballistic != 0 || impact != 0) {
+        parts.add("%s %s/%s".formatted(quality.displayName(), Numbers.signed(ballistic), Numbers.signed(impact)));
+      }
+      int skinBallistic = ownModifierSum(quality, QualityModifierKind.SKIN_ARMOR_BALLISTIC);
+      int skinImpact = ownModifierSum(quality, QualityModifierKind.SKIN_ARMOR_IMPACT);
+      if (skinBallistic != 0 || skinImpact != 0) {
+        parts.add("%s %d/%d wie getragene Panzerung%s".formatted(quality.displayName(), skinBallistic, skinImpact,
+            quality.data().bonuses().contains(QualityBonusType.HARDENED_ARMOR) ? ", Verstärkter Panzer (GRW S. 342)" : ""));
+      }
+    }
+    return parts.isEmpty() ? "" : "Gaben: " + String.join("; ", parts);
+  }
+
+  /** Summe der Wirkungen dieser Art einer einzelnen Quality, ohne Ziel. */
+  private static int ownModifierSum(@NonNull CharacterQuality quality, @NonNull QualityModifierKind kind) {
+    return quality.data().modifiers().stream().filter(m -> m.kind() == kind).mapToInt(QualityModifier::value).sum();
   }
 
   // --- Ausrüstung & Nuyen-Budget ---

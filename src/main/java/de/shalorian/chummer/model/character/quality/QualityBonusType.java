@@ -45,5 +45,9 @@ public enum QualityBonusType {
   /** Mafiasoldat (RK S. 106): kostenlose Gruppen-Connection „Verbrechersyndikat“ mit Connection 8 und Loyalität 4. */
   SYNDICATE_CONTACT,
   /** Vendetta (RK S. 115): nur mit einem Feind ab Feindschaftsstufe 4. */
-  REQUIRES_ENEMY
+  REQUIRES_ENEMY,
+  /** Manisch-depressiv (RK S. 112): Würfel je nach Phase ({@link ManicPhase}), die der Spieler einstellt. */
+  MANIC_DEPRESSIVE,
+  /** Natürliche Panzerung gilt als Verstärkter Panzer (Granithaut, RK S. 120, GRW S. 342); nur Hinweis. */
+  HARDENED_ARMOR
 }

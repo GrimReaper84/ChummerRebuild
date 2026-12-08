@@ -36,6 +36,7 @@ import javafx.scene.control.CheckBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.SplitPane;
+import javafx.scene.control.Tooltip;
 import javafx.scene.control.TreeItem;
 import javafx.scene.control.TreeView;
 import javafx.scene.layout.HBox;
@@ -164,6 +165,8 @@ final class ArmorTabBuilder {
     costLabel.getStyleClass().add(STYLE_BP_LABEL);
     Runnable refreshSummary = () -> {
       protectionLabel.setText("Schutz: " + character.getArmorBallistic() + "/" + character.getArmorImpact());
+      String naturalArmor = character.getNaturalArmorNote();
+      protectionLabel.setTooltip(naturalArmor.isEmpty() ? null : new Tooltip(naturalArmor));
       int penalty = character.getEquipment().getArmorEncumbrancePenalty();
       encumbranceLabel.setText(penalty == 0 ? "Keine Behinderung" : "Behinderung: " + Numbers.integer(penalty) + " (GES/REA)");
       setWarnStyle(encumbranceLabel, penalty < 0);

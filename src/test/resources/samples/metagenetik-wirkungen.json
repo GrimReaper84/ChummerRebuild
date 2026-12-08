@@ -1,0 +1,150 @@
+{
+  "name" : "Metagenetik-Wirkungen",
+  "metatype" : "Oni",
+  "critter" : null,
+  "critterPowers" : [ ],
+  "critterWeaknesses" : [ ],
+  "critterSkills" : { },
+  "created" : false,
+  "creationMethod" : "BP",
+  "startKarma" : 0,
+  "nuyenBP" : 10,
+  "qualityDebt" : 0,
+  "physicalDamage" : 0,
+  "stunDamage" : 0,
+  "selectedQualities" : [ {
+    "name" : "Klauen",
+    "gratis" : false,
+    "choice" : ""
+  }, {
+    "name" : "Knochenlanzen",
+    "gratis" : false,
+    "choice" : ""
+  }, {
+    "name" : "Dermalablagerungen",
+    "gratis" : false,
+    "choice" : ""
+  }, {
+    "name" : "Geistige Behinderung 1",
+    "gratis" : false,
+    "choice" : ""
+  }, {
+    "name" : "Manisch-depressiv",
+    "gratis" : false,
+    "choice" : ""
+  } ],
+  "attributes" : {
+    "STR" : 5,
+    "AGI" : 1,
+    "LOG" : 1,
+    "BOD" : 4,
+    "WIL" : 1,
+    "CHA" : 1,
+    "INT" : 1,
+    "REA" : 1
+  },
+  "edge" : 1,
+  "edgeBurned" : 0,
+  "edgeSpent" : 0,
+  "manicPhase" : "MANIC",
+  "magic" : null,
+  "resonance" : null,
+  "skills" : [ {
+    "name" : "Waffenloser Kampf",
+    "rating" : 3,
+    "specialization" : null,
+    "exoticTarget" : null
+  }, {
+    "name" : "Pistolen",
+    "rating" : 3,
+    "specialization" : null,
+    "exoticTarget" : null
+  }, {
+    "name" : "Computer",
+    "rating" : 2,
+    "specialization" : null,
+    "exoticTarget" : null
+  } ],
+  "knowledgeSkills" : [ {
+    "name" : "Japanisch",
+    "category" : "LANGUAGE",
+    "rating" : 0,
+    "nativeLanguage" : true,
+    "specialization" : null
+  } ],
+  "contacts" : [ ],
+  "enemies" : [ ],
+  "decoupledGroups" : [ ],
+  "karmaLog" : [ ],
+  "nuyenLog" : [ ],
+  "biography" : {
+    "alias" : "",
+    "sex" : "",
+    "age" : "",
+    "eyes" : "",
+    "height" : "",
+    "weight" : "",
+    "skin" : "",
+    "hair" : "",
+    "description" : "",
+    "background" : "",
+    "concept" : "",
+    "notes" : "",
+    "playerName" : "",
+    "gameNotes" : "",
+    "portrait" : null
+  },
+  "tradition" : "HERMETIC",
+  "spellNames" : [ ],
+  "complexForms" : [ ],
+  "adeptPowers" : [ ],
+  "adeptMagic" : 0,
+  "initiation" : {
+    "grade" : 0,
+    "techniques" : [ ]
+  },
+  "spirits" : [ ],
+  "gmFreeSpells" : [ ],
+  "cyberware" : [ ],
+  "armor" : [ {
+    "gmFreeNuyen" : 0,
+    "name" : "Gefütterter Mantel",
+    "equipped" : true,
+    "price" : null,
+    "mods" : [ ]
+  } ],
+  "weapons" : [ ],
+  "gear" : [ ],
+  "vehicles" : [ ],
+  "lifestyles" : [ {
+    "name" : "Wohnung",
+    "permanent" : false,
+    "purchasePrice" : 0,
+    "permanentCategories" : { },
+    "gmFreeNuyen" : 0,
+    "level" : "STREET",
+    "months" : 1,
+    "missedMonths" : 0,
+    "debt" : 0,
+    "advanced" : false,
+    "grades" : { },
+    "qualities" : [ ],
+    "roommates" : 0,
+    "gradesBeforeArrears" : null
+  } ],
+  "reputation" : {
+    "streetCredBonus" : 0,
+    "notorietyBonus" : 0,
+    "burnedStreetCred" : 0,
+    "awarenessAdjustment" : 0
+  },
+  "rules" : {
+    "limbArmorAverage" : false,
+    "lateAwakening" : false,
+    "missedLifestylePayments" : false,
+    "decoupleAtCreation" : false,
+    "removeIncludedParts" : false,
+    "freeKnowledgeAtKarmaCreation" : false,
+    "books" : [ "RC" ]
+  }
+}

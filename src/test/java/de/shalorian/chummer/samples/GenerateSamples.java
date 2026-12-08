@@ -2,6 +2,8 @@ package de.shalorian.chummer.samples;
 
 import de.shalorian.chummer.model.character.Character;
 import de.shalorian.chummer.model.character.Contact;
+import de.shalorian.chummer.model.character.armor.Armor;
+import de.shalorian.chummer.model.character.armor.ArmorDataLoader;
 import de.shalorian.chummer.model.character.contact.ContactKind;
 import de.shalorian.chummer.model.character.creation.CreationMethod;
 import de.shalorian.chummer.model.character.lifestyle.Lifestyle;
@@ -24,6 +26,7 @@ import de.shalorian.chummer.model.character.gear.Gear;
 import de.shalorian.chummer.model.character.gear.GearDataLoader;
 import de.shalorian.chummer.model.character.initiation.TechniqueDataLoader;
 import de.shalorian.chummer.model.character.option.RuleOptions;
+import de.shalorian.chummer.model.character.quality.ManicPhase;
 import de.shalorian.chummer.model.character.quality.QualityDataLoader;
 import de.shalorian.chummer.model.character.skill.KnowledgeSkillCategory;
 import de.shalorian.chummer.model.character.spirit.Spirit;
@@ -86,6 +89,7 @@ public final class GenerateSamples {
     samples.put("lebensstil-erweitert", advancedLifestyle());
     samples.put("zwei-lebensstile", twoLifestyles());
     samples.put("karma-erschaffung", karmaCreation());
+    samples.put("metagenetik-wirkungen", metageneticEffects());
     return samples;
   }
 
@@ -337,6 +341,29 @@ public final class GenerateSamples {
     c.getContacts().getLast().setConnection(3);
     c.getContacts().getLast().setLoyalty(2);
     c.setNuyenBP(40);
+    return c;
+  }
+
+  /**
+   * Gaben-Wirkungen (RK S. 110–127, ADR-080): Oni mit Klauen, Knochenlanzen und Dermalablagerungen unter einem
+   * Gefütterten Mantel, dazu Geistige Behinderung 1 und Manisch-depressiv in der manischen Phase, damit Waffen, Schutz und
+   * Würfelmali prüfbar sind.
+   */
+  private static Character metageneticEffects() {
+    Character c = new Character("Metagenetik-Wirkungen", MetatypeDataLoader.find("Oni"));
+    c.getRuleOptions().setBookEnabled("RC", true);
+    for (String name : List.of("Klauen", "Knochenlanzen", "Dermalablagerungen", "Geistige Behinderung 1",
+        "Manisch-depressiv")) {
+      c.addQuality(Objects.requireNonNull(QualityDataLoader.findByName(name), name), false);
+    }
+    c.setManicPhase(ManicPhase.MANIC);
+    c.getAttribute(AttributeType.STR).setValue(5);
+    c.getEquipment().addArmor(new Armor(Objects.requireNonNull(ArmorDataLoader.findByName("Gefütterter Mantel"))));
+    Objects.requireNonNull(c.getSkill("Waffenloser Kampf")).setRating(3);
+    Objects.requireNonNull(c.getSkill("Pistolen")).setRating(3);
+    Objects.requireNonNull(c.getSkill("Computer")).setRating(2);
+    c.setNativeLanguage("Japanisch");
+    c.setNuyenBP(10);
     return c;
   }
 

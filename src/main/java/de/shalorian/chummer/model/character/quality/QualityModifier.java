@@ -19,4 +19,7 @@ public record QualityModifier(@NonNull QualityModifierKind kind, @NonNull String
 
   /** Präfix für Ziele, die alle Fertigkeiten einer Gruppe meinen, z.B. {@code group:Natur}. */
   public static final String GROUP_PREFIX = "group:";
+
+  /** Präfix für Ziele, die alle Fertigkeiten einer {@code SkillCategory} meinen, z.B. {@code category:COMBAT}. */
+  public static final String CATEGORY_PREFIX = "category:";
 }

@@ -678,6 +678,33 @@ erweiterbar. Nutzerentscheidungen 2026-11-29, `docs/plaene/archiv/rk_paket2_meta
 **Warum:** Letzter Baustein der Charaktererschaffung aus dem Runner-Kompendium; Release 1.1 erst mit vollständigem RK
 (Nutzerentscheidung 2026-12-07). Entscheidungen 2026-12-07, `docs/plaene/archiv/karma_erschaffung_plan.md`.
 
+### ADR-080: Gaben-Wirkungen des Runner-Kompendiums (2026-12-08)
+- **Natürliche Panzerung:** Dermalablagerungen (1/1) und Borkenhaut (Stoß +2) kommen wie Dermalpanzerung zur
+  Panzerung hinzu (`ARMOR_BALLISTIC`/`ARMOR_IMPACT`). Elefantenhaut (2/5) und Granithaut (3/3) zählen wie ein weiteres
+  angelegtes Rüstungsteil (`SKIN_ARMOR_*`): je Ballistik und Stoß gilt der höhere Wert (GRW S. 190), und ihre Werte
+  zählen zur Behinderung (RK S. 120). Der Tooltip des Schutzwerts nennt die Gaben, bei Granithaut (`<hardenedarmor/>`)
+  mit dem Hinweis auf Verstärkten Panzer (GRW S. 342).
+- **Natürliche Waffen:** Fangzähne, Klauen, Hauer, Greifvogelschnabel (Waffenlos), Stachelschwanz, Hörner, Stacheln
+  (Exotische Nahkampfwaffe) und Spucken (Exotische Fernkampfwaffe, Säure) stehen als nicht kaufbare RK-Einträge in
+  `weapons.xml`; die Gabe verweist mit `NATURAL_WEAPON` darauf. Sie erscheinen wie Implantatwaffen im Waffen-Tab und
+  im Bogen (`Equipment.getNaturalWeapons`, alle Waffen außer dem Grundangriff über `getAllWeapons`). Der Schadenscode
+  kennt dafür `(STR÷2−N)`. Spucken lädt keine Munition und geht gegen Stoßpanzerung. Der Rüssel bleibt Hinweis.
+- **Reichweite und Schaden:** `REACH` ändert die Reichweite aller Nahkampfangriffe (Verlängerte Gliedmaßen +1, Kurze
+  Arme −1); `UNARMED_DAMAGE` erhöht wie Kritischer Schlag jeden waffenlosen Angriff, auch natürliche Waffen dieser
+  Kategorie (Knochenlanzen +2, Dornen +1). Die Waffen-Hinweise nennen die Gaben.
+- **Dauerhafte Würfelmali:** `TEST_DICE` zielt auf Attribute und wirkt auf Fertigkeits- (verbundenes Attribut), Wissens-
+  und Attributproben; eine Gabe zählt je Probe nur einmal (Geistige Behinderung, Progerie, Fettsucht, Dornen).
+  „Körperliche Probe“ heißt wie beim Schild: Probe mit einem körperlichen Attribut. `SKILL_DICE` kennt zusätzlich
+  `category:<SkillCategory>` (Zyklopenauge, Missbildungen); Computer-Analphabet trifft die Gruppen Elektronik und
+  Cracken. Die Aufschlüsselung trennt Boni und Mali der Gaben.
+- **Manisch-depressiv:** Die Phase (stabil, manisch, depressiv, `ManicPhase`) stellt der Spieler im Status-Panel ein;
+  sie wird gespeichert (`manicPhase`, Standard stabil) und wirkt nur mit dem Handicap.
+- **Nicht umgesetzt:** situative Mali (Drachen-/Walhaut, Grabklauen, Kurze Arme außerhalb des Kampfs, elektrische
+  Geräte bei Computer-Analphabet) bleiben Kurzwirkung; ebenso Mindestwurf-Änderungen und Mali für andere.
+
+**Warum:** Teil des vollständigen Runner-Kompendiums für Release 1.1 (Nutzerentscheidung 2026-12-07). Entscheidungen
+2026-12-07/08, `docs/plaene/archiv/rk_gaben_wirkungen_plan.md`.
+
 ## Architektur und Code
 
 ### ADR-010: Ein Top-Level-Typ pro Datei (2026-08-06)

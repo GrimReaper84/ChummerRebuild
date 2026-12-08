@@ -18,6 +18,8 @@ import de.shalorian.chummer.model.character.attribute.AttributeType;
 import de.shalorian.chummer.model.character.attribute.SpecialAttribute;
 import de.shalorian.chummer.model.character.condition.AttributeTest;
 import de.shalorian.chummer.model.character.gear.Gear;
+import de.shalorian.chummer.model.character.quality.ManicPhase;
+import de.shalorian.chummer.model.character.quality.QualityBonusType;
 import de.shalorian.chummer.model.character.situation.SituationalPool;
 import de.shalorian.chummer.model.character.skill.DicePool;
 import de.shalorian.chummer.utils.Numbers;
@@ -33,6 +35,8 @@ import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.ToggleButton;
+import javafx.scene.control.ToggleGroup;
 import javafx.scene.control.Tooltip;
 import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.FlowPane;
@@ -75,6 +79,9 @@ public final class StatusOverviewBuilder {
     root.getChildren().addAll(header(character), initiative(character, onDamageChanged), conditionMonitor(character, onDamageChanged),
         protectionAndEssence(character), specialAttributes(character, services, onDamageChanged));
     root.getChildren().add(attributeTests(character));
+    if (character.hasQualityBonus(QualityBonusType.MANIC_DEPRESSIVE)) {
+      root.getChildren().add(manicPhase(character, onDamageChanged));
+    }
     List<SituationalPool> pools = character.getSituationalPools();
     if (!pools.isEmpty()) {
       root.getChildren().add(situationalPools(pools));
@@ -104,6 +111,32 @@ public final class StatusOverviewBuilder {
           "%s (GRW S. %d)".formatted(pool.breakdown(), test.getPage())));
     }
     return card(titled("ATTRIBUTPROBEN", rows));
+  }
+
+  /**
+   * Phase von Manisch-depressiv (RK S. 112) als Umschalter stabil/manisch/depressiv; ein Wechsel baut alle Pools neu
+   * auf.
+   */
+  private static @NonNull Node manicPhase(@NonNull Character c, @NonNull Runnable onChanged) {
+    ToggleGroup group = new ToggleGroup();
+    HBox buttons = new HBox(4);
+    for (ManicPhase phase : ManicPhase.values()) {
+      ToggleButton button = new ToggleButton(phase.getDisplayName());
+      button.getStyleClass().add("toggle-button");
+      button.setToggleGroup(group);
+      button.setSelected(phase == c.getManicPhase());
+      button.setTooltip(new Tooltip("RK S. 112: Die Spielleitung würfelt die Phase täglich mit 1W6 aus"));
+      button.setOnAction(_ -> {
+        if (!button.isSelected()) {
+          button.setSelected(true);
+          return;
+        }
+        c.setManicPhase(phase);
+        onChanged.run();
+      });
+      buttons.getChildren().add(button);
+    }
+    return card(titled("MANISCH-DEPRESSIV", buttons));
   }
 
   private static @NonNull Node header(@NonNull Character c) {

@@ -28,7 +28,9 @@ import de.shalorian.chummer.model.character.weapon.Weapon;
 import de.shalorian.chummer.model.character.weapon.WeaponCategory;
 import de.shalorian.chummer.model.character.weapon.WeaponData;
 import de.shalorian.chummer.model.character.weapon.WeaponDataLoader;
+import de.shalorian.chummer.model.character.quality.CharacterQuality;
 import de.shalorian.chummer.model.character.quality.QualityModifierKind;
+import de.shalorian.chummer.utils.Numbers;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -66,6 +68,8 @@ public class Equipment {
   private static final String ARMOR_WEAPON_SOURCE = "aus Rüstung";
   /** Herkunft der Waffen aus Implantaten im Waffenbereich. */
   private static final String IMPLANT_WEAPON_SOURCE = "Implantat";
+  /** Herkunft natürlicher Waffen, gefolgt vom Namen der Gabe. */
+  private static final String NATURAL_WEAPON_SOURCE = "Gabe ";
   /** Katalogname des waffenlosen Grundangriffs (GRW S. 188). */
   private static final String UNARMED_ATTACK = "Waffenloser Angriff";
 
@@ -74,6 +78,8 @@ public class Equipment {
   private static final String FULL_AUTO = "AM";
   /** Panzerung gegen Standardmunition (S. 369). */
   private static final String STANDARD_ARMOR_TYPE = "Ballistisch";
+  /** Panzerung gegen Säure aus natürlichen Fernkampfwaffen (Ätzender Speichel, RK S. 118). */
+  private static final String IMPACT_ARMOR_TYPE = "Stoß";
   /** Grundpreis beim Verkauf in Prozent des Originalpreises (GRW S. 358). */
   public static final int SALE_PERCENT = 30;
   /** Smartlink mit Smartgun-Waffe (GRW S. 180). */
@@ -287,21 +293,22 @@ public class Equipment {
    * Ballistik-Schutzwert der angelegten Rüstung. SR4-Grundregelwerk S. 190: Bei mehreren Panzerungen
    * zählt je Ballistik und Stoß nur der höchste Wert; Helme und Schilde geben einen Bonus, der laut
    * S. 372 ihrer Stufe entspricht. Also höchstes angelegtes Panzerungsteil + Summe aller angelegten Helm-/Schild-Boni.
+   * Eine Haut wie Elefanten- oder Granithaut (RK S. 120) zählt dabei wie ein weiteres angelegtes Teil.
    */
   public int getArmorBallistic() {
-    return protectionValue(Armor::getBallistic);
+    return protectionValue(Armor::getBallistic, owner.qualityModifierSum(QualityModifierKind.SKIN_ARMOR_BALLISTIC));
   }
 
   /** Stoß-Schutzwert der angelegten Rüstung, Regel wie {@link #getArmorBallistic()}. */
   public int getArmorImpact() {
-    return protectionValue(Armor::getImpact);
+    return protectionValue(Armor::getImpact, owner.qualityModifierSum(QualityModifierKind.SKIN_ARMOR_IMPACT));
   }
 
-  private int protectionValue(@NonNull ToIntFunction<Armor> value) {
-    int highest = equippedArmor()
+  private int protectionValue(@NonNull ToIntFunction<Armor> value, int skin) {
+    int highest = Math.max(skin, equippedArmor()
         .filter(a -> !a.getData().category().isBonus())
         .mapToInt(value)
-        .max().orElse(0);
+        .max().orElse(0));
     int bonus = equippedArmor()
         .filter(a -> a.getData().category().isBonus())
         .mapToInt(value)
@@ -389,6 +396,34 @@ public class Equipment {
     return weapons;
   }
 
+  /**
+   * Alle Waffen des Charakters außer dem waffenlosen Grundangriff: gekaufte, aus angelegter Rüstung, aus Implantaten
+   * und aus Gaben. Die nicht gekauften sind bei jedem Aufruf neue Instanzen.
+   */
+  public @NonNull List<Weapon> getAllWeapons() {
+    List<Weapon> all = new ArrayList<>(weapons);
+    all.addAll(getArmorWeapons());
+    all.addAll(getImplantWeapons());
+    all.addAll(getNaturalWeapons());
+    return all;
+  }
+
+  /**
+   * Natürliche Waffen aus Gaben (RK S. 118–123), z.B. Klauen oder Spitze Hörner: Sie werden nicht gekauft, erscheinen
+   * solange der Charakter die Gabe hat und nutzen seine Stärke. Jeder Aufruf liefert neue Instanzen.
+   */
+  public @NonNull List<Weapon> getNaturalWeapons() {
+    List<Weapon> weapons = new ArrayList<>();
+    for (CharacterQuality quality : owner.getQualities()) {
+      quality.data().modifiers().stream()
+          .filter(m -> m.kind() == QualityModifierKind.NATURAL_WEAPON)
+          .map(m -> WeaponDataLoader.findByName(m.target()))
+          .filter(Objects::nonNull)
+          .forEach(data -> weapons.add(new Weapon(data, NATURAL_WEAPON_SOURCE + quality.displayName(), null)));
+    }
+    return weapons;
+  }
+
   private static void addImplantWeapon(@NonNull List<Weapon> weapons, @NonNull Cyberware implant,
       @NonNull String source, @Nullable Integer strength) {
     String name = implant.getData().weapon();
@@ -408,16 +443,18 @@ public class Equipment {
    *
    * <p>Helme und Schilde zählen in die Summe mit (Nutzerentscheidung, wie im C#-Original; GRW S. 372
    * verweist bei ihnen ausdrücklich auf die Panzerungsbehinderung). Grundlage ist die verstärkte
-   * Konstitution ({@link Character#getAugmentedAttributeValue}); Mystischer Panzer zählt nicht mit.
+   * Konstitution ({@link Character#getAugmentedAttributeValue}); Mystischer Panzer zählt nicht mit. Elefanten- und
+   * Granithaut zählen wie getragene Panzerung mit (RK S. 120), Dermalablagerungen und Borkenhaut nicht.
    */
   public int getArmorEncumbrancePenalty() {
     int limit = owner.getAugmentedAttributeValue(AttributeType.BOD) * ARMOR_ENCUMBRANCE_BOD_MULTIPLIER;
-    return -(encumbranceSteps(Armor::getBallistic, limit)
-        + encumbranceSteps(Armor::getImpact, limit));
+    return -(encumbranceSteps(Armor::getBallistic, owner.qualityModifierSum(QualityModifierKind.SKIN_ARMOR_BALLISTIC),
+        limit)
+        + encumbranceSteps(Armor::getImpact, owner.qualityModifierSum(QualityModifierKind.SKIN_ARMOR_IMPACT), limit));
   }
 
-  private int encumbranceSteps(@NonNull ToIntFunction<Armor> value, int limit) {
-    int total = equippedArmor().mapToInt(value).sum();
+  private int encumbranceSteps(@NonNull ToIntFunction<Armor> value, int skin, int limit) {
+    int total = skin + equippedArmor().mapToInt(value).sum();
     int excess = Math.max(0, total - limit);
     return (excess + ARMOR_ENCUMBRANCE_POINTS_PER_PENALTY - 1) / ARMOR_ENCUMBRANCE_POINTS_PER_PENALTY;
   }
@@ -517,7 +554,8 @@ public class Equipment {
 
   /**
    * Schaden der Waffe für diesen Charakter (GRW S. 188: halbe Stärke aufgerundet plus Waffenmodifikator;
-   * beim Bogen nach Mindeststärke). Grundlage ist die wirksame Stärke ({@link
+   * beim Bogen nach Mindeststärke). Waffenlose Angriffe, auch natürliche Waffen wie Klauen, erhöhen Kritischer Schlag
+   * (GRW S. 231) und die Gaben Knochenlanzen und Dornen (RK S. 121/124). Grundlage ist die wirksame Stärke ({@link
    * Character#getAugmentedAttributeValue(AttributeType)}), die derzeit der investierten entspricht,
    * da es noch keine Stärkemodifikatoren gibt.
    */
@@ -527,13 +565,28 @@ public class Equipment {
     if (effect != null) {
       damage = effect.applyToDamage(damage);
     }
-    int strike = owner.getAdeptPowers().level(AdeptPowerEffect.CRITICAL_STRIKE);
+    int strike = owner.getAdeptPowers().level(AdeptPowerEffect.CRITICAL_STRIKE)
+        + owner.qualityModifierSum(QualityModifierKind.UNARMED_DAMAGE);
     if (strike == 0 || weapon.getData().category() != WeaponCategory.UNARMED) {
       return damage;
     }
-    // Kritischer Schlag (GRW S. 231): je Stufe +1 Schaden waffenlos
+    // Kritischer Schlag (GRW S. 231): je Stufe +1 Schaden waffenlos; ebenso Knochenlanzen und Dornen (RK S. 121/124)
     Matcher m = LEADING_NUMBER.matcher(damage);
     return m.matches() ? (Integer.parseInt(m.group(1)) + strike) + m.group(2) : damage + " +" + strike;
+  }
+
+  /**
+   * Reichweite der Waffe für diesen Charakter: der Tabellenwert („–“ = 0), bei Nahkampfwaffen verändert durch Gaben wie
+   * Verlängerte Gliedmaßen (+1, RK S. 123) und Kurze Arme (−1, RK S. 126). Bei Fernkampfwaffen unverändert.
+   */
+  public @NonNull String getWeaponReachText(@NonNull Weapon weapon) {
+    String reach = weapon.getData().reach();
+    int modifier = owner.qualityModifierSum(QualityModifierKind.REACH);
+    if (modifier == 0 || !weapon.getData().category().isMelee()) {
+      return reach;
+    }
+    int total = (reach.isEmpty() || reach.equals(Numbers.NO_VALUE) ? 0 : Numbers.parseInteger(reach)) + modifier;
+    return total == 0 ? Numbers.NO_VALUE : Numbers.integer(total);
   }
 
   /**
@@ -564,6 +617,14 @@ public class Equipment {
     if (ammo != null && ammo.getName().equals(TRACER_ROUNDS)) {
       hints.add("Leuchtspur: Salven +1/+2/+3, nicht zusammen mit Smartlink oder Lasermarkierer (GRW S. 180, 369)");
     }
+    List<String> reachGifts = owner.qualityModifierNames(QualityModifierKind.REACH, List.of(""));
+    if (weapon.getData().category().isMelee() && !reachGifts.isEmpty()) {
+      hints.add("Reichweite mit Gaben: " + String.join(", ", reachGifts));
+    }
+    List<String> damageGifts = owner.qualityModifierNames(QualityModifierKind.UNARMED_DAMAGE, List.of(""));
+    if (weapon.getData().category() == WeaponCategory.UNARMED && !damageGifts.isEmpty()) {
+      hints.add("Schaden mit Gaben: " + String.join(", ", damageGifts));
+    }
     return hints;
   }
 
@@ -573,7 +634,7 @@ public class Equipment {
    */
   public @NonNull List<Gear> getAmmoCandidates(@NonNull Weapon weapon) {
     WeaponData data = weapon.getData();
-    if (!data.category().usesAmmunition()) {
+    if (!data.category().usesAmmunition() || data.builtIn()) {
       return List.of();
     }
     return gear.stream()
@@ -603,10 +664,17 @@ public class Equipment {
     return stack != null && getAmmoCandidates(weapon).stream().anyMatch(g -> g == stack) ? stack : null;
   }
 
-  /** Panzerung, gegen die die Waffe mit ihrer Munition geht (S. 369), leer bei Waffen ohne Munition. */
+  /**
+   * Panzerung, gegen die die Waffe mit ihrer Munition geht (S. 369), leer bei Waffen ohne Munition. Nicht kaufbare
+   * Fernkampfwaffen laden keine Munition; die einzige ist Spucken (Ätzender Speichel), deren Säure gegen die halbe
+   * Stoßpanzerung geht (RK S. 118).
+   */
   public @NonNull String getWeaponArmorType(@NonNull Weapon weapon) {
     if (!weapon.getData().category().usesAmmunition()) {
       return "";
+    }
+    if (weapon.getData().builtIn()) {
+      return IMPACT_ARMOR_TYPE;
     }
     AmmoEffect effect = loadedAmmoEffect(weapon);
     return effect == null ? STANDARD_ARMOR_TYPE : effect.armorType();

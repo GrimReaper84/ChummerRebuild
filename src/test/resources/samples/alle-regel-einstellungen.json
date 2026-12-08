@@ -50,6 +50,7 @@
   "edge" : 4,
   "edgeBurned" : 0,
   "edgeSpent" : 0,
+  "manicPhase" : "STABLE",
   "magic" : null,
   "resonance" : null,
   "skills" : [ {

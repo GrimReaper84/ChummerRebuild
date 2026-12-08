@@ -124,8 +124,8 @@
 | RK Paket 3: Wechselbälger, Ruhende Metagene, Drakes, Latente Dracomorphose (S. 77–81) | ✅ | **2026-11-29** (ADR-075): Wechselbalg-Rahmen außerhalb der 35 GP mit Pflicht beim Abschluss, zulässige GRW-/RK-Einträge (S. 117); Drake außerhalb der 35 GP, Magie 1, Askennen/Astralkampf, ohne Tradition keine Initiation und Foki, Werte der Drake-Gestalt als Hinweis |
 | RK: SURGE und Dracomorphose im Spiel | ❌ | Von Hand im Spielleiter-Modus (Nutzerentscheidung) |
 | RK Paket 2: metagenetische Gaben/Handicaps (S. 118–127) | ✅ | **2026-11-29** (ADR-074): 47 + 26 mit Stufen/Varianten, Wählbarkeit und Karma-Sperre, Attributgrenzen, Neotenie, Würfel, Bewegung, Lebensstilkosten |
-| RK: natürliche Panzerung, natürliche Waffen, Reichweite aus Gaben | ❌ | Nur Kurzwirkung, eigenes Paket |
-| RK: Würfelmali auf Attributproben bzw. Probenarten (Geistige Behinderung, Manisch-depressiv, Computer-Analphabet …) | ❌ | Nur Kurzwirkung; bräuchte eine eigene Wirkungsart |
+| RK: natürliche Panzerung, natürliche Waffen, Reichweite aus Gaben | ✅ | **2026-12-08** (ADR-080): Dermalablagerungen/Borkenhaut additiv, Elefanten-/Granithaut wie Rüstungsteil mit Behinderung; 8 natürliche Waffen; Reichweite und waffenloser Schaden aus Gaben |
+| RK: Würfelmali auf Attributproben bzw. Probenarten (Geistige Behinderung, Manisch-depressiv, Computer-Analphabet …) | ✅ | **2026-12-08** (ADR-080): dauerhafte Mali in Fertigkeits-, Wissens- und Attributproben (je Gabe einmal); Phase von Manisch-depressiv im Status-Panel; situative Mali bleiben Hinweis |
 
 ---
 
@@ -459,9 +459,9 @@ README-Roadmap sind erledigt; es folgten (Stand: mit Release 1.0.0 abgeschlossen
 ADR-043). Punkt 15 (Drogen, Toxine, Granaten) bleibt optional offen.
 
 **Version 1.1 (in Arbeit):** Fertigkeiten-Tab (ADR-072) und das Runner-Kompendium als erster Zusatzband: Pakete 1–4,
-5a/5b und die Karma-Erschaffung fertig (ADR-073 bis ADR-079). Das Release wartet, bis das Runner-Kompendium
+5a/5b, die Karma-Erschaffung und die Gaben-Wirkungen fertig (ADR-073 bis ADR-080). Das Release wartet, bis das Runner-Kompendium
 vollständig umgesetzt ist (Nutzerentscheidung 2026-12-07). Vor dem Tag `v1.1.0`: Version in `gradle.properties`
-hochsetzen, `docs/beta_checkliste.md` (Abschnitte 4a–4g) durchklicken.
+hochsetzen, `docs/beta_checkliste.md` (Abschnitte 4a–4h) durchklicken.
 
 **Danach (zurückgestellt, Reihenfolge offen):** Fahrzeugkampf-Manöver (Abschnitt 14), Zubehör an
 Fahrzeugwaffen, Lagerorte und Eigennamen für Ausrüstung, Waffen, Rüstung und Fahrzeuge (Abschnitte 13/14),
@@ -474,13 +474,13 @@ Regelwerk-Auswahl (ADR-061; Kandidaten: Waffenmodifikationen, Lebensstil-Ausbaus
   2. Straßenmagie (Traditionen, Mentorgeister, Metamagie, Geasa), 3. Arsenal 2070 (Waffen, Ausrüstung,
   Modifikationen), 4. Vernetzt (Matrix, Echos, Sprites; rückt vor, sobald jemand Hacker spielt), 5. Bodytech; danach
   Parazoologie (mehr Critter in der Vorlagenliste), Fronteinsatz, Parabotanik. Quellen sind die deutschen Ausgaben.
-- **Runner-Kompendium (Stand 2026-12-07, Pakete 1–5b und Karma-Erschaffung fertig, ADR-073 bis ADR-079):** Inventar in `docs/analysen/runners_kompendium_inventar.md` (lokal), Text per
+- **Runner-Kompendium (Stand 2026-12-08, Pakete 1–5b, Karma-Erschaffung und Gaben-Wirkungen fertig, ADR-073 bis ADR-080):** Inventar in `docs/analysen/runners_kompendium_inventar.md` (lokal), Text per
   eigener OCR in `docs/rulebooks/runners_kompendium*.txt`, PDF-Seite = Buchseite. Kürzel `RC`. Pakete in dieser
   Reihenfolge: 1. `books.xml`-Eintrag + allgemeine Gaben/Handicaps, 2. Metavarianten mit metagenetischen
   Gaben/Handicaps (holt ADR-047 für RK-Charaktere zurück), 3. Wechselbälger und Drakes, 4. Connections (Gruppen,
   virtuelle Connections, Feinde), 5. erweiterter Lebensstil (je Charakter wählbar neben dem GRW-Lebensstil); die
   Kleinausrüstung jederzeit. Die 35-GP-Grenze gilt für die RK-Sonderfälle nicht (Buchregel). Karma-Erschaffung
-  umgesetzt (ADR-079).
+  umgesetzt (ADR-079), Gaben-Wirkungen (ADR-080); offen für 1.1: Rest der Lebensstil-Regeln (S. 166–168).
   - **Zurückgestellt, nicht vergessen:** *Sonderrassen* (MMVV-Infizierte, intelligente Critter, Gestaltwandler, KIs,
     Freie Geister; brauchen Straßenmagie, BodyTech bzw. Vernetzt), *Optionalregeln* (Prioritätensystem, Verhaltenskodex
     S. 105, Infizierten-Varianten, Chromcritter, Gestaltwandler-Varianten, Connection-Kästen S. 134–141, Systeme

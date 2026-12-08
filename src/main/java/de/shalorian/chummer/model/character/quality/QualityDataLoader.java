@@ -144,7 +144,9 @@ public class QualityDataLoader {
       Map.entry("adeptpowers", QualityBonusType.ADEPT_POWERS),
       Map.entry("outsidequalitylimit", QualityBonusType.OUTSIDE_QUALITY_LIMIT),
       Map.entry("syndicatecontact", QualityBonusType.SYNDICATE_CONTACT),
-      Map.entry("requiresenemy", QualityBonusType.REQUIRES_ENEMY));
+      Map.entry("requiresenemy", QualityBonusType.REQUIRES_ENEMY),
+      Map.entry("manicdepressive", QualityBonusType.MANIC_DEPRESSIVE),
+      Map.entry("hardenedarmor", QualityBonusType.HARDENED_ARMOR));
 
   private static final String MODIFIER_TAG = "modifier";
 

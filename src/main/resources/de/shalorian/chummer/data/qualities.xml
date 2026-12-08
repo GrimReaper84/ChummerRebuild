@@ -16,7 +16,10 @@
     <syndicatecontact/> in <bonus>: kostenlose Gruppen-Connection „Verbrechersyndikat“ 8/4 (Mafiasoldat, RK S. 106);
     <requiresenemy/>: nur mit einem Feind ab Feindschaftsstufe 4 (Vendetta, RK S. 115).
     <modifier kind=".." target=".." value=".."/> in <bonus>: Wirkung mit Ziel und Zahl (QualityModifierKind), Ziel
-    "select" = Auswahl beim Kauf, "group:<Gruppe>" = alle Fertigkeiten der Gruppe.
+    "select" = Auswahl beim Kauf, "group:<Gruppe>" = alle Fertigkeiten der Gruppe, "category:<SkillCategory>" = alle
+    Fertigkeiten der Kategorie; test_dice zielt auf Attribute (AttributeType) und zählt je Gabe und Probe einmal.
+    <manicdepressive/> in <bonus>: Würfel je nach eingestellter Phase (Manisch-depressiv, RK S. 112).
+    <hardenedarmor/> in <bonus>: natürliche Panzerung gilt als Verstärkter Panzer (Granithaut, GRW S. 342), Hinweis.
     <metageneticOption/> Gabe bzw. Handicap, die bei einem Wechselbalg in den Rahmen der metagenetischen GP zählen darf
     (RK S. 117).
     Runner-Kompendium (RC): Seiten des RK, Einträge am Seitenbild S. 102-116 und der Übersicht S. 129 geprüft.
@@ -1490,7 +1493,7 @@
         <source>RC</source>
         <page>110</page>
         <note>−2 auf alle Proben mit Computern, Elektronik oder Matrix.</note>
-        <bonus/>
+        <bonus><modifier kind="skill_dice" target="group:Elektronik" value="-2"/><modifier kind="skill_dice" target="group:Cracken" value="-2"/></bonus>
     </quality>
     <quality>
         <name>Cortexbombe</name>
@@ -1590,7 +1593,7 @@
         <level>1</level>
         <note>−1 auf alle Proben mit Logik oder Willenskraft.</note>
         <group>Geistige Behinderung</group>
-        <bonus/>
+        <bonus><modifier kind="test_dice" target="LOG" value="-1"/><modifier kind="test_dice" target="WIL" value="-1"/></bonus>
     </quality>
     <quality>
         <name>Geistige Behinderung 2</name>
@@ -1601,7 +1604,7 @@
         <level>2</level>
         <note>−2 auf alle Proben mit Logik oder Willenskraft.</note>
         <group>Geistige Behinderung</group>
-        <bonus/>
+        <bonus><modifier kind="test_dice" target="LOG" value="-2"/><modifier kind="test_dice" target="WIL" value="-2"/></bonus>
     </quality>
     <quality>
         <name>Geistige Behinderung 3</name>
@@ -1612,7 +1615,7 @@
         <level>3</level>
         <note>−3 auf alle Proben mit Logik oder Willenskraft.</note>
         <group>Geistige Behinderung</group>
-        <bonus/>
+        <bonus><modifier kind="test_dice" target="LOG" value="-3"/><modifier kind="test_dice" target="WIL" value="-3"/></bonus>
     </quality>
     <quality>
         <name>Gesucht</name>
@@ -1658,7 +1661,7 @@
         <source>RC</source>
         <page>112</page>
         <note>Täglich 1W6: manisch (+1 GES/REA, −2 LOG/INT), stabil oder depressiv (−2 auf GES, REA, LOG, INT).</note>
-        <bonus/>
+        <bonus><manicdepressive/></bonus>
     </quality>
     <quality>
         <name>Markenzeichen</name>
@@ -2178,7 +2181,7 @@
         <page>118</page>
         <note>Spucken mit Exotische Fernkampfwaffe: Spucken + Geschicklichkeit, Reichweite KON Meter, Säureschaden 4 gegen halbe Stoßpanzerung; einmal je Kampf.</note>
         <metagenetic/>
-        <bonus/>
+        <bonus><modifier kind="natural_weapon" target="Spucken" value="1"/></bonus>
     </quality>
     <quality>
         <name>Beuteltiertasche</name>
@@ -2218,7 +2221,7 @@
         <page>118</page>
         <note>Natürliche Panzerung 1/1, kumulativ mit getragener Panzerung.</note>
         <metagenetic/>
-        <bonus/>
+        <bonus><modifier kind="armor_ballistic" value="1"/><modifier kind="armor_impact" value="1"/></bonus>
     </quality>
     <quality>
         <name>Elektrosinn</name>
@@ -2260,7 +2263,7 @@
         <page>119</page>
         <note>Biss mit Waffenloser Kampf, Reichweite −1, Schaden (STR/2 − 1)K; nicht mit Reißzahnimplantaten.</note>
         <metagenetic/>
-        <bonus/>
+        <bonus><modifier kind="natural_weapon" target="Fangzähne" value="1"/></bonus>
     </quality>
     <quality>
         <name>Froschzunge</name>
@@ -2318,7 +2321,7 @@
         <group>Funktionaler Schwanz</group>
         <excludes><quality>Stummelschwanz</quality></excludes>
         <metagenetic/>
-        <bonus/>
+        <bonus><modifier kind="natural_weapon" target="Stachelschwanz" value="1"/></bonus>
     </quality>
     <quality>
         <name>Geckohände</name>
@@ -2359,7 +2362,7 @@
         <note>+2 Stoßpanzerung, kumulativ mit getragener Panzerung. Nicht mit anderen Hautmodifikationen.</note>
         <group>Hautveränderung</group>
         <metagenetic/>
-        <bonus/>
+        <bonus><modifier kind="armor_impact" value="2"/></bonus>
     </quality>
     <quality>
         <name>Hautveränderung (Drachenhaut)</name>
@@ -2381,7 +2384,7 @@
         <note>Natürliche Panzerung 2/5, nicht mit getragener Panzerung, zählt zur Behinderung. Nicht mit anderen Hautmodifikationen.</note>
         <group>Hautveränderung</group>
         <metagenetic/>
-        <bonus/>
+        <bonus><modifier kind="skin_armor_ballistic" value="2"/><modifier kind="skin_armor_impact" value="5"/></bonus>
     </quality>
     <quality>
         <name>Hautveränderung (Granithaut)</name>
@@ -2392,7 +2395,7 @@
         <note>Natürliche Panzerung 3/3 (verstärkter Panzer), nicht mit getragener Panzerung, zählt zur Behinderung. Nicht mit anderen Hautmodifikationen.</note>
         <group>Hautveränderung</group>
         <metagenetic/>
-        <bonus/>
+        <bonus><modifier kind="skin_armor_ballistic" value="3"/><modifier kind="skin_armor_impact" value="3"/><hardenedarmor/></bonus>
     </quality>
     <quality>
         <name>Hautveränderung (Walhaut)</name>
@@ -2454,7 +2457,7 @@
         <note>Klauen für Waffenlosen Kampf, Schaden (STR/2)K; Grabklauen −1 im Nahkampf, +2 beim Graben. Nicht mit Cyberwaffen oder Cybergliedmaßen.</note>
         <group>Klauen</group>
         <metagenetic/>
-        <bonus/>
+        <bonus><modifier kind="natural_weapon" target="Klauen" value="1"/></bonus>
     </quality>
     <quality>
         <name>Klauen (einziehbar)</name>
@@ -2465,7 +2468,7 @@
         <note>Wie Klauen, aber verborgen einziehbar wie Cyberklauen.</note>
         <group>Klauen</group>
         <metagenetic/>
-        <bonus/>
+        <bonus><modifier kind="natural_weapon" target="Klauen" value="1"/></bonus>
     </quality>
     <quality>
         <name>Klimaanpassung (Wüste)</name>
@@ -2497,7 +2500,7 @@
         <page>120</page>
         <note>Knochenspitzen durch die Haut: waffenloser Schaden +2; Panzerung und Kleidung nur angepasst (+50 % Preis).</note>
         <metagenetic/>
-        <bonus/>
+        <bonus><modifier kind="unarmed_damage" value="2"/></bonus>
     </quality>
     <quality>
         <name>Magnetsinn</name>
@@ -2635,7 +2638,7 @@
         <note>Wie Schnabel, zusätzlich Angriff mit Waffenloser Kampf, Reichweite 0, Schaden (STR/2)K.</note>
         <group>Schnabel</group>
         <metagenetic/>
-        <bonus><modifier kind="lifestyle_cost_percent" value="-10"/></bonus>
+        <bonus><modifier kind="lifestyle_cost_percent" value="-10"/><modifier kind="natural_weapon" target="Greifvogelschnabel" value="1"/></bonus>
     </quality>
     <quality>
         <name>Schnelligkeit</name>
@@ -2689,7 +2692,7 @@
         <page>123</page>
         <note>Hörner als Waffe mit Exotische Nahkampfwaffe: Hörner, Reichweite −1, Schaden (STR/2 + 1)K.</note>
         <metagenetic/>
-        <bonus/>
+        <bonus><modifier kind="natural_weapon" target="Hörner" value="1"/></bonus>
     </quality>
     <quality>
         <name>Tarnung</name>
@@ -2745,7 +2748,7 @@
         <group>Tierbehaarung</group>
         <excludes><quality>Federn</quality><quality>Schuppen</quality></excludes>
         <metagenetic/>
-        <bonus/>
+        <bonus><modifier kind="natural_weapon" target="Stacheln" value="1"/></bonus>
     </quality>
     <quality>
         <name>Tierbehaarung (Tarnfell)</name>
@@ -2777,7 +2780,7 @@
         <page>123</page>
         <note>Reichweite +1 im Nahkampf, kombinierbar mit natürlicher Reichweite; Kleidung +10 %.</note>
         <metagenetic/>
-        <bonus/>
+        <bonus><modifier kind="reach" value="1"/></bonus>
     </quality>
     <quality>
         <name>Verlängerte Hauer</name>
@@ -2787,7 +2790,7 @@
         <page>123</page>
         <note>Hauer für Waffenlosen Kampf ohne Reichweitenabzug, Schaden (STR/2 + 1)K.</note>
         <metagenetic/>
-        <bonus/>
+        <bonus><modifier kind="natural_weapon" target="Hauer" value="1"/></bonus>
     </quality>
     <quality>
         <name>Zweites Herz</name>
@@ -2881,7 +2884,7 @@
         <page>124</page>
         <note>Dornen in der Haut: waffenloser Schaden +1, aber −1 auf alle Körperlichen Proben; braucht angepasste Kleidung.</note>
         <metagenetic/>
-        <bonus/>
+        <bonus><modifier kind="unarmed_damage" value="1"/><modifier kind="test_dice" target="BOD" value="-1"/><modifier kind="test_dice" target="AGI" value="-1"/><modifier kind="test_dice" target="REA" value="-1"/><modifier kind="test_dice" target="STR" value="-1"/></bonus>
     </quality>
     <quality>
         <name>Drittes Auge</name>
@@ -2913,7 +2916,7 @@
         <page>125</page>
         <note>Gehen und Laufen halbiert, −3 auf alle körperlichen Aktivitäten einschließlich Kampf, halbe Konstitution für Erschöpfung.</note>
         <metagenetic/>
-        <bonus><modifier kind="movement_percent" value="-50"/></bonus>
+        <bonus><modifier kind="movement_percent" value="-50"/><modifier kind="test_dice" target="BOD" value="-3"/><modifier kind="test_dice" target="AGI" value="-3"/><modifier kind="test_dice" target="REA" value="-3"/><modifier kind="test_dice" target="STR" value="-3"/></bonus>
     </quality>
     <quality>
         <name>Insektoide Merkmale</name>
@@ -2943,7 +2946,7 @@
         <page>126</page>
         <note>Nahkampfwaffen Reichweite −1, −1 auf Proben mit Geschick der Arme oder Hände.</note>
         <metagenetic/>
-        <bonus/>
+        <bonus><modifier kind="reach" value="-1"/></bonus>
     </quality>
     <quality>
         <name>Missbildungen (Gesicht)</name>
@@ -2954,7 +2957,7 @@
         <note>Schwere Gesichtsdeformierung: −2 auf Wahrnehmung, doppelte soziale Mali.</note>
         <group>Missbildungen</group>
         <metagenetic/>
-        <bonus/>
+        <bonus><modifier kind="skill_dice" target="Wahrnehmung" value="-2"/></bonus>
     </quality>
     <quality>
         <name>Missbildungen (Körper)</name>
@@ -2965,7 +2968,7 @@
         <note>Schwere körperliche Deformierung: −1 auf Körperliche Aktionsfertigkeiten, doppelte soziale Mali.</note>
         <group>Missbildungen</group>
         <metagenetic/>
-        <bonus/>
+        <bonus><modifier kind="skill_dice" target="category:PHYSICAL" value="-1"/></bonus>
     </quality>
     <quality>
         <name>Nachtaktiv</name>
@@ -2996,7 +2999,7 @@
         <page>126</page>
         <note>Beschleunigtes Altern, nur noch wenige Jahre zu leben; −3 auf alle Körperlichen Proben.</note>
         <metagenetic/>
-        <bonus/>
+        <bonus><modifier kind="test_dice" target="BOD" value="-3"/><modifier kind="test_dice" target="AGI" value="-3"/><modifier kind="test_dice" target="REA" value="-3"/><modifier kind="test_dice" target="STR" value="-3"/></bonus>
     </quality>
     <quality>
         <name>Schlechtes Heilfleisch</name>
@@ -3088,7 +3091,7 @@
         <page>127</page>
         <note>Nur ein Auge: −1 auf Kampfproben und präzise Technische bzw. Körperliche Proben; nicht mit Cyberauge auszugleichen.</note>
         <metagenetic/>
-        <bonus/>
+        <bonus><modifier kind="skill_dice" target="category:COMBAT" value="-1"/></bonus>
     </quality>
 
     <!-- ── Runner-Kompendium: Wechselbälger (RK S. 77-78) und Drakes (S. 79-81), am Seitenbild geprüft.

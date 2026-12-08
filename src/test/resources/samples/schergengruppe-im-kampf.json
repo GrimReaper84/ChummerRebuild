@@ -31,6 +31,7 @@
       "edge" : 2,
       "edgeBurned" : 0,
       "edgeSpent" : 0,
+      "manicPhase" : "STABLE",
       "magic" : null,
       "resonance" : null,
       "skills" : [ {
@@ -192,6 +193,7 @@
       "edge" : 2,
       "edgeBurned" : 0,
       "edgeSpent" : 0,
+      "manicPhase" : "STABLE",
       "magic" : null,
       "resonance" : null,
       "skills" : [ {

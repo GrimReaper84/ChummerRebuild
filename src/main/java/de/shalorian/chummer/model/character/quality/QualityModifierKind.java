@@ -14,7 +14,10 @@ public enum QualityModifierKind {
   SKILL_RATING,
   /** Wert aller Wissensfertigkeiten einer Kategorie, höchstens 6; Ziel: {@code KnowledgeSkillCategory}-Name. */
   KNOWLEDGE_RATING,
-  /** Würfel im Pool einer aktiven Fertigkeit; Ziel wie bei {@link #SKILL_RATING}. */
+  /**
+   * Würfel im Pool einer aktiven Fertigkeit; Ziel wie bei {@link #SKILL_RATING} oder {@code category:<SkillCategory>}
+   * für alle Fertigkeiten einer Kategorie (z.B. Zyklopenauge −1 auf Kampfproben, RK S. 127).
+   */
   SKILL_DICE,
   /** Höchstwert einer aktiven Fertigkeit; Ziel wie bei {@link #SKILL_RATING}, Wert ist das Maximum. */
   SKILL_MAX,
@@ -51,7 +54,34 @@ public enum QualityModifierKind {
    * Drake (RK S. 80): Änderung eines Attributs in Drake-Gestalt, auch an Minimum und Maximum; Ziel:
    * {@code AttributeType}-Name. Nur angezeigt, nicht auf die metamenschliche Gestalt angewendet.
    */
-  DRACOFORM_ATTRIBUTE;
+  DRACOFORM_ATTRIBUTE,
+  /**
+   * Natürliche Ballistik-Panzerung, die zur getragenen hinzukommt wie Dermalpanzerung (Dermalablagerungen, RK S. 118);
+   * ohne Ziel. Zählt nicht zur Behinderung.
+   */
+  ARMOR_BALLISTIC,
+  /** Natürliche Stoß-Panzerung wie {@link #ARMOR_BALLISTIC} (z.B. Borkenhaut, RK S. 120); ohne Ziel. */
+  ARMOR_IMPACT,
+  /**
+   * Ballistik-Wert einer Haut, die wie ein weiteres angelegtes Rüstungsteil zählt (Elefantenhaut, Granithaut,
+   * RK S. 120): Gegen getragene Panzerung gilt nur der höhere Wert (GRW S. 190), und der Wert zählt zur
+   * Behinderung; ohne Ziel.
+   */
+  SKIN_ARMOR_BALLISTIC,
+  /** Stoß-Wert einer Haut wie {@link #SKIN_ARMOR_BALLISTIC}; ohne Ziel. */
+  SKIN_ARMOR_IMPACT,
+  /** Natürliche Waffe aus {@code weapons.xml} (z.B. Klauen, RK S. 120); Ziel: Waffenname, Wert 1. */
+  NATURAL_WEAPON,
+  /** Reichweite aller Nahkampfangriffe (Verlängerte Gliedmaßen +1 RK S. 123, Kurze Arme −1 RK S. 126); ohne Ziel. */
+  REACH,
+  /** Schaden jedes waffenlosen Angriffs (Knochenlanzen +2 RK S. 121, Dornen +1 RK S. 124); ohne Ziel. */
+  UNARMED_DAMAGE,
+  /**
+   * Würfel auf jede Probe, an der eines der Ziel-Attribute beteiligt ist (Fertigkeit über ihr verbundenes Attribut,
+   * Attributprobe über beide Attribute); Ziel: {@code AttributeType}-Name, eine Gabe kann mehrere Ziele haben und
+   * zählt je Probe trotzdem nur einmal (z.B. Geistige Behinderung auf Logik oder Willenskraft, RK S. 111).
+   */
+  TEST_DICE;
 
   /** Art zum XML-Namen, oder {@code null} bei unbekanntem Namen. */
   public static @Nullable QualityModifierKind fromXml(@NonNull String name) {

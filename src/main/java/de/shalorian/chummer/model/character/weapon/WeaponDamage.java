@@ -16,7 +16,8 @@ import org.jspecify.annotations.Nullable;
  * <p>Ausgewertet werden bewusst nur genau diese GRW-Muster, jeweils mit X ∈ {K, G} und optionalem
  * Suffix "(e)" (Elektrizität) bzw. "(f)" (Flechette):
  * <ul>
- *   <li>{@code (STR÷2)X} und {@code (STR÷2+N)X} — Stärke ÷ 2 aufgerundet, plus N</li>
+ *   <li>{@code (STR÷2)X}, {@code (STR÷2+N)X} und {@code (STR÷2−N)X} — Stärke ÷ 2 aufgerundet, plus bzw. minus N
+ *   (minus nur bei natürlichen Waffen, z.B. Fangzähne RK S. 119)</li>
  *   <li>{@code (STR Min + N)X} — Mindeststärke (Bogen-Stufe) plus N</li>
  *   <li>{@code NX} — fester Schaden, unverändert</li>
  * </ul>
@@ -27,7 +28,7 @@ import org.jspecify.annotations.Nullable;
 public final class WeaponDamage {
 
   private static final Pattern HALF_STRENGTH =
-      Pattern.compile("\\(STR÷2(?:\\+(\\d+))?\\)([KG](?:\\([ef]\\))?)");
+      Pattern.compile("\\(STR÷2(?:([+−])(\\d+))?\\)([KG](?:\\([ef]\\))?)");
   private static final Pattern MIN_STRENGTH =
       Pattern.compile("\\(STR Min \\+ (\\d+)\\)([KG](?:\\([ef]\\))?)");
 
@@ -43,7 +44,8 @@ public final class WeaponDamage {
   public static @NonNull String evaluate(@NonNull String code, int strength) {
     Matcher half = HALF_STRENGTH.matcher(code);
     if (half.matches()) {
-      return (halfRoundedUp(strength) + modifier(half.group(1))) + half.group(2);
+      int modifier = modifier(half.group(2));
+      return (halfRoundedUp(strength) + ("−".equals(half.group(1)) ? -modifier : modifier)) + half.group(3);
     }
     Matcher min = MIN_STRENGTH.matcher(code);
     if (min.matches()) {

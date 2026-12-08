@@ -148,9 +148,7 @@ final class WeaponTabBuilder {
     Map<WeaponCategory, TreeItem<WeaponTreeEntry>> groups = new EnumMap<>(WeaponCategory.class);
     TreeItem<WeaponTreeEntry> selectedItem = null;
     List<Weapon> weapons = new ArrayList<>(List.of(character.getEquipment().getUnarmedAttack()));
-    weapons.addAll(character.getEquipment().getWeapons());
-    weapons.addAll(character.getEquipment().getArmorWeapons());
-    weapons.addAll(character.getEquipment().getImplantWeapons());
+    weapons.addAll(character.getEquipment().getAllWeapons());
     for (Weapon weapon : weapons) {
       TreeItem<WeaponTreeEntry> group = groups.computeIfAbsent(weapon.getData().category(),
           category -> {
@@ -281,9 +279,7 @@ final class WeaponTabBuilder {
     details.getChildren().clear();
     Weapon weapon = entry == null ? null : entry.weapon();
     if (entry == null || weapon == null) {
-      details.getChildren().add(detailHint(character.getEquipment().getWeapons().isEmpty()
-          && character.getEquipment().getArmorWeapons().isEmpty()
-          && character.getEquipment().getImplantWeapons().isEmpty()
+      details.getChildren().add(detailHint(character.getEquipment().getAllWeapons().isEmpty()
           ? "Keine Waffen gekauft"
           : "Waffe auswählen, um ihre Werte zu sehen"));
     } else if (entry.accessory() != null) {

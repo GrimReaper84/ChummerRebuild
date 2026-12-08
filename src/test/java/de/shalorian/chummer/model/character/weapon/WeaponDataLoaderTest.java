@@ -16,6 +16,9 @@ import org.junit.jupiter.api.Test;
 /** GRW-Kern-Waffenkatalog (Tabellen S. 361, 363, 366). */
 class WeaponDataLoaderTest {
 
+  /** Ätzender Speichel (RK S. 118): Fernkampf ohne Zeile der Reichweitentabelle. */
+  private static final String SPIT = "Spucken";
+
   private static WeaponData find(String name) {
     WeaponData data = WeaponDataLoader.findByName(name);
     assertNotNull(data, name);
@@ -29,10 +32,11 @@ class WeaponDataLoaderTest {
   @Test
   void loadsSixtyThreeWeaponsInAllCategories() {
     // 63 kaufbare GRW-Waffen; dazu nicht kaufbare: aus Rüstung (S. 373), der waffenlose Grundangriff (S. 188) und
-    // Implantate (S. 391)
+    // Implantate (S. 391) sowie natürliche Waffen aus Gaben (RK S. 118–123)
     assertEquals(63, all().stream().filter(w -> !w.builtIn()).count());
     assertEquals(List.of("Schutzschild", "Taserschild", "Waffenloser Angriff", "Handklinge", "Nagelmesser", "Schockhand", "Sporn",
-        "Schockstreifen"),
+        "Schockstreifen", "Fangzähne", "Klauen", "Hauer", "Greifvogelschnabel", "Stachelschwanz", "Hörner", "Stacheln",
+        "Spucken"),
         all().stream().filter(WeaponData::builtIn).map(WeaponData::name).toList());
     Set<WeaponCategory> used = all().stream().map(WeaponData::category).collect(Collectors.toSet());
     assertEquals(Set.of(WeaponCategory.values()), used);
@@ -128,6 +132,11 @@ class WeaponDataLoaderTest {
   @Test
   void exactlyTheRangedWeaponsHaveARangeRow() {
     for (WeaponData data : all()) {
+      if (SPIT.equals(data.name())) {
+        // Ätzender Speichel reicht Konstitution in Metern (RK S. 118), keine Zeile der Reichweitentabelle
+        assertNull(data.range());
+        continue;
+      }
       assertEquals(!data.category().isMelee(), data.range() != null, data.name());
     }
   }
