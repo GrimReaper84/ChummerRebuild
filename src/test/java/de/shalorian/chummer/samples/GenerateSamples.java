@@ -10,6 +10,7 @@ import de.shalorian.chummer.model.character.lifestyle.Lifestyle;
 import de.shalorian.chummer.model.character.lifestyle.LifestyleArrears;
 import de.shalorian.chummer.model.character.lifestyle.LifestyleCategory;
 import de.shalorian.chummer.model.character.lifestyle.LifestyleGrade;
+import de.shalorian.chummer.model.character.lifestyle.LifestyleHotel;
 import de.shalorian.chummer.model.character.lifestyle.LifestyleLevel;
 import de.shalorian.chummer.model.character.lifestyle.LifestyleQualityDataLoader;
 import de.shalorian.chummer.model.character.contact.Enemy;
@@ -90,6 +91,7 @@ public final class GenerateSamples {
     samples.put("zwei-lebensstile", twoLifestyles());
     samples.put("karma-erschaffung", karmaCreation());
     samples.put("metagenetik-wirkungen", metageneticEffects());
+    samples.put("hotel-und-unterschlupf", hotelAndHideout());
     return samples;
   }
 
@@ -364,6 +366,33 @@ public final class GenerateSamples {
     Objects.requireNonNull(c.getSkill("Computer")).setRating(2);
     c.setNativeLanguage("Japanisch");
     c.setNuyenBP(10);
+    return c;
+  }
+
+  /**
+   * Hotel und Unterschlupf (RK S. 166–168, ADR-081), noch in der Erschaffung: Hauptlebensstil nach der Hotel-Vorlage
+   * „Hotel“ mit Unterhaltung Oberschicht (20 LP, Fahrzeug-Hinweis), dazu ein Unterschlupf ohne SIN wie im Beispiel
+   * Pistons (Unterschicht, Fluchttunnel, Unauffällig, Gut zu verteidigen → Verfügbarkeit 12).
+   */
+  private static Character hotelAndHideout() {
+    Character c = new Character("Hotel und Unterschlupf", MetatypeDataLoader.find("Mensch"));
+    c.getRuleOptions().setBookEnabled("RC", true);
+    Lifestyle hotel = c.getEquipment().getMainLifestyle();
+    hotel.setName("Hotel");
+    hotel.setAdvanced(true);
+    hotel.applyHotel(LifestyleHotel.HOTEL);
+    hotel.setGrade(LifestyleCategory.ENTERTAINMENT, LifestyleGrade.HIGH);
+    Lifestyle hideout = c.addLifestyle("Unterschlupf");
+    hideout.setAdvanced(true);
+    for (LifestyleCategory category : LifestyleCategory.values()) {
+      hideout.setGrade(category, LifestyleGrade.LOW);
+    }
+    hideout.setIllegal(true);
+    for (String name : List.of("Fluchttunnel", "Unauffällig (Physisch)", "Gut zu verteidigen")) {
+      hideout.addQuality(Objects.requireNonNull(LifestyleQualityDataLoader.findByName(name), name));
+    }
+    c.setNativeLanguage("Englisch");
+    c.setNuyenBP(30);
     return c;
   }
 

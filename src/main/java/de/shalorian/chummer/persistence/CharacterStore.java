@@ -834,6 +834,7 @@ public class CharacterStore {
     entry.name = lifestyle.getName();
     entry.gmFreeNuyen = lifestyle.getGmFreeNuyen();
     entry.roommates = lifestyle.getRoommates();
+    entry.illegal = lifestyle.isIllegal();
     entry.permanent = lifestyle.isPermanent();
     entry.purchasePrice = lifestyle.getPurchasePrice();
     if (lifestyle.isAdvanced()) {
@@ -877,6 +878,7 @@ public class CharacterStore {
     lifestyle.restoreArrears(entry.missedMonths, entry.debt);
     lifestyle.setGmFreeNuyen(entry.gmFreeNuyen);
     lifestyle.setRoommates(Math.max(0, entry.roommates));
+    lifestyle.setIllegal(entry.illegal);
     if (entry.advanced) {
       List<LifestyleQualityData> qualities = new ArrayList<>();
       for (String name : entry.qualities) {

@@ -705,6 +705,24 @@ erweiterbar. Nutzerentscheidungen 2026-11-29, `docs/plaene/archiv/rk_paket2_meta
 **Warum:** Teil des vollständigen Runner-Kompendiums für Release 1.1 (Nutzerentscheidung 2026-12-07). Entscheidungen
 2026-12-07/08, `docs/plaene/archiv/rk_gaben_wirkungen_plan.md`.
 
+### ADR-081: Verfügbarkeit, Hotels und Fahrzeuge im Lebensstil (2026-12-08)
+- **Verfügbarkeit (RK S. 167):** Je Lebensstil gibt es den Schalter „nicht legal / ohne SIN“ (`illegal`, gespeichert).
+  Mit ihm gilt die Hälfte der Kategorie-LP (aufgerundet) plus die LP der Lebensstilgaben minus die der Handicaps; ein
+  legaler Lebensstil ist ohne Gaben jederzeit verfügbar, mit ihnen zählt nur deren Anteil. Nie unter 0. Die Kategorie-LP
+  sind die LP ohne Gaben (das Beispiel teilt die 10 LP vor den Gaben); einfach die Stufe in allen fünf Kategorien. Das
+  Intervall folgt dem Monatspreis aller LP (Tabelle GRW S. 358, `AvailabilityInterval`).
+- **Erschaffung:** Über Verfügbarkeit 12 blockiert der Abschluss mit Grund, wie bei Ausrüstung (GRW S. 111); die
+  Spezialausrüstung gilt nicht für Lebensstile. Die Auswahlfelder bleiben frei, die Anzeige warnt live.
+- **Hotels (RK S. 166):** Fünf Vorlagen (`LifestyleHotel`) setzen Sicherheit, Komfort, Grundversorgung und Wohngegend
+  nach der Tabelle, Unterhaltung bleibt; gesperrt, wenn eine dieser Kategorien permanent gekauft ist. Die Summe zeigt
+  den Tagespreis (Monatskosten ÷ 30, abgerundet).
+- **Fahrzeuge und Arbeitsraum (RK S. 168):** nur Hinweise: ab 20 Kategorie-LP Leasing eines Bodenfahrzeugs, ab 25 zwei
+  mit Chauffeur, mit permanentem Kauf auch die Fahrzeuge; die Lebensstilgabe Arbeitsraum nennt die nötige
+  Grundversorgung für Laden und Werkstatt. Kostenlose Fahrzeuge im Fahrzeug-Tab gibt es nicht.
+
+**Warum:** Letzter Teil des Runner-Kompendiums für Release 1.1. Entscheidungen 2026-12-08,
+`docs/plaene/archiv/rk_lebensstil_rest_plan.md`.
+
 ## Architektur und Code
 
 ### ADR-010: Ein Top-Level-Typ pro Datei (2026-08-06)

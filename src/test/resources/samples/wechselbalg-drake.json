@@ -118,6 +118,7 @@
     "grades" : { },
     "qualities" : [ ],
     "roommates" : 0,
+    "illegal" : false,
     "gradesBeforeArrears" : null
   } ],
   "reputation" : {

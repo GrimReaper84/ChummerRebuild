@@ -224,7 +224,7 @@
 |-------------------------------------------|--------|-----------|
 | Lebensstil (6 GRW-Stufen, Monate im Voraus) | ✅      | GRW S. 111; Kosten zählen gegen das Ressourcengeld; Tab "Straßenausrüstung" → "Lebensstil" (2026-09-27) |
 | Weitere Lebensstile, permanenter Kauf      | ✅      | 2026-12-07 (ADR-078): permanent kaufen/verkaufen (GRW S. 312); mehrere Lebensstile und Teilkauf mit RK (S. 167) |
-| Hotels, Verfügbarkeit, Fahrzeuge im Lebensstil (RK S. 166–168) | ❌ | zurückgestellt |
+| Hotels, Verfügbarkeit, Fahrzeuge im Lebensstil (RK S. 166–168) | ✅ | **2026-12-08** (ADR-081): Schalter „nicht legal / ohne SIN“, Verfügbarkeit mit Intervall, bei der Erschaffung höchstens 12; Hotel-Vorlagen und Tagespreis; Fahrzeuge und Arbeitsraum als Hinweis |
 | Lebensstilzahlungen im Karrieremodus      | ✅      | 2026-11-15 (ADR-058): „Monat bezahlen“ und „Stufe wechseln“ (erster Monat) buchen Nuyen als Lebensstil (S. 310) |
 | Versäumte Lebensstilzahlungen (GRW S. 312: W6 gegen ausgesetzte Monate, Abstieg, Schulden) | ✅ | 2026-11-18 (ADR-061): Regel-Einstellung je Charakter; „Monat aussetzen“ würfelt, Rückstand und Schulden, „Schulden tilgen“ |
 
@@ -459,9 +459,9 @@ README-Roadmap sind erledigt; es folgten (Stand: mit Release 1.0.0 abgeschlossen
 ADR-043). Punkt 15 (Drogen, Toxine, Granaten) bleibt optional offen.
 
 **Version 1.1 (in Arbeit):** Fertigkeiten-Tab (ADR-072) und das Runner-Kompendium als erster Zusatzband: Pakete 1–4,
-5a/5b, die Karma-Erschaffung und die Gaben-Wirkungen fertig (ADR-073 bis ADR-080). Das Release wartet, bis das Runner-Kompendium
+5a/5b, die Karma-Erschaffung, die Gaben-Wirkungen und der Lebensstil-Rest fertig (ADR-073 bis ADR-081). Das Release wartet, bis das Runner-Kompendium
 vollständig umgesetzt ist (Nutzerentscheidung 2026-12-07). Vor dem Tag `v1.1.0`: Version in `gradle.properties`
-hochsetzen, `docs/beta_checkliste.md` (Abschnitte 4a–4h) durchklicken.
+hochsetzen, `docs/beta_checkliste.md` (Abschnitte 4a–4i) durchklicken.
 
 **Danach (zurückgestellt, Reihenfolge offen):** Fahrzeugkampf-Manöver (Abschnitt 14), Zubehör an
 Fahrzeugwaffen, Lagerorte und Eigennamen für Ausrüstung, Waffen, Rüstung und Fahrzeuge (Abschnitte 13/14),
@@ -474,13 +474,14 @@ Regelwerk-Auswahl (ADR-061; Kandidaten: Waffenmodifikationen, Lebensstil-Ausbaus
   2. Straßenmagie (Traditionen, Mentorgeister, Metamagie, Geasa), 3. Arsenal 2070 (Waffen, Ausrüstung,
   Modifikationen), 4. Vernetzt (Matrix, Echos, Sprites; rückt vor, sobald jemand Hacker spielt), 5. Bodytech; danach
   Parazoologie (mehr Critter in der Vorlagenliste), Fronteinsatz, Parabotanik. Quellen sind die deutschen Ausgaben.
-- **Runner-Kompendium (Stand 2026-12-08, Pakete 1–5b, Karma-Erschaffung und Gaben-Wirkungen fertig, ADR-073 bis ADR-080):** Inventar in `docs/analysen/runners_kompendium_inventar.md` (lokal), Text per
+- **Runner-Kompendium (Stand 2026-12-08, vollständig ohne Optionalregeln und Bezüge auf andere Bücher, ADR-073 bis ADR-081):** Inventar in `docs/analysen/runners_kompendium_inventar.md` (lokal), Text per
   eigener OCR in `docs/rulebooks/runners_kompendium*.txt`, PDF-Seite = Buchseite. Kürzel `RC`. Pakete in dieser
   Reihenfolge: 1. `books.xml`-Eintrag + allgemeine Gaben/Handicaps, 2. Metavarianten mit metagenetischen
   Gaben/Handicaps (holt ADR-047 für RK-Charaktere zurück), 3. Wechselbälger und Drakes, 4. Connections (Gruppen,
   virtuelle Connections, Feinde), 5. erweiterter Lebensstil (je Charakter wählbar neben dem GRW-Lebensstil); die
   Kleinausrüstung jederzeit. Die 35-GP-Grenze gilt für die RK-Sonderfälle nicht (Buchregel). Karma-Erschaffung
-  umgesetzt (ADR-079), Gaben-Wirkungen (ADR-080); offen für 1.1: Rest der Lebensstil-Regeln (S. 166–168).
+  umgesetzt (ADR-079), Gaben-Wirkungen (ADR-080), Lebensstil-Rest (ADR-081): Alles, was das RK ohne andere Bücher
+  mitbringt, ist umgesetzt.
   - **Zurückgestellt, nicht vergessen:** *Sonderrassen* (MMVV-Infizierte, intelligente Critter, Gestaltwandler, KIs,
     Freie Geister; brauchen Straßenmagie, BodyTech bzw. Vernetzt), *Optionalregeln* (Prioritätensystem, Verhaltenskodex
     S. 105, Infizierten-Varianten, Chromcritter, Gestaltwandler-Varianten, Connection-Kästen S. 134–141, Systeme

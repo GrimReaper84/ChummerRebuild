@@ -3707,7 +3707,24 @@ public class Character {
           .formatted(Numbers.nuyen(-remaining)));
     }
     problems.addAll(getQualityProblems());
+    problems.addAll(getLifestyleAvailabilityProblems());
     return problems;
+  }
+
+  /**
+   * Lebensstile, deren Verfügbarkeit (RK S. 167) bei der Erschaffung über {@value
+   * Availability#MAX_AVAILABILITY_AT_CREATION} liegt; wie für Ausrüstung gilt die Grenze von GRW S. 111, die
+   * Spezialausrüstung (RK S. 107) erlaubt bei Lebensstilen nichts (Nutzerentscheidung 2026-12-08). Leer in der Karriere.
+   */
+  public @NonNull List<String> getLifestyleAvailabilityProblems() {
+    if (created) {
+      return List.of();
+    }
+    return equipment.getLifestyles().stream()
+        .filter(l -> l.getAvailability() > Availability.MAX_AVAILABILITY_AT_CREATION)
+        .map(l -> "Lebensstil %s: Verfügbarkeit %d, bei der Erschaffung höchstens %d (GRW S. 111, RK S. 167)."
+            .formatted(l.getName(), l.getAvailability(), Availability.MAX_AVAILABILITY_AT_CREATION))
+        .toList();
   }
 
   /**

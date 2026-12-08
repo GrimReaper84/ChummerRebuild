@@ -240,6 +240,7 @@ public final class StreetGearTabBuilder {
     }
     addLifestyleRow(grid, row++, "Monate im Voraus:", buildLifestyleMonthsStepper(character, lifestyle));
     row = section.addRoommatesRow(grid, row, character);
+    row = section.addAvailabilityRows(grid, row, character);
     row = permanent.addPermanentRow(grid, row, character);
     addLifestyleCostRows(grid, row, character, lifestyle);
     row += 2;
@@ -323,6 +324,7 @@ public final class StreetGearTabBuilder {
     monthsRow.setAlignment(Pos.CENTER_LEFT);
     addLifestyleRow(grid, row++, "Bezahlte Monate:", monthsRow);
     row = section.addRoommatesRow(grid, row, character);
+    row = section.addAvailabilityRows(grid, row, character);
     row = permanent.addPermanentRow(grid, row, character);
     addLifestyleCostRows(grid, row, character, lifestyle);
     row += 2;

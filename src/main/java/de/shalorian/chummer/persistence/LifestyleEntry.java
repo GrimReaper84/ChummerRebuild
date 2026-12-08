@@ -38,6 +38,8 @@ class LifestyleEntry {
   public @NonNull List<String> qualities = new ArrayList<>();
   /** Mitbewohner bzw. Abhängige (GRW S. 312, RK S. 167). */
   public int roommates;
+  /** Nicht legal bzw. ohne SIN (RK S. 167, Verfügbarkeit); fehlt in Dateien vor ADR-081. */
+  public boolean illegal;
   /** Kategorien vor einem Zahlungsverzug (RK S. 168), solange die Schuld offen ist; sonst {@code null}. */
   public @Nullable Map<String, String> gradesBeforeArrears;
 

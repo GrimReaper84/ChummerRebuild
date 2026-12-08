@@ -7,18 +7,22 @@ import static de.shalorian.chummer.view.grid.StyleClasses.STYLE_BTN_SECONDARY;
 
 import de.shalorian.chummer.model.character.Character;
 import de.shalorian.chummer.model.character.LogCategory;
+import de.shalorian.chummer.model.character.equipment.Availability;
 import de.shalorian.chummer.model.character.lifestyle.Lifestyle;
 import de.shalorian.chummer.model.character.lifestyle.LifestyleCategory;
 import de.shalorian.chummer.model.character.lifestyle.LifestyleGrade;
+import de.shalorian.chummer.model.character.lifestyle.LifestyleHotel;
 import de.shalorian.chummer.model.character.lifestyle.LifestylePoints;
 import de.shalorian.chummer.model.character.lifestyle.LifestyleQualityData;
 import de.shalorian.chummer.model.character.lifestyle.LifestyleQualityDataLoader;
 import de.shalorian.chummer.utils.Numbers;
 import de.shalorian.chummer.view.converter.LifestyleGradeStringConverter;
+import de.shalorian.chummer.view.converter.LifestyleHotelStringConverter;
 import de.shalorian.chummer.view.converter.LifestyleQualityListCell;
 import de.shalorian.chummer.view.converter.LifestyleQualityStringConverter;
 import de.shalorian.chummer.view.dialog.DialogHandle;
 import de.shalorian.chummer.view.dialog.LifestyleArrearsDialogController;
+import de.shalorian.chummer.view.grid.GridSupport;
 import de.shalorian.chummer.view.grid.RowControls;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -26,10 +30,13 @@ import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import javafx.application.Platform;
 import javafx.css.PseudoClass;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
+import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.Tooltip;
@@ -126,16 +133,20 @@ final class LifestyleAdvancedSection {
     change.getStyleClass().add(STYLE_BTN_SECONDARY);
     Runnable updateSum = () -> {
       int points = Lifestyle.pointsOf(draftGrades, draftQualities);
-      sum.setText("%s LP = %s im Monat (%s)".formatted(Numbers.integer(points),
-          Numbers.nuyen(lifestyle.monthlyCostOf(draftGrades, draftQualities)),
-          LifestylePoints.levelFor(points).getDisplayName()));
+      int monthly = lifestyle.monthlyCostOf(draftGrades, draftQualities);
+      sum.setText("%s LP = %s im Monat, %s am Tag (%s)".formatted(Numbers.integer(points), Numbers.nuyen(monthly),
+          Numbers.nuyen(Lifestyle.dailyCostOf(monthly)), LifestylePoints.levelFor(points).getDisplayName()));
       boolean unchanged = draftGrades.equals(currentGrades) && draftQualities.equals(lifestyle.getQualities());
       change.pseudoClassStateChanged(BLOCKED, unchanged);
       change.setTooltip(unchanged ? new Tooltip(NO_CHANGE) : null);
     };
 
+    Map<LifestyleCategory, ComboBox<LifestyleGrade>> boxes = new EnumMap<>(LifestyleCategory.class);
+    String hotelLock = lock != null ? lock : lifestyle.getHotelProblem();
+    StreetGearTabBuilder.addLifestyleRow(grid, row++, "Hotel:", locked(hotelBox(career, boxes), hotelLock));
     for (LifestyleCategory category : LifestyleCategory.values()) {
       ComboBox<LifestyleGrade> box = new ComboBox<>();
+      boxes.put(category, box);
       box.getItems().setAll(LifestyleGrade.forCategory(category));
       box.setConverter(new LifestyleGradeStringConverter());
       box.setValue(lifestyle.getGrade(category));
@@ -187,6 +198,86 @@ final class LifestyleAdvancedSection {
     }
     updateSum.run();
     return row;
+  }
+
+  /**
+   * Hotel-Vorlage (RK S. 166): setzt Sicherheit, Komfort, Grundversorgung und Wohngegend, Unterhaltung bleibt. Bei der
+   * Erschaffung direkt, in der Karriere in die Kategorie-Auswahl wie eine Handänderung.
+   */
+  private @NonNull ComboBox<LifestyleHotel> hotelBox(boolean career,
+      @NonNull Map<LifestyleCategory, ComboBox<LifestyleGrade>> boxes) {
+    ComboBox<LifestyleHotel> box = new ComboBox<>();
+    box.getItems().setAll(LifestyleHotel.values());
+    box.setPromptText("Vorlage wählen …");
+    box.setConverter(new LifestyleHotelStringConverter());
+    box.setTooltip(new Tooltip("Kategorien nach RK S. 166; Unterhaltung kommt dazu"));
+    box.valueProperty().addListener((_, _, hotel) -> {
+      if (hotel == null) {
+        return;
+      }
+      if (career) {
+        hotel.grades().forEach((category, grade) -> Objects.requireNonNull(boxes.get(category)).setValue(grade));
+        // Zurück auf „Vorlage wählen …“, damit dieselbe Vorlage nach Handänderungen erneut greift.
+        Platform.runLater(() -> box.setValue(null));
+      } else {
+        lifestyle.applyHotel(hotel);
+        onChanged.run();
+      }
+    });
+    return box;
+  }
+
+  /**
+   * Legalität, Verfügbarkeit (RK S. 167, Intervall GRW S. 358) und enthaltene Fahrzeuge (RK S. 168), in beiden Modi und
+   * nur mit Runner-Kompendium (oder schon gesetztem Schalter); nächste freie Zeile.
+   */
+  int addAvailabilityRows(@NonNull MigPane grid, int row, @NonNull Character character) {
+    if (!character.getRuleOptions().isBookEnabled(RUNNER_COMPENDIUM) && !lifestyle.isIllegal()) {
+      return row;
+    }
+    CheckBox illegal = new CheckBox("nicht legal / ohne SIN");
+    illegal.setSelected(lifestyle.isIllegal());
+    illegal.setTooltip(new Tooltip("Verfügbarkeit: halbe Kategorie-LP plus Gaben minus Handicaps (RK S. 167)"));
+    illegal.selectedProperty().addListener((_, _, value) -> {
+      lifestyle.setIllegal(value);
+      onChanged.run();
+    });
+    String lock = character.getLifestyleLockReason(lifestyle);
+    Node control = illegal;
+    if (lock != null) {
+      illegal.setDisable(true);
+      HBox wrapper = new HBox(illegal);
+      Tooltip.install(wrapper, new Tooltip(lock));
+      control = wrapper;
+    }
+    StreetGearTabBuilder.addLifestyleRow(grid, row++, "Legalität:", control);
+
+    int availability = lifestyle.getAvailability();
+    Label value = new Label(availability == 0 ? "jederzeit"
+        : "%d (%s)".formatted(availability, lifestyle.getAvailabilityInterval().getDisplayName()));
+    GridSupport.setWarnStyle(value, !character.isCreated()
+        && availability > Availability.MAX_AVAILABILITY_AT_CREATION);
+    value.setTooltip(new Tooltip(availabilityText(availability)));
+    StreetGearTabBuilder.addLifestyleRow(grid, row++, "Verfügbarkeit:", value);
+
+    String vehicles = lifestyle.getVehicleNote();
+    if (!vehicles.isEmpty()) {
+      Label note = new Label(vehicles);
+      note.setWrapText(true);
+      StreetGearTabBuilder.addLifestyleRow(grid, row++, "Fahrzeuge:", note);
+    }
+    return row;
+  }
+
+  /** Rechenweg der Verfügbarkeit für den Tooltip. */
+  private @NonNull String availabilityText(int availability) {
+    String base = lifestyle.isIllegal()
+        ? "Kategorien %d LP ÷ 2 = %d".formatted(lifestyle.getCategoryPoints(), lifestyle.getAvailabilityBase())
+        : "Legal: ohne Gaben jederzeit";
+    String text = "%s, Gaben/Handicaps %s → %d (RK S. 167)".formatted(base,
+        Numbers.signed(lifestyle.getQualityPoints()), availability);
+    return text + "\nIntervall %s nach dem Monatspreis aller LP (GRW S. 358)".formatted(
+        lifestyle.getAvailabilityInterval().getDisplayName());
   }
 
   private void renderQualities(@NonNull VBox list, @NonNull List<LifestyleQualityData> qualities,

@@ -1,10 +1,12 @@
 package de.shalorian.chummer.model.character.lifestyle;
 
+import de.shalorian.chummer.model.character.equipment.AvailabilityInterval;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
@@ -38,6 +40,11 @@ public class Lifestyle {
   public static final int PERMANENT_MONTHS = 100;
   /** Erlös je Würfelauge beim Verkauf in Prozent des Kaufpreises (GRW S. 312). */
   public static final int SALE_PERCENT_PER_PIP = 10;
+  /** Tage je Monat für den Tagespreis (RK S. 166). */
+  private static final int DAYS_PER_MONTH = 30;
+  /** Ab so vielen Kategorie-LP enthält der Lebensstil ein Fahrzeug, ab der zweiten Grenze zwei (RK S. 168). */
+  private static final int ONE_VEHICLE_POINTS = 20;
+  private static final int TWO_VEHICLES_POINTS = 25;
   /** Name eines neuen Charakters für seinen ersten Lebensstil. */
   public static final String DEFAULT_NAME = "Wohnung";
 
@@ -66,6 +73,8 @@ public class Lifestyle {
   private int purchasePrice;
   /** Permanent gekaufte Kategorien mit ihrem Kaufpreis (RK S. 167). */
   private final Map<LifestyleCategory, Integer> permanentCategories = new EnumMap<>(LifestyleCategory.class);
+  /** Nicht legal oder ohne SIN erworben, z.B. ein Unterschlupf (RK S. 167); bestimmt die Verfügbarkeit. */
+  private boolean illegal;
 
   public Lifestyle() {
     this(LifestyleLevel.STREET, MIN_MONTHS);
@@ -764,5 +773,101 @@ public class Lifestyle {
 
   public void setGmFreeNuyen(int gmFreeNuyen) {
     this.gmFreeNuyen = Math.max(0, gmFreeNuyen);
+  }
+
+  // --- Verfügbarkeit, Hotels, Fahrzeuge (RK S. 166–168) ---
+
+  /** Ob der Lebensstil nicht legal oder ohne SIN erworben ist (RK S. 167). */
+  public boolean isIllegal() {
+    return illegal;
+  }
+
+  /** Stuft den Lebensstil als nicht legal bzw. ohne SIN ein; ändert nur die Verfügbarkeit, nicht die Kosten. */
+  public void setIllegal(boolean illegal) {
+    this.illegal = illegal;
+  }
+
+  /**
+   * LP der Kategorien ohne Lebensstilgaben: erweitert ihre Summe, einfach die Stufe in allen fünf Kategorien. Sie legen
+   * das Niveau fest, die Gaben nur die Zahlung (RK S. 169).
+   */
+  public int getCategoryPoints() {
+    return advanced ? grades.values().stream().mapToInt(LifestyleGrade::getPoints).sum() : getPoints();
+  }
+
+  /**
+   * Verfügbarkeit (RK S. 167): Ein nicht legaler Lebensstil oder einer ohne SIN hat die Hälfte seiner Kategorie-LP
+   * (aufgerundet); jeder LP einer Lebensstilgabe erhöht sie um 1, jeder eines Handicaps senkt sie um 1. Ein legaler
+   * Lebensstil ist ohne Gaben jederzeit verfügbar, mit ihnen zählt nur deren Anteil (Nutzerentscheidung 2026-12-08).
+   * Nie unter 0; 0 heißt jederzeit verfügbar.
+   */
+  public int getAvailability() {
+    return Math.max(0, getAvailabilityBase() + getQualityPoints());
+  }
+
+  /** Grundwert der Verfügbarkeit: halbe Kategorie-LP aufgerundet, wenn nicht legal, sonst 0 (RK S. 167). */
+  public int getAvailabilityBase() {
+    return illegal ? (getCategoryPoints() + 1) / 2 : 0;
+  }
+
+  /** Summe der LP aller Lebensstilgaben und -handicaps (Handicaps negativ). */
+  public int getQualityPoints() {
+    return qualities.stream().mapToInt(LifestyleQualityData::points).sum();
+  }
+
+  /** Intervall der Verfügbarkeitsprobe nach dem Monatspreis aller LP (GRW S. 358, RK S. 167). */
+  public @NonNull AvailabilityInterval getAvailabilityInterval() {
+    return AvailabilityInterval.of(fullMonthlyCost());
+  }
+
+  /** Preis je Tag zu diesen Monatskosten (RK S. 166: ein Dreißigstel, abgerundet). */
+  public static int dailyCostOf(int monthlyCost) {
+    return monthlyCost / DAYS_PER_MONTH;
+  }
+
+  /** Monatskosten aller LP samt Prozenten, auch wenn Teile permanent gekauft sind. */
+  private int fullMonthlyCost() {
+    return advanced ? withPercent(LifestylePoints.costOf(getPoints())) : monthlyCostOf(level);
+  }
+
+  /**
+   * Was der Lebensstil an Fahrzeugen enthält (RK S. 168): ab 20 Kategorie-LP Leasing und Wartung eines normalen
+   * Bodenfahrzeugs, ab 25 zwei Fahrzeuge und ein Chauffeur; nur permanent gekauft auch das Fahrzeug selbst. Leer
+   * darunter.
+   */
+  public @NonNull String getVehicleNote() {
+    int points = getCategoryPoints();
+    if (points < ONE_VEHICLE_POINTS) {
+      return "";
+    }
+    String vehicles = points >= TWO_VEHICLES_POINTS
+        ? "Leasing und Wartung von zwei normalen Bodenfahrzeugen samt Chauffeur"
+        : "Leasing und Wartung eines normalen Bodenfahrzeugs";
+    return vehicles + (permanent ? ", mit dem permanenten Kauf auch die Fahrzeuge selbst" : "") + " (RK S. 168)";
+  }
+
+  /**
+   * Warum sich diese Hotel-Vorlage nicht anwenden lässt, oder {@code null}: nur erweitert und nur, wenn keine der
+   * vier Kategorien permanent gekauft ist (RK S. 167).
+   */
+  public @Nullable String getHotelProblem() {
+    if (!advanced) {
+      return "Nur im erweiterten Lebensstil (RK S. 166)";
+    }
+    return LifestyleHotel.CATEGORIES.stream().map(this::getCategoryChangeProblem)
+        .filter(Objects::nonNull).findFirst().orElse(null);
+  }
+
+  /**
+   * Setzt die vier Kategorien der Hotel-Vorlage (RK S. 166); Unterhaltung und Lebensstilgaben bleiben.
+   *
+   * @throws IllegalStateException mit dem Grund aus {@link #getHotelProblem()}
+   */
+  public void applyHotel(@NonNull LifestyleHotel hotel) {
+    String problem = getHotelProblem();
+    if (problem != null) {
+      throw new IllegalStateException(problem);
+    }
+    grades.putAll(hotel.grades());
   }
 }
