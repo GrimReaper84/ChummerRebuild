@@ -93,8 +93,8 @@ Das Modell setzt die SR4-Regeln durch:
   (SR4-Grundregelwerk S. 110, `Character.NUYEN_PER_BP`)
 - **Karrieremodus:** Nach dem Abschluss werden die Ressourcen-BP zu Start-Nuyen; Attribute kosten (neue Stufe × 5)
   Karma, Fertigkeiten (neue Stufe × 2) Karma
-- **Metatypen:** die 5 Metatypen des GRW (S. 105) mit eigenen Attributbereichen; Metavarianten (Runner-Kompendium)
-  sind entfernt, der Loader kennt `<variant>` aber weiterhin
+- **Metatypen:** die 5 Metatypen des GRW (S. 105) mit eigenen Attributbereichen; Metavarianten, Wechselbälger und
+  Drakes kommen aus dem Runner-Kompendium (ADR-074, ADR-075), wenn es in den Einstellungen aktiv ist
 
 ## Sprache
 
@@ -112,31 +112,34 @@ deutsche Fachbegriffe stehen in Texten und Daten, nicht in Bezeichnern. Spielbeg
 | Pläne (fertige in `archiv/`) | `docs/plaene/` |
 | Analysen (fertige in `archiv/`) | `docs/analysen/` |
 | SR4-Grundregelwerk | `docs/rulebooks/grundregelwerk.pdf` (Scan), `grundregelwerk.txt` (Fließtext), `grundregelwerk_layout.txt` (Tabellen) |
+| Runner-Kompendium | `docs/rulebooks/runners_kompendium.pdf`, `.txt`, `_layout.txt` |
+| Wiedereinstieg (lokal) | `docs/stand.md`: wo die Arbeit steht, was als Nächstes kommt |
 
-Befehle und Seitenberechnung: `.claude/skills/_gemeinsam/projektregeln.md`, Abschnitt 4.
+Befehle und Seitenberechnung: `.claude/project-rules.md`, Abschnitt 4. `docs/` ist gitignored und liegt nur lokal
+(Regelwerke, Pläne mit GRW-Zitaten); auf einem anderen Rechner siehe README, „Auf einem anderen Rechner weiterarbeiten“.
 
 ## Workflows
 
-Ein Feature läuft im **verschlankten Modus** (Standard seit 2026-11-11, Details in den Projektregeln Abschnitt 2):
-ein gemeinsamer Plan `docs/plaene/<feature>_plan.md` mit C#-Verhalten, Java-Ist, GRW-Prüfung, Entscheidungen und
-Schritten; eine Freigabe; alle Schritte am Stück mit Build nach jedem Schritt; ein Abschluss-Review am Ende.
+Die Workflow-Skills kommen aus den Plugins der Skill-Bibliothek (Marketplace `skill-library`, GitHub
+`GrimReaper84/SkillLibrary`, aktiviert in `.claude/settings.json`). Projektspezifische Regeln für alle Skills:
+**`.claude/project-rules.md`** (Abschnitte 1–11), Designsystem: `.claude/designsystem.md`.
+
+Ein Feature läuft im **verschlankten Modus** (Standard seit 2026-11-11): ein gemeinsamer Plan
+`docs/plaene/<feature>_plan.md` mit C#-Verhalten, Java-Ist, GRW-Prüfung, Entscheidungen und Schritten; eine Freigabe;
+alle Schritte am Stück mit Build nach jedem Schritt; ein Abschluss-Review am Ende.
 
 Beteiligte Skills:
 
-- **csharp-legacy-analyzer**: Verhalten des alten C#-Codes (Abschnitt 4 des Plans)
-- **java-analyzer**: Ist-Stand des Java-Codes (Abschnitt 5 des Plans)
-- **javafx-planner**: Plan mit Zielarchitektur, JavaFX-UI, Tests und Schritten
-- **java-developer**: Umsetzung des freigegebenen Plans
-- **catalog-extractor**: Katalogdaten aus dem GRW in die XML-Kataloge übertragen bzw. prüfen (Nebenzweig, eigener
-  Schritt oder Schritt im Plan)
-- **java-code-quality-reviewer** (Diff-Modus) als letzter Schritt: java-developer startet nach der Umsetzung einen
-  eigenen Agenten mit frischem Kontext, der den Diff erst gegen den Plan abgleicht (Plantreue) und dann auf unnötige
-  Komplexität, Überabstraktion und Duplikate prüft;
-  er berichtet nur, der Nutzer entscheidet, welche Befunde umgesetzt werden
-
-Für Code-Qualitäts-Reviews an bestehendem Code:
-
-- **java-code-quality-reviewer**: prüft den Code und schlägt Verbesserungen vor
+- **csharp-legacy-analyzer** (lokal, `.claude/skills/`): Verhalten des alten C#-Codes (Abschnitt 4 des Plans)
+- **java-workflow:java-analyzer**: Ist-Stand des Java-Codes (Abschnitt 5 des Plans)
+- **java-workflow:javafx-planner**: Plan mit Zielarchitektur, JavaFX-UI, Tests und Schritten
+- **java-workflow:java-developer**: Umsetzung des freigegebenen Plans
+- **java-workflow:java-code-quality-reviewer** (Diff-Modus) als letzter Schritt: ein frischer Agent prüft erst die
+  Plantreue, dann unnötige Komplexität; er berichtet nur, der Nutzer entscheidet. Auch einzeln für bestehenden Code.
+- **rulebook-catalog:catalog-extractor**: Katalogdaten aus GRW/RK in die XML-Kataloge übertragen bzw. prüfen
+  (Nebenzweig, eigener Schritt oder Schritt im Plan)
+- **project-setup:project-onboarder**: Projektregeln überarbeiten; **project-setup:library-feedback**: Erkenntnisse,
+  die für alle Projekte gelten, als Vorschlag für die Skill-Bibliothek in `LIBRARY_FEEDBACK.md` festhalten
 
 ## REGELN FÜR CLAUDE
 

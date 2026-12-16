@@ -80,20 +80,44 @@ Das Projekt entsteht mit [Claude Code](https://claude.com/claude-code). Alle arb
 Repository liegen:
 
 - [`CLAUDE.md`](CLAUDE.md): Projektüberblick, wird automatisch geladen
-- [`.claude/skills/_gemeinsam/projektregeln.md`](.claude/skills/_gemeinsam/projektregeln.md): Arbeitsablauf,
-  Code-Konventionen, Regelwerksprüfung
-- [`.claude/skills/`](.claude/skills): ein Skill je Arbeitsschritt (Analyse, Plan, Umsetzung, Review) und für Kataloge
+- [`.claude/project-rules.md`](.claude/project-rules.md): Projektregeln (Arbeitsablauf, Pfade, Regelwerksprüfung,
+  Code- und UI-Konventionen), dazu [`.claude/designsystem.md`](.claude/designsystem.md)
+- Workflow-Skills (Analyse, Plan, Umsetzung, Review, Kataloge) aus der
+  [Skill-Bibliothek](https://github.com/GrimReaper84/SkillLibrary), eingebunden über
+  [`.claude/settings.json`](.claude/settings.json); nur der Skill für das alte C#-Chummer liegt in
+  [`.claude/skills/`](.claude/skills)
 - [`DECISIONS.md`](DECISIONS.md): Designentscheidungen mit Begründung
 
 Lokale Einrichtung:
 
 1. JDK 25 installieren und prüfen, dass `./gradlew build` durchläuft.
-2. Das Grundregelwerk ist die Wahrheitsquelle und bleibt aus urheberrechtlichen Gründen außerhalb des Repositorys.
-   Lege dein eigenes PDF als `docs/rulebooks/grundregelwerk.pdf` ab und erzeuge die Textdateien (Fließtext und
-   Tabellen) wie in den Projektregeln, Abschnitt 4, beschrieben.
+2. Claude Code beim ersten Start im Projekt dem Marketplace `skill-library` vertrauen und die Plugins installieren
+   lassen (oder `/plugin marketplace add GrimReaper84/SkillLibrary`).
+3. Die Regelwerke sind die Wahrheitsquelle und bleiben aus urheberrechtlichen Gründen außerhalb des Repositorys.
+   Lege deine eigenen PDFs als `docs/rulebooks/grundregelwerk.pdf` und `docs/rulebooks/runners_kompendium.pdf` ab und
+   erzeuge die Textdateien (Fließtext und Tabellen) wie in den Projektregeln, Abschnitt 4, beschrieben.
 
 Niemals Regelwerkstext in versionierte Dateien kopieren: nur Werte, Seitenangaben und kurze Beschreibungen in eigenen
 Worten.
+
+## Auf einem anderen Rechner weiterarbeiten
+
+Das Repository enthält Code, Daten, Tests und die Regeln für Claude. Was nicht darin liegt, muss von Hand mit:
+
+| Was | Wo | Warum nicht im Repo |
+|---|---|---|
+| Arbeitsdoku | `docs/` (Pläne, Analysen, Beta-Checkliste, Release Notes, `docs/stand.md` als Wiedereinstieg) | Pläne enthalten Regelwerkszitate |
+| Regelwerke | `docs/rulebooks/` (PDFs und Textdateien, ca. 190 MB) | urheberrechtlich geschützt |
+| Altes C#-Chummer | z.B. `~/Chummer4_OriginalCode/chummer/Chummer/` (Pfad in den Projektregeln, Abschnitt 11) | fremder Code, nur Referenz |
+| IntelliJ-Startkonfiguration | `.run/Chummer (Beta).run.xml` (erwartet eine JDK namens `liberica-full-25`) | lokal |
+
+Ablauf:
+
+1. Klonen, JDK 25 mit JavaFX installieren, `./gradlew build`.
+2. `docs/` vom alten Rechner kopieren (z.B. `rsync -a alter-rechner:IdeaProjects/ChummerRebuild/docs/ docs/`).
+3. Claude Code im Projekt starten und die Plugins der Skill-Bibliothek installieren lassen (`.claude/settings.json`).
+   Das Gedächtnis von Claude liegt nur auf dem alten Rechner; der Stand steht deshalb in `docs/stand.md`.
+4. Ohne C#-Original funktioniert alles außer der Legacy-Analyse; Claude fragt dann nach dem Pfad.
 
 ## Release erstellen
 

@@ -6,24 +6,27 @@ description: Analysiert im Chummer-Rebuild das Verhalten des alten C#-Chummer (c
 # C#-Legacy-Analyse
 
 Du rekonstruierst, was das alte Chummer bei einem Feature **tatsächlich tut**, und ordnest es gegen
-das SR4-Grundregelwerk ein. Das Ergebnis ist eine Wissensbasis für `java-analyzer` und
-`javafx-planner`. Übersetzt, refaktoriert oder geplant wird hier noch nichts.
+das SR4-Grundregelwerk ein. Das Ergebnis ist eine Wissensbasis für `java-workflow:java-analyzer` und
+`java-workflow:javafx-planner`. Übersetzt, refaktoriert oder geplant wird hier noch nichts.
 
 Warum der GRW-Abgleich schon hier stattfindet: Das Original enthält Bugs, Hausregeln und viel Inhalt
 aus Zusatzbänden. Wenn die Analyse Code-Verhalten und Regelwerk sauber trennt, muss der Planer nicht
 mehr raten, was davon fachlich verbindlich ist.
 
-**Zuerst lesen:** `.claude/skills/_gemeinsam/projektregeln.md`, vor allem Abschnitt 3 (Pfade),
-4 (GRW-Prüfung) und 5 (Scope).
+**Zuerst lesen:** `.claude/project-rules.md`, vor allem Abschnitt 2 (Workflow), 3 (Pfade), 4 (Wahrheitsquellen),
+5 (Scope) und 11 („csharp-legacy-analyzer“: Ort des C#-Originals). Die allgemeinen Workflow-Regeln stehen in der
+Baseline des Plugins `java-workflow`; sie gelten auch hier (Git schreibgeschützt, nichts erfinden, kein Wortlaut).
 
 ## Eingaben
 
 - Feature-Name bzw. Frage des Nutzers.
-- C#-Code unter `/home/luca/Chummer4_OriginalCode/chummer/Chummer/`. Die Kernlogik steckt meist in
+- C#-Code unter dem C#-Original (Projektregeln Abschnitt 11, auf diesem Rechner
+  `~/Chummer4_OriginalCode/chummer/Chummer/`; fehlt es, nach dem Pfad fragen). Die Kernlogik steckt meist in
   `clsCharacter.cs`, `clsEquipment.cs`, `clsUnique.cs`, `clsImprovement.cs` sowie in `frmCreate.cs`/
   `frmCareer.cs` (Erstellungs- vs. Karrieremodus) und den `frmSelect*.cs`-Dialogen.
 - Daten unter `.../bin/Release/data/*.xml` (Feld `<source>` zeigt, aus welchem Buch ein Eintrag stammt).
-- GRW: `docs/rulebooks/grundregelwerk.txt`, Tabellen in `grundregelwerk_layout.txt` (+ PDF für Bildprüfung).
+- Bücher: `docs/rulebooks/` (GRW, Runner-Kompendium; Fließtext, Tabellen, PDF für die Bildprüfung, Projektregeln
+  Abschnitt 4).
 
 ## Vorgehen
 
