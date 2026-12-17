@@ -333,7 +333,7 @@ Essenz (6 + 1W6), angesetzt mit 9.
 führt Rudel wie Schergen. Nur die Kräfte zu rechnen, die Pools und Panzerung ändern, hält die übrigen Regeln dort, wo
 sie hingehören: bei der Spielleitung.
 
-### ADR-065: Status-Panel und Cheat-Sheet statt Bereich „Zustand“ (2026-11-19)
+### ADR-065: Status-Panel und Cheat-Sheet statt Bereich „Zustand“ (2026-11-19) — Attributproben überholt durch ADR-083
 Zustandsmonitor und Initiative stehen nur noch im Status-Panel (überholt den eigenen Tab aus ADR-045). Die
 Überzahl-Kästchen (S. 192/193) hängen dort hinter „‖“ an der körperlichen Reihe, sind gestrichelt und im Karrieremodus
 klickbar. Die vier Attributproben (S. 166/167) stehen fest als Karte im Status. Der Höchstwert der Initiative steht im
@@ -973,3 +973,8 @@ ToggleButton-Paar statt ComboBox; der Modus wird nicht gespeichert.
 Überholt die Farb- und Schriftwerte aus ADR-049; Seitenleiste, Fußzeile und Status-Panel bleiben.
 **Warum:** Nutzerentscheidungen 2026-12-17. Bisher musste jede Stelle das Designsystem kennen, und kleine Abweichungen
 summierten sich.
+
+### ADR-083: Attributproben auf der Seite „Attribute“ (2026-12-17)
+Die vier Attributproben (GRW S. 166/167) stehen als Karte neben den Sonderattributen und nicht mehr im Status. Sie folgen
+weiter Schaden, Schild, Implantaten und Gaben. Überholt ADR-065 in diesem Punkt; sie stehen weiterhin nur an einer Stelle.
+**Warum:** Nutzerentscheidung 2026-12-17 beim Umbau der Seite: Beim Steigern sieht man sofort, wie sich die Proben ändern.

@@ -16,8 +16,8 @@ import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Tabelle mit Kopf, Trennlinien und Hervorhebung der Zeile unter der Maus. Spalten sind so breit wie ihr Inhalt; eine
- * mit {@link GridColumn#growing()} nimmt den Rest.
+ * Tabelle mit Kopf, Trennlinien und Hervorhebung der Zeile unter der Maus. Spalten sind so breit wie ihr Inhalt; den
+ * Rest teilen sich die mit {@link GridColumn#growing()}.
  *
  * <pre>{@code
  * DataGrid<Weapon> grid = new DataGrid<Weapon>(List.of(
@@ -151,7 +151,11 @@ public class DataGrid<T> extends VBox {
     }
     HBox cell = new HBox(content);
     cell.getStyleClass().add("app-grid-cell");
-    cell.setAlignment(column.alignRight() ? Pos.CENTER_RIGHT : Pos.CENTER_LEFT);
+    cell.setAlignment(switch (column.alignment()) {
+      case LEFT -> Pos.CENTER_LEFT;
+      case CENTER -> Pos.CENTER;
+      case RIGHT -> Pos.CENTER_RIGHT;
+    });
     if (!column.grow()) {
       cell.setMinWidth(Region.USE_PREF_SIZE);
     }

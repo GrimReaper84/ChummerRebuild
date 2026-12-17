@@ -6,7 +6,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * Inhalte, die der Bereich „Cheat-Sheet“ auf Wunsch zeigt (Anzeige-Einstellung, ADR-065): Wahrnehmung und Ausweichen
  * als häufige Fertigkeitsproben sowie Bewegung (Gehen, Laufen und Sprinten, GRW S. 177), die keinen eigenen Pool hat.
- * Die Attributproben stehen fest im Status-Panel. Die Reihenfolge ist die Anzeigereihenfolge.
+ * Die Attributproben stehen bei den Attributen (ADR-083). Die Reihenfolge ist die Anzeigereihenfolge.
  */
 public enum CheatSheetItem {
   PERCEPTION("Wahrnehmung", "Wahrnehmung"),

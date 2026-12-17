@@ -9,6 +9,7 @@ import de.shalorian.chummer.view.component.DataGrid;
 import de.shalorian.chummer.view.component.EmptyState;
 import de.shalorian.chummer.view.component.GridColumn;
 import de.shalorian.chummer.view.component.SegmentedControl;
+import de.shalorian.chummer.view.component.StatTile;
 import de.shalorian.chummer.view.component.Stepper;
 import de.shalorian.chummer.view.component.StepperState;
 import de.shalorian.chummer.view.component.SubTabs;
@@ -35,11 +36,19 @@ final class StructureSamples {
                 .asChips())),
         GallerySupport.section("Raster, Spaltenzahl nach Breite", new AdaptiveGrid(200, 4, Card.flat("Eins"),
             Card.flat("Zwei"), Card.flat("Drei"), Card.flat("Vier"))),
+        GallerySupport.section("Berechnete Werte", new AdaptiveGrid(145, 4, statTile("Selbstbeherrschung", "WIL + CHA", 8),
+            statTile("Heben und Tragen", "STR + KON", 12))),
         GallerySupport.section("Reiter innerhalb einer Seite", subTabs()),
         GallerySupport.section("Tabelle", grid()),
         GallerySupport.section("Tabelle ohne Einträge", new DataGrid<>(columns())
             .withEmptyState(new EmptyState("Noch keine Fertigkeiten", "Gesteigerte Fertigkeiten erscheinen hier.",
                 AppButton.add("Fertigkeit hinzufügen", GallerySupport::nothing)))));
+  }
+
+  private static @NonNull Node statTile(@NonNull String label, @NonNull String origin, int value) {
+    StatTile tile = new StatTile(label, origin);
+    tile.show(Numbers.integer(value), "Aufschlüsselung im Tooltip");
+    return tile;
   }
 
   private static @NonNull Node subTabs() {

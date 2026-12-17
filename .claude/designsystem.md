@@ -22,6 +22,7 @@ Löschen. Farbe trägt Bedeutung, nicht Dekoration.
 | Kurzer Wert als Etikett (Verfügbarkeit, Seite) | `Badge` mit `Tone` |
 | Übersichtskarte; Abschnitt einer Seite; Gegenstand mit Knöpfen | `Card.flat`, `Card.section`, `Card.detail` |
 | Felder oder Karten nebeneinander, Spaltenzahl nach Breite | `AdaptiveGrid` |
+| Berechneter Wert mit Herkunft als kleiner Container | `StatTile` |
 | Bild mit Platzhalter | `ImageFrame` |
 | Hinweis, solange sein Anlass besteht | `Banner.info`, `.warning`, `.error` |
 | Kurze Meldung nach einer Aktion | `Notices.inform`, `.warn`, `.error` bzw. `TabServices.warn` |

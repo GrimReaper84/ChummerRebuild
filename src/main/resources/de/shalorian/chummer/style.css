@@ -365,6 +365,16 @@
     -fx-padding: 12 0 0 0;
 }
 
+/* Berechneter Wert (StatTile) */
+.app-stat-tile {
+    -fx-background-color: -ds-surface-container-lowest;
+    -fx-background-radius: 6;
+    -fx-border-color: -ds-outline-variant-soft;
+    -fx-border-radius: 6;
+    -fx-padding: 8;
+    -fx-spacing: 4;
+}
+
 /* Bild mit Platzhalter (ImageFrame) */
 .app-image-frame {
     -fx-background-color: -ds-surface-container-lowest;
@@ -783,7 +793,7 @@
 }
 
 .app-grid-cell {
-    -fx-padding: 8 12 8 12;
+    -fx-padding: 8;
 }
 
 .app-grid-no-match {
@@ -1529,18 +1539,6 @@
 .attr-range {
     -fx-font-size: 12px;
     -fx-text-fill: -ds-on-surface-variant;
-}
-
-.attr-aug {
-    -fx-font-size: 12px;
-    -fx-text-fill: -ds-on-surface-variant;
-    -fx-alignment: CENTER;
-}
-
-/* Verstärkter Wert, der vom natürlichen abweicht (Implantate, Adeptenkräfte) */
-.attr-aug-boosted {
-    -fx-text-fill: -ds-primary;
-    -fx-font-family: "Inter SemiBold";
 }
 
 /* Würfelpool in Fertigkeitszeilen; gedämpft bei Probe ohne Fertigkeitswert */

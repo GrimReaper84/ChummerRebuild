@@ -53,7 +53,7 @@ Package überschaubar bleibt:
 - `view.document`: offene Dokumente als Tabs im Hauptfenster (`DocumentTabs`, `OpenDocument` mit `CharacterDocument`/
   `NpcGroupDocument`, `DocumentState` für ungespeicherte Änderungen, ADR-066)
 - `view.converter`: JavaFX-`StringConverter`
-- `view.grid`: gemeinsame Zeilen-Bausteine (`RowModel`, `RowControls`, `AttributeRowLabel`, `SkillSortMode`)
+- `view.grid`: gemeinsame Zeilen-Bausteine (`RowModel`, `RowControls`, `SkillSortMode`)
 - `view.component`: Bausteine des Designsystems (`AppButton`, `AppText`, `Card`, `Stepper`, `DataGrid` …, ADR-082),
   `view.component.dialog` die Basisdialoge (`AppDialogs`, `ConfirmDialog`, `SelectionDialog`, `DialogFrame` …)
 - `view.gallery`: Musterseite aller Bausteine (Beta › „Komponenten“)

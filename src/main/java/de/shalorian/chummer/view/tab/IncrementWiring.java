@@ -36,8 +36,9 @@ public final class IncrementWiring {
   }
 
   /**
-   * Anzeige-Einstellung (ADR-072): ohne Kostenspalte bleibt das Kostenlabel jeder verdrahteten Zeile unsichtbar; die
-   * Grids mit {@code hidemode 3} geben die Spalte dann frei. Gilt für Zeilen, die danach verdrahtet werden. Die Kosten
+   * Anzeige-Einstellung (ADR-072): ohne Kostenspalte bleibt das Kostenlabel jeder verdrahteten Zeile unsichtbar. Seinen
+   * Platz geben nur Grids mit {@code hidemode 3} selbst frei; sonst lässt der Aufrufer das Label weg ({@link
+   * #isCostColumnShown()}). Gilt für Zeilen, die danach verdrahtet werden. Die Kosten
    * stehen weiter in der Bestätigung beim Kauf und in der Fußzeile.
    */
   public void setCostColumnShown(boolean shown) {
@@ -55,10 +56,9 @@ public final class IncrementWiring {
 
   /**
    * Verdrahtet eine +/−-Zeile (Refresh-Runnable, Klick-Handler, BP- bzw. Karma-Kostenprüfung inkl. Bestätigungsdialog im Karrieremodus) für
-   * {@code AttributeTabBuilder.addAttributeRow}, {@code SkillTabBuilder.addGroupHeaderRow} und
-   * {@code SkillTabBuilder.addSkillRow} einheitlich. Das Ausblenden von {@code minus} im Karrieremodus verlässt sich
-   * auf {@code hidemode 3} des umgebenden {@code MigPane} — ein zusätzliches {@code setManaged(false)} ist dafür
-   * nicht nötig.
+   * {@code AttributeTabBuilder.wiredStepper}, {@code SkillTabBuilder.addGroupHeaderRow} und
+   * {@code SkillTabBuilder.addSkillRow} einheitlich. {@code minus} wird im Karrieremodus nur unsichtbar; den Platz
+   * gibt {@code hidemode 3} des umgebenden {@code MigPane} bzw. der {@code Stepper} selbst frei.
    */
   public void wire(@NonNull List<Runnable> refresherList,
       @NonNull RowControls controls, boolean career, @NonNull RowModel model,

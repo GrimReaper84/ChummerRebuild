@@ -27,8 +27,8 @@ import org.jspecify.annotations.Nullable;
 /**
  * Bereich „Cheat-Sheet“ (ADR-065): Nachschlagewerte, die der Nutzer in den Einstellungen wählt. Die Karte „PROBEN“
  * zeigt Wahrnehmung und Ausweichen, die Karte „BEWEGUNG“ Gehen, Laufen und Sprinten (GRW S. 177); ohne Auswahl steht
- * dort ein Hinweis. Zustandsmonitor, Initiative und Attributproben stehen nur im Status-Panel. Der Bereich ist klein und
- * wird bei jedem {@link #refresh()} komplett neu aufgebaut.
+ * dort ein Hinweis. Zustandsmonitor und Initiative stehen nur im Status-Panel, die Attributproben nur bei den
+ * Attributen (ADR-083). Der Bereich ist klein und wird bei jedem {@link #refresh()} komplett neu aufgebaut.
  */
 public final class CheatSheetTabBuilder {
 

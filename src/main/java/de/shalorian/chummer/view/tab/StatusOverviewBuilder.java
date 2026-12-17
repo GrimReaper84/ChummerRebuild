@@ -16,7 +16,6 @@ import de.shalorian.chummer.model.character.MatrixAccess;
 import de.shalorian.chummer.model.character.armor.SpecialProtection;
 import de.shalorian.chummer.model.character.attribute.AttributeType;
 import de.shalorian.chummer.model.character.attribute.SpecialAttribute;
-import de.shalorian.chummer.model.character.condition.AttributeTest;
 import de.shalorian.chummer.model.character.gear.Gear;
 import de.shalorian.chummer.model.character.quality.ManicPhase;
 import de.shalorian.chummer.model.character.quality.QualityBonusType;
@@ -51,7 +50,7 @@ import org.kordamp.ikonli.fontawesome6.FontAwesomeSolid;
 /**
  * Status-Übersicht des Charakters als Karten: Kopf (Name, Metatyp, Modus), Initiative, Zustandsmonitor mit Überzahl
  * (GRW S. 192/193), Panzerung, Essenz, Sonderattribute (mit dem Durchschnitt angeschlossener Cybergliedmaßen),
- * Attributproben (S. 166/167), situative Pools und Hinweise ({@link StatusHints}). Zustandsmonitor und Initiative
+ * situative Pools und Hinweise ({@link StatusHints}). Zustandsmonitor und Initiative
  * stehen nur hier (ADR-065). Sie wird bei jeder Änderung neu gebaut und im Slide-Panel oder als statischer Bereich
  * gezeigt (Plan UI-Rework, Abschnitt 6). Im Karrieremodus trägt ein Klick auf ein Kästchen des Zustandsmonitors
  * Schaden ein; bei der Erschaffung sind die Kästchen gesperrt.
@@ -78,7 +77,6 @@ public final class StatusOverviewBuilder {
     root.setPrefWidth(CARD_WIDTH);
     root.getChildren().addAll(header(character), initiative(character, onDamageChanged), conditionMonitor(character, onDamageChanged),
         protectionAndEssence(character), specialAttributes(character, services, onDamageChanged));
-    root.getChildren().add(attributeTests(character));
     if (character.hasQualityBonus(QualityBonusType.MANIC_DEPRESSIVE)) {
       root.getChildren().add(manicPhase(character, onDamageChanged));
     }
@@ -100,17 +98,6 @@ public final class StatusOverviewBuilder {
       rows.getChildren().add(poolRow(pool.label(), pool.diceText(), pool.breakdown()));
     }
     return card(titled("SITUATIVE POOLS", rows));
-  }
-
-  /** Die vier Attributproben (GRW S. 166/167), immer sichtbar; Aufschlüsselung und Seite im Tooltip. */
-  private static @NonNull Node attributeTests(@NonNull Character c) {
-    VBox rows = new VBox(4);
-    for (AttributeTest test : AttributeTest.values()) {
-      DicePool pool = c.getAttributeTestPool(test);
-      rows.getChildren().add(poolRow(test.getDisplayName(), String.valueOf(pool.dice()),
-          "%s (GRW S. %d)".formatted(pool.breakdown(), test.getPage())));
-    }
-    return card(titled("ATTRIBUTPROBEN", rows));
   }
 
   /**

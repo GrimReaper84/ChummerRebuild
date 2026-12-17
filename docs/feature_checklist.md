@@ -353,7 +353,7 @@
 | Tastaturkürzel (Ctrl+N/O/S/Shift+S/Q)                                | ✅      |           |
 | Seitenleiste, Kopf- und Fußzeile, Status-Panel (statisch umschaltbar) | ✅      | UI-Rework 2026-11-12, ADR-049 |
 | Einheitliche Optik (Farbvariablen, Schriften, Kartenstil, Icon)      | ✅      | UI-Rework 2026-11-12, ADR-049 |
-| Häufige Proben im Status, einzeln ein-/ausblendbar                   | ✅      | 2026-11-18 (ADR-061): sieben Proben, Karte „PROBEN“; seit ADR-065 Attributproben fest im Status, Wahrnehmung/Ausweichen/Bewegung wählbar im Cheat-Sheet |
+| Häufige Proben im Status, einzeln ein-/ausblendbar                   | ✅      | 2026-11-18 (ADR-061): sieben Proben, Karte „PROBEN“; seit ADR-083 Attributproben auf der Seite „Attribute“, Wahrnehmung/Ausweichen/Bewegung wählbar im Cheat-Sheet |
 | Einstellung: spätes Erwachen erlauben (latente Charaktere)          | ✅      | 2026-11-18 (ADR-061): Regel-Einstellung je Charakter |
 | Einstellung für Regelauslegungen: Gliedpanzerung als Durchschnitt statt Summe | ✅      | 2026-11-18 (ADR-061): Regel-Einstellung je Charakter; Berechnung nur in `Implants#getLimbArmor` |
 | Einstellungsdialog (Anzeige global, Regeln je Charakter)            | ✅      | 2026-11-18 (ADR-061): Menü Einstellungen › „Einstellungen…“; „Status statisch“ dort statt im Menü |
@@ -363,7 +363,7 @@
 | Metatyp-Wechsel mit Attribut-Reset in der Erstellung                 | ✅      |           |
 | Drucken / Export / Charakterbogen                                    | ✅      | 2026-11-19 (ADR-067): PDF nach dem GRW-Bogen (S. 406/407) mit Pools, Bleistiftfelder leer, Fortsetzungsseiten; gedruckt wird aus dem PDF-Viewer |
 | Spielleiter-Modus (Korrekturen ohne Kosten und Sperren) | ✅ | 2026-11-15 (ADR-060): Menü Einstellungen, nicht gespeichert, GRW-Obergrenzen bleiben; Käufe bei der Erschaffung gratis (ADR-070); in der Karriere mit 0 gebucht (ADR-071) |
-| Status-Panel und Zustandstab ohne Doppelungen                        | ✅      | 2026-11-19 (ADR-065): Monitor/Initiative/Attributproben nur im Status, Bereich „Cheat-Sheet“ mit wählbaren Inhalten |
+| Status-Panel und Zustandstab ohne Doppelungen                        | ✅      | 2026-11-19 (ADR-065): Monitor/Initiative nur im Status, Attributproben nur bei den Attributen (ADR-083), Bereich „Cheat-Sheet“ mit wählbaren Inhalten |
 | Mehrere Charaktere gleichzeitig öffnen                               | ✅      | 2026-11-19 (ADR-066): Tabs im Hauptfenster, Stern und Rückfrage bei ungespeicherten Änderungen |
 | Zuletzt geöffnete Dateien                                            | ❌      | Nutzerentscheidung 2026-11-19: nach dem Release (Plan Mehrere Dokumente) |
 | Kategorie-Dropdowns alphabetisch                                     | ✅      | Nutzervorgabe 2026-10-08: zentral in `CatalogSelectDialogController.refreshCategoryOptions()` (deutsche Sortierung, "Alle" oben); ersetzt die GRW-Reihenfolge der Ausrüstungs-/Waffen-Pläne |
@@ -373,7 +373,7 @@
 | Beta-Menü und Durchklick-Checkliste                                   | ✅      | 2026-11-19 (ADR-063): nur mit `./gradlew run`; Testfälle über `./gradlew generateSamples`; `docs/beta_checkliste.md` |
 | Gratis-Käufe in der Karriere                                         | ✅      | 2026-11-24 (ADR-071): Haken im Kaufdialog (Karma und Nuyen), Eintrag mit 0 im Protokoll |
 | Komponentenbibliothek und Basisdialoge nach dem neuen Designsystem   | ✅      | 2026-12-17 (ADR-082): `view.component`, Musterseite unter Beta › „Komponenten“; neue Farben und Schriften gelten überall |
-| Rahmen, Seiten und Dialoge auf die Bausteine umstellen               | ⚠️      | 2026-12-17 (ADR-082): schrittweise mit eigenen Plänen; umgestellt: Biografie. Fertigkeiten bekommen zwei Subtabs |
+| Rahmen, Seiten und Dialoge auf die Bausteine umstellen               | ⚠️      | 2026-12-17 (ADR-082): schrittweise mit eigenen Plänen; umgestellt: Biografie, Attribute. Fertigkeiten bekommen zwei Subtabs |
 
 ---
 
