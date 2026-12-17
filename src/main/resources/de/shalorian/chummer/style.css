@@ -1,32 +1,69 @@
 /* ══ Farbpalette ════════════════════════════════════════════════════════════
    Alle Farben stehen nur hier (looked-up colors); jede Regel unten nutzt die Variablen.
    Dunkle Grau-Blau-Töne als Grund, Türkis als Akzent (verstärkte Werte, aktiver Eintrag,
-   Wirkungen), dunkles Petrol als Akzent-Hintergrund, Orange für Hinweise (ADR-049). */
+   Wirkungen), dunkles Petrol als Akzent-Hintergrund, Orange für Hinweise.
+
+   Schriften: JavaFX kennt jeden Schnitt unter dem Familiennamen der Schriftdatei und nimmt nur den ersten Namen einer
+   Liste. Halbfett ist deshalb "Inter SemiBold" bzw. "Chakra Petch SemiBold", nicht "Inter" mit -fx-font-weight: bold.
+   "Chakra Petch" mit bold ist der fette Schnitt für Seitentitel. */
 
 .root {
-    -cr-bg: #14161b;
-    -cr-surface: #1c1f26;
-    -cr-surface-alt: #181b21;
-    -cr-raised: #242832;
-    -cr-hover: #2c313c;
-    -cr-border: #2f3440;
-    -cr-border-strong: #3a3f4b;
-    -cr-text: #e6e8ec;
-    -cr-text-soft: #c9ced6;
-    -cr-muted: #9aa1ad;
-    -cr-faint: #6b7280;
-    -cr-accent: #4fd1c5;
-    -cr-accent-bg: #1f3a39;
-    -cr-accent-bg-hover: #26504e;
-    -cr-accent-border: #3a8f88;
-    -cr-warn: #f5a524;
-    -cr-warn-bg: #2a2216;
-    -cr-warn-border: #6b4e1a;
-    -cr-warn-text: #f1d8a8;
-    -cr-danger: #d9534f;
-    -cr-stun: #5b8def;
+    /* Designsystem: Namen und Werte wie in den Vorlagen. Neue Regeln und Bausteine nutzen nur diese Variablen. */
+    -ds-surface-container-lowest: #0b0e15;
+    -ds-surface: #10131a;
+    -ds-surface-container-low: #191c22;
+    -ds-surface-container: #1d2027;
+    -ds-surface-container-high: #272a31;
+    -ds-surface-container-highest: #32353c;
+    -ds-on-surface: #e0e2ec;
+    -ds-on-surface-variant: #bbc9c7;
+    -ds-outline: #869491;
+    -ds-outline-variant: #3c4947;
+    -ds-primary: #6feee1;
+    -ds-on-primary: #003733;
+    -ds-primary-container: #4fd1c5;
+    -ds-on-primary-container: #005750;
+    -ds-primary-border: rgba(111, 238, 225, 0.45);
+    -ds-secondary-container: #224e49;
+    -ds-on-secondary-container: #91beb8;
+    -ds-error: #ffb3ae;
+    -ds-on-error: #68000b;
+    -ds-error-container: #8b191d;
+    -ds-on-error-container: #ffdad7;
+    -ds-error-border: rgba(255, 179, 174, 0.4);
+    -ds-warning: #ffb957;
+    -ds-on-warning: #462b00;
+    -ds-warning-container: #643f00;
+    -ds-on-warning-container: #ffddb5;
+    -ds-stun: #aec6ff;
+    -ds-stun-container: #004397;
+    -ds-on-stun-container: #d8e2ff;
+    -ds-scrim: rgba(8, 9, 12, 0.45);
 
-    -fx-font-family: "Inter", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    /* Alte Namen der noch nicht umgestellten Seiten; sie entfallen mit der letzten davon. */
+    -cr-bg: -ds-surface;
+    -cr-surface: -ds-surface-container;
+    -cr-surface-alt: -ds-surface-container-low;
+    -cr-raised: -ds-surface-container-high;
+    -cr-hover: -ds-surface-container-highest;
+    -cr-border: -ds-outline-variant;
+    -cr-border-strong: -ds-outline-variant;
+    -cr-text: -ds-on-surface;
+    -cr-text-soft: -ds-on-surface-variant;
+    -cr-muted: -ds-on-surface-variant;
+    -cr-faint: -ds-outline;
+    -cr-accent: -ds-primary;
+    -cr-accent-bg: -ds-secondary-container;
+    /* bleibt dunkel, weil die alten Knöpfe auch beim Überfahren helle Schrift behalten */
+    -cr-accent-bg-hover: #2c635d;
+    -cr-accent-border: -ds-primary-border;
+    -cr-warn: -ds-warning;
+    -cr-warn-bg: #2a2216;
+    -cr-warn-border: -ds-warning-container;
+    -cr-warn-text: -ds-on-warning-container;
+    -cr-danger: -ds-error;
+
+    -fx-font-family: "Inter";
     -fx-font-size: 13px;
     -fx-background-color: -cr-bg;
     -fx-accent: -cr-accent-bg;
@@ -34,6 +71,172 @@
     -fx-faint-focus-color: transparent;
     /* Textfarbe für Labels, CheckBoxen usw. ohne eigene Stilklasse (Modena: .label nutzt diese Farbe), sonst grau */
     -fx-text-background-color: -cr-text-soft;
+}
+
+/* ══ Bausteine (view.component) ══════════════════════════════════════════════
+   Die Klassen setzen nur die Bausteine selbst; Aufrufer geben keine Stilklasse an. Die Grundregel .button steht vor allen
+   anderen Knopfregeln, damit auch ein einfacher Button ohne Klasse zum Designsystem passt (wie SECONDARY). */
+
+.button,
+.app-button {
+    -fx-background-color: -ds-surface-container-high;
+    -fx-background-insets: 0;
+    -fx-background-radius: 6;
+    -fx-border-color: -ds-outline-variant;
+    -fx-border-radius: 6;
+    -fx-text-fill: -ds-on-surface;
+    -fx-font-family: "Inter Medium";
+    -fx-padding: 7 12 7 12;
+    -fx-graphic-text-gap: 6;
+    -fx-cursor: hand;
+}
+
+.button:hover {
+    -fx-background-color: -ds-surface-container-highest;
+}
+
+.button:disabled {
+    -fx-opacity: 0.6;
+}
+
+.button:focus-visible {
+    -fx-border-color: -ds-primary;
+}
+
+.app-button {
+    transition: -fx-background-color 100ms ease-out;
+}
+
+.app-button .ikonli-font-icon {
+    -fx-icon-size: 13;
+    -fx-icon-color: -ds-on-surface;
+}
+
+/* Kompakt: Werkzeugleisten und Tabellenzeilen */
+.app-button-compact {
+    -fx-padding: 4 8 4 8;
+    -fx-font-size: 12px;
+}
+
+.app-button-primary {
+    -fx-background-color: -ds-primary-container;
+    -fx-border-color: -ds-primary;
+    -fx-text-fill: -ds-on-primary-container;
+    -fx-font-family: "Inter SemiBold";
+}
+
+.app-button-primary .ikonli-font-icon {
+    -fx-icon-color: -ds-on-primary-container;
+}
+
+.app-button-primary:hover {
+    -fx-background-color: -ds-primary;
+    -fx-text-fill: -ds-on-primary;
+}
+
+.app-button-primary:hover .ikonli-font-icon {
+    -fx-icon-color: -ds-on-primary;
+}
+
+.app-button-add {
+    -fx-background-color: -ds-secondary-container;
+    -fx-border-color: -ds-primary-border;
+    -fx-text-fill: -ds-on-secondary-container;
+}
+
+.app-button-add .ikonli-font-icon {
+    -fx-icon-color: -ds-on-secondary-container;
+}
+
+.app-button-add:hover {
+    -fx-background-color: -ds-primary-container;
+    -fx-text-fill: -ds-on-primary-container;
+}
+
+.app-button-add:hover .ikonli-font-icon {
+    -fx-icon-color: -ds-on-primary-container;
+}
+
+.app-button-secondary:hover {
+    -fx-border-color: -ds-outline;
+}
+
+.app-button-tertiary {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-text-fill: -ds-on-surface-variant;
+}
+
+.app-button-tertiary .ikonli-font-icon {
+    -fx-icon-color: -ds-on-surface-variant;
+}
+
+.app-button-tertiary:hover {
+    -fx-background-color: -ds-surface-container-high;
+    -fx-text-fill: -ds-on-surface;
+}
+
+.app-button-danger {
+    -fx-background-color: -ds-error-container;
+    -fx-border-color: -ds-error-border;
+    -fx-text-fill: -ds-on-error-container;
+}
+
+.app-button-danger .ikonli-font-icon {
+    -fx-icon-color: -ds-on-error-container;
+}
+
+.app-button-danger:hover {
+    -fx-background-color: -ds-error;
+    -fx-text-fill: -ds-on-error;
+}
+
+.app-button-danger:hover .ikonli-font-icon {
+    -fx-icon-color: -ds-on-error;
+}
+
+.app-button-icon {
+    -fx-min-width: 32px;
+    -fx-min-height: 32px;
+    -fx-max-width: 32px;
+    -fx-max-height: 32px;
+    -fx-padding: 0;
+}
+
+.app-button-icon .ikonli-font-icon {
+    -fx-icon-color: -ds-on-surface-variant;
+}
+
+.app-button-icon.app-button-compact {
+    -fx-min-width: 26px;
+    -fx-min-height: 26px;
+    -fx-max-width: 26px;
+    -fx-max-height: 26px;
+}
+
+.app-button:focus-visible {
+    -fx-border-color: -ds-primary;
+}
+
+.app-button.app-button-primary:focus-visible {
+    -fx-border-color: -ds-on-surface;
+}
+
+/* Gesperrt mit Grund (:blocked) sieht aus wie deaktiviert, bleibt aber für Tooltip und Hinweis bedienbar. */
+.app-button:disabled,
+.app-button:blocked,
+.app-button:blocked:hover {
+    -fx-background-color: -ds-surface-container-high;
+    -fx-border-color: -ds-outline-variant;
+    -fx-text-fill: -ds-outline;
+    -fx-opacity: 0.6;
+    -fx-cursor: default;
+}
+
+.app-button:disabled .ikonli-font-icon,
+.app-button:blocked .ikonli-font-icon,
+.app-button:blocked:hover .ikonli-font-icon {
+    -fx-icon-color: -ds-outline;
 }
 
 .root-pane {
@@ -99,7 +302,7 @@
 }
 
 .welcome-title {
-    -fx-font-family: "Chakra Petch", "Inter", sans-serif;
+    -fx-font-family: "Chakra Petch";
     -fx-font-size: 24px;
     -fx-font-weight: bold;
     -fx-text-fill: -cr-text;
@@ -113,16 +316,15 @@
 /* ── Rahmen: Kopfzeile, Seitenleiste, Fußzeile ──────── */
 
 .page-title {
-    -fx-font-family: "Chakra Petch", "Inter", sans-serif;
+    -fx-font-family: "Chakra Petch";
     -fx-font-size: 24px;
     -fx-font-weight: bold;
     -fx-text-fill: -cr-text;
 }
 
 .key-figure {
-    -fx-font-family: "Chakra Petch", "Inter", sans-serif;
+    -fx-font-family: "Chakra Petch SemiBold";
     -fx-font-size: 22px;
-    -fx-font-weight: bold;
     -fx-text-fill: -cr-text;
 }
 
@@ -146,7 +348,7 @@
 
 .card-title {
     -fx-font-size: 11px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Inter SemiBold";
     -fx-text-fill: -cr-muted;
 }
 
@@ -161,7 +363,7 @@
 
 .hint-card-title {
     -fx-font-size: 11px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Inter SemiBold";
     -fx-text-fill: -cr-warn;
 }
 
@@ -171,7 +373,7 @@
 
 .warn-text {
     -fx-text-fill: -cr-warn;
-    -fx-font-weight: bold;
+    -fx-font-family: "Inter SemiBold";
 }
 
 .side-nav {
@@ -190,9 +392,8 @@
 
 /* Gruppenüberschrift der Seitenleiste: türkis, Chakra Petch, feine Linie darunter */
 .nav-group {
-    -fx-font-family: "Chakra Petch", "Inter", sans-serif;
+    -fx-font-family: "Chakra Petch SemiBold";
     -fx-font-size: 12px;
-    -fx-font-weight: bold;
     -fx-text-fill: -cr-accent;
     -fx-padding: 0 10 5 10;
     -fx-border-color: transparent transparent -cr-border transparent;
@@ -218,7 +419,7 @@
 .nav-item-selected:hover {
     -fx-background-color: -cr-accent-bg;
     -fx-text-fill: -cr-text;
-    -fx-font-weight: bold;
+    -fx-font-family: "Inter SemiBold";
     -fx-border-color: transparent transparent transparent -cr-accent;
     -fx-border-width: 0 0 0 3;
 }
@@ -269,7 +470,7 @@
 }
 
 .slide-panel-scrim {
-    -fx-background-color: rgba(8, 9, 12, 0.45);
+    -fx-background-color: -ds-scrim;
 }
 
 /* ── Dialog ─────────────────────────────────────────── */
@@ -279,9 +480,8 @@
 }
 
 .dialog-title {
-    -fx-font-family: "Chakra Petch", "Inter", sans-serif;
+    -fx-font-family: "Chakra Petch SemiBold";
     -fx-font-size: 18px;
-    -fx-font-weight: bold;
     -fx-text-fill: -cr-text;
 }
 
@@ -475,9 +675,8 @@
 }
 
 .char-name {
-    -fx-font-family: "Chakra Petch", "Inter", sans-serif;
+    -fx-font-family: "Chakra Petch SemiBold";
     -fx-font-size: 18px;
-    -fx-font-weight: bold;
     -fx-text-fill: -cr-text;
 }
 
@@ -492,9 +691,8 @@
 }
 
 .bp-value {
-    -fx-font-family: "Chakra Petch", "Inter", sans-serif;
+    -fx-font-family: "Chakra Petch SemiBold";
     -fx-font-size: 16px;
-    -fx-font-weight: bold;
     -fx-text-fill: -cr-accent;
 }
 
@@ -503,9 +701,8 @@
 }
 
 .section-title {
-    -fx-font-family: "Chakra Petch", "Inter", sans-serif;
+    -fx-font-family: "Chakra Petch SemiBold";
     -fx-font-size: 15px;
-    -fx-font-weight: bold;
     -fx-text-fill: -cr-text;
     -fx-padding: 0 0 4 0;
 }
@@ -542,7 +739,7 @@
 
 .attr-header {
     -fx-font-size: 11px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Inter SemiBold";
     -fx-text-fill: -cr-muted;
     -fx-padding: 0 0 2 0;
 }
@@ -610,9 +807,8 @@
 }
 
 .attr-value {
-    -fx-font-family: "Chakra Petch", "Inter", sans-serif;
+    -fx-font-family: "Chakra Petch SemiBold";
     -fx-font-size: 16px;
-    -fx-font-weight: bold;
     -fx-text-fill: -cr-text;
     -fx-alignment: CENTER;
     -fx-min-width: 36px;
@@ -632,21 +828,20 @@
 /* Verstärkter Wert, der vom natürlichen abweicht (Implantate, Adeptenkräfte) */
 .attr-aug-boosted {
     -fx-text-fill: -cr-accent;
-    -fx-font-weight: bold;
+    -fx-font-family: "Inter SemiBold";
 }
 
 /* Würfelpool in Fertigkeitszeilen; gedämpft bei Probe ohne Fertigkeitswert */
 .pool-value {
-    -fx-font-family: "Chakra Petch", "Inter", sans-serif;
+    -fx-font-family: "Chakra Petch SemiBold";
     -fx-font-size: 14px;
-    -fx-font-weight: bold;
     -fx-text-fill: -cr-text;
     -fx-alignment: CENTER;
     -fx-min-width: 44px;
 }
 
 .pool-default {
-    -fx-font-weight: normal;
+    -fx-font-family: "Chakra Petch Medium";
     -fx-text-fill: -cr-muted;
 }
 
@@ -659,14 +854,14 @@
 
 .skill-group-header {
     -fx-font-size: 12px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Inter SemiBold";
     -fx-text-fill: -cr-muted;
     -fx-padding: 8 0 2 0;
 }
 
 .skill-group-header-coupled {
     -fx-font-size: 12px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Inter SemiBold";
     -fx-text-fill: -cr-text;
     -fx-padding: 8 0 2 0;
 }
@@ -681,6 +876,7 @@
    oben/unten wie .skill-group-header, damit Pfeil und Name auf einer Höhe stehen. */
 .btn-collapse {
     -fx-background-color: transparent;
+    -fx-border-color: transparent;
     -fx-text-fill: -cr-muted;
     -fx-padding: 8 4 2 0;
     -fx-cursor: hand;
@@ -691,6 +887,7 @@
 }
 
 .btn-collapse:hover {
+    -fx-background-color: transparent;
     -fx-text-fill: -cr-text;
 }
 
@@ -721,7 +918,7 @@
     -fx-background-radius: 6;
     -fx-cursor: hand;
     -fx-padding: 6 16 6 16;
-    -fx-font-weight: bold;
+    -fx-font-family: "Inter SemiBold";
 }
 
 .btn-finalize:hover {
@@ -756,9 +953,8 @@
 }
 
 .log-section-title {
-    -fx-font-family: "Chakra Petch", "Inter", sans-serif;
+    -fx-font-family: "Chakra Petch SemiBold";
     -fx-font-size: 16px;
-    -fx-font-weight: bold;
     -fx-text-fill: -cr-text;
 }
 
@@ -789,7 +985,7 @@
 .table-view .column-header .label {
     -fx-text-fill: -cr-muted;
     -fx-font-size: 11px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Inter SemiBold";
     -fx-alignment: CENTER-LEFT;
     -fx-padding: 0 6 0 6;
 }
@@ -873,7 +1069,7 @@
 
 .detail-value {
     -fx-font-size: 13px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Inter SemiBold";
     -fx-text-fill: -cr-text;
 }
 
@@ -1032,6 +1228,8 @@
 .date-picker-popup > .month-year-pane .spinner .button,
 .date-picker-popup > .month-year-pane .spinner .button:hover {
     -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-padding: 4 6 4 6;
 }
 
 .date-picker-popup > .month-year-pane .spinner .button > .left-arrow,
@@ -1076,10 +1274,9 @@
 }
 
 .dialog-pane > .header-panel .label {
-    -fx-font-family: "Chakra Petch", "Inter", sans-serif;
+    -fx-font-family: "Chakra Petch SemiBold";
     -fx-text-fill: -cr-text;
     -fx-font-size: 15px;
-    -fx-font-weight: bold;
 }
 
 .dialog-pane .content {
@@ -1136,15 +1333,21 @@
     -fx-cursor: hand;
 }
 
+.cm-box:hover {
+    -fx-background-color: -cr-bg;
+    -fx-border-color: -cr-accent;
+}
+
 .cm-box:disabled {
     -fx-opacity: 1;
     -fx-cursor: default;
 }
 
-.cm-box-filled {
-    -fx-background-color: -cr-danger;
+.cm-box-filled,
+.cm-box-filled:hover {
+    -fx-background-color: -ds-error-container;
     -fx-border-color: -cr-danger;
-    -fx-text-fill: -cr-text;
+    -fx-text-fill: -ds-on-error-container;
 }
 
 /* Tabs des Einstellungsdialogs (ADR-065, settings-tabs) und der offenen Dokumente (ADR-066, document-tabs);
@@ -1244,13 +1447,13 @@
 }
 
 .cm-mini-physical {
-    -fx-background-color: -cr-danger;
+    -fx-background-color: -ds-error-container;
     -fx-border-color: -cr-danger;
 }
 
 .cm-mini-stun {
-    -fx-background-color: -cr-stun;
-    -fx-border-color: -cr-stun;
+    -fx-background-color: -ds-stun-container;
+    -fx-border-color: -ds-stun;
 }
 
 /* Ungefüllte Überzahl-Kästchen im Status (GRW S. 192/193) */

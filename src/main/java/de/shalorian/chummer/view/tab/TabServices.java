@@ -6,6 +6,7 @@ import de.shalorian.chummer.model.character.LogCategory;
 import de.shalorian.chummer.model.character.LogEntry;
 import de.shalorian.chummer.model.character.equipment.Equipment;
 import de.shalorian.chummer.model.character.option.RuleOptions;
+import de.shalorian.chummer.view.component.Notices;
 import de.shalorian.chummer.view.dialog.CatalogSelectDialogController;
 import de.shalorian.chummer.view.dialog.DialogButtons;
 import de.shalorian.chummer.view.dialog.DialogHandle;
@@ -23,7 +24,6 @@ import javafx.beans.binding.Bindings;
 import javafx.beans.value.ObservableValue;
 import javafx.css.PseudoClass;
 import javafx.fxml.FXMLLoader;
-import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
@@ -37,11 +37,9 @@ import javafx.scene.control.TextFormatter;
 import javafx.scene.control.TextInputDialog;
 import javafx.scene.control.Tooltip;
 import javafx.scene.layout.VBox;
-import javafx.scene.paint.Color;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.stage.Window;
-import org.controlsfx.control.Notifications;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.kordamp.ikonli.Ikon;
@@ -137,15 +135,6 @@ public final class TabServices {
     };
   }
 
-  /** Icon der Hinweise unten rechts statt des eingebauten ControlsFX-Symbols. */
-  private static @NonNull FontIcon notificationIcon(@NonNull Ikon ikon) {
-    FontIcon icon = new FontIcon(ikon);
-    icon.setIconSize(DIALOG_ICON_SIZE);
-    // Das Hinweis-Popup lädt style.css nicht, daher die Akzentfarbe (-cr-accent) direkt.
-    icon.setIconColor(Color.web("#4fd1c5"));
-    return icon;
-  }
-
   /** Setzt Stil, Icon und Besitzerfenster eines Alerts bzw. Eingabedialogs. */
   private void prepare(@NonNull Dialog<?> dialog) {
     applyDialogStyle(dialog);
@@ -153,24 +142,13 @@ public final class TabServices {
   }
 
   public void showDialogLoadError() {
-    Notifications.create()
-        .title("Fehler")
-        .text("Der Dialog konnte nicht geöffnet werden.")
-        .position(Pos.BOTTOM_RIGHT)
-        .owner(owner.get())
-        .graphic(notificationIcon(FontAwesomeSolid.EXCLAMATION_CIRCLE))
-        .show();
+    Notices.show(owner.get(), FontAwesomeSolid.EXCLAMATION_CIRCLE, "Fehler",
+        "Der Dialog konnte nicht geöffnet werden.");
   }
 
   /** Erfolgsmeldung unten rechts, z.B. nach einem Export; auch ohne offenen Charakter nutzbar. */
   public static void inform(@NonNull Window owner, @NonNull String title, @NonNull String text) {
-    Notifications.create()
-        .title(title)
-        .text(text)
-        .position(Pos.BOTTOM_RIGHT)
-        .owner(owner)
-        .graphic(notificationIcon(FontAwesomeSolid.CHECK_CIRCLE))
-        .show();
+    Notices.show(owner, FontAwesomeSolid.CHECK_CIRCLE, title, text);
   }
 
   /**
@@ -185,13 +163,7 @@ public final class TabServices {
 
   /** Weicher Hinweis unten rechts (Projektregeln Abschnitt 8). */
   public void warn(@NonNull String title, @NonNull String text) {
-    Notifications.create()
-        .title(title)
-        .text(text)
-        .position(Pos.BOTTOM_RIGHT)
-        .owner(owner.get())
-        .graphic(notificationIcon(FontAwesomeSolid.EXCLAMATION_TRIANGLE))
-        .show();
+    Notices.warn(owner.get(), title, text);
   }
 
   /** Ja/Nein-Dialog im App-Stil; {@code true} nur bei "Ja". */

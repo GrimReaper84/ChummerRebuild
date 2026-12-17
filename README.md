@@ -154,8 +154,9 @@ petrolfarbenen Hintergrund gesetzt, dazu eine „4“ in der Schrift Chakra Petc
 von Font Awesome Free (Schriftdateien
 unter [SIL OFL 1.1](https://openfontlicense.org/), Icons unter CC BY 4.0) über [Ikonli](https://kordamp.org/ikonli/).
 
-Die Oberfläche nutzt die Schriften [Inter](https://rsms.me/inter/) (The Inter Project Authors) und
-[Chakra Petch](https://fonts.google.com/specimen/Chakra+Petch) (The Chakra Petch Project Authors), beide unter
+Die Oberfläche nutzt die Schriften [Inter](https://rsms.me/inter/) (The Inter Project Authors),
+[Chakra Petch](https://fonts.google.com/specimen/Chakra+Petch) (The Chakra Petch Project Authors) und
+[JetBrains Mono](https://www.jetbrains.com/lp/mono/) (The JetBrains Mono Project Authors), alle unter
 [SIL OFL 1.1](https://openfontlicense.org/); die Lizenztexte liegen neben den Schriftdateien unter
 `src/main/resources/de/shalorian/chummer/fonts/`.
 

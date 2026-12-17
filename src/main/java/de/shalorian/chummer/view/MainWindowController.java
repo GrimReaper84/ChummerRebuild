@@ -28,6 +28,7 @@ import de.shalorian.chummer.view.document.DocumentState;
 import de.shalorian.chummer.view.document.DocumentTabs;
 import de.shalorian.chummer.view.document.NpcGroupDocument;
 import de.shalorian.chummer.view.document.OpenDocument;
+import de.shalorian.chummer.view.gallery.ComponentGallery;
 import de.shalorian.chummer.view.shell.FloatingButtonPosition;
 import de.shalorian.chummer.view.tab.TabServices;
 import java.io.ByteArrayOutputStream;
@@ -140,7 +141,8 @@ public class MainWindowController {
     documentArea.getChildren().add(documents.node());
     Numbers.setStyle(displaySettings().numberStyle());
     BetaMenu.folder().ifPresent(folder -> menuBar.getMenus().add(
-        BetaMenu.create(folder, this::openBetaTemplate, this::openBetaSample)));
+        BetaMenu.create(folder, this::openBetaTemplate, this::openBetaSample,
+            () -> ComponentGallery.open(stage))));
     onDocumentsChanged();
   }
 

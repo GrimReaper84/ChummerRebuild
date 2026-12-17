@@ -22,11 +22,12 @@ public class App extends Application {
 
   /**
    * Mitgelieferte Schriften (SIL OFL 1.1, Lizenztexte daneben unter {@code fonts/}): Inter für Text, Chakra Petch für
-   * Seitentitel und Kennzahlen. Sie werden einmal beim Start geladen und stehen dann allen Fenstern und Dialogen über
-   * {@code style.css} zur Verfügung.
+   * Überschriften, JetBrains Mono für Zahlen. Sie werden einmal beim Start geladen und stehen dann allen Fenstern und
+   * Dialogen über {@code style.css} zur Verfügung.
    */
-  private static final @NonNull List<String> FONTS = List.of("Inter-Regular.ttf", "Inter-Medium.ttf",
-      "Inter-SemiBold.ttf", "ChakraPetch-Medium.ttf", "ChakraPetch-SemiBold.ttf");
+  static final @NonNull List<String> FONTS = List.of("Inter-Regular.ttf", "Inter-Medium.ttf",
+      "Inter-SemiBold.ttf", "ChakraPetch-Medium.ttf", "ChakraPetch-SemiBold.ttf", "ChakraPetch-Bold.ttf",
+      "JetBrainsMono-Medium.ttf", "JetBrainsMono-SemiBold.ttf");
 
   public static void main(String[] args) {
     launch(args);

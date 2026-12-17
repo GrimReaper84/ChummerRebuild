@@ -56,9 +56,10 @@ final class BetaMenu {
    *
    * @param openTemplate legt ein ungespeichertes Dokument aus einer Vorlage an
    * @param openSample   öffnet einen Testfall als ungespeicherte Kopie
+   * @param openGallery  öffnet die Musterseite der Bausteine
    */
   static @NonNull Menu create(@NonNull Path folder, @NonNull Consumer<DocumentTemplate> openTemplate,
-      @NonNull Consumer<Path> openSample) {
+      @NonNull Consumer<Path> openSample, @NonNull Runnable openGallery) {
     List<DocumentTemplate> templates = Templates.available(new RuleOptions());
     Menu archetypes = templateMenu("Archetypen", TemplateKind.ARCHETYPE, templates, openTemplate);
     Menu groups = templateMenu("Schergengruppen", TemplateKind.NPC_GROUP, templates, openTemplate);
@@ -67,7 +68,9 @@ final class BetaMenu {
     MenuItem reload = new MenuItem("Liste neu laden");
     reload.setOnAction(_ -> samples.getItems().setAll(sampleItems(folder.resolve(SAMPLES), openSample)));
     samples.getItems().setAll(sampleItems(folder.resolve(SAMPLES), openSample));
-    return new Menu("Beta", null, archetypes, groups, critters, samples, new SeparatorMenuItem(), reload);
+    MenuItem gallery = new MenuItem("Komponenten");
+    gallery.setOnAction(_ -> openGallery.run());
+    return new Menu("Beta", null, archetypes, groups, critters, samples, new SeparatorMenuItem(), gallery, reload);
   }
 
   private static @NonNull Menu templateMenu(@NonNull String title, @NonNull TemplateKind kind,
