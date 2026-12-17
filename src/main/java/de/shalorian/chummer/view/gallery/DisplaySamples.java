@@ -8,6 +8,7 @@ import de.shalorian.chummer.view.component.Banner;
 import de.shalorian.chummer.view.component.Card;
 import de.shalorian.chummer.view.component.ChangeRow;
 import de.shalorian.chummer.view.component.EmptyState;
+import de.shalorian.chummer.view.component.ImageFrame;
 import de.shalorian.chummer.view.component.Notices;
 import de.shalorian.chummer.view.component.Tone;
 import java.util.List;
@@ -29,7 +30,7 @@ final class DisplaySamples {
         GallerySupport.section("Etiketten", GallerySupport.row(
             new Badge("GRW S. n", Tone.NEUTRAL), new Badge("4K / 0 PB", Tone.ACCENT),
             new Badge("Verf. 12V", Tone.WARNING), new Badge("Verf. 20V", Tone.ERROR))),
-        GallerySupport.section("Karten", GallerySupport.row(flatCard(), detailCard())),
+        GallerySupport.section("Karten", GallerySupport.row(flatCard(), sectionCard(), detailCard())),
         GallerySupport.section("Hinweise im Inhalt", banners()),
         GallerySupport.section("Kurze Meldungen unten rechts", GallerySupport.row(
             noticeButton("Erfolg", owner -> Notices.inform(owner, "Export", "Der Charakterbogen wurde gespeichert.")),
@@ -58,6 +59,13 @@ final class DisplaySamples {
             new ChangeRow("Astral", "", "5 / 3 ID", Tone.ACCENT))
         .withTrailing(AppText.small("Verletzung " + Numbers.signed(-1)).withTone(Tone.WARNING));
     card.setPrefWidth(320);
+    return card;
+  }
+
+  private static @NonNull Node sectionCard() {
+    Card card = Card.section("Abschnitt", AppText.body("Teil einer Seite, meist mit Feldern."),
+        new ImageFrame(96, "Kein Bild"));
+    card.setPrefWidth(280);
     return card;
   }
 

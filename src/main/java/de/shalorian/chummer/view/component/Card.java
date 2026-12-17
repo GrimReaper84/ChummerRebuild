@@ -11,10 +11,11 @@ import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Karte mit Titel, Inhalt und optional einem Zusatz rechts im Kopf sowie Knöpfen im Fuß. Zwei Formen:
+ * Karte mit Titel, Inhalt und optional einem Zusatz rechts im Kopf sowie Knöpfen im Fuß. Drei Formen ({@link CardKind}):
  *
  * <ul>
  *   <li>{@link #flat}: Übersicht, z.B. im Status-Panel; kleiner Titel in Großbuchstaben
+ *   <li>{@link #section}: Abschnitt einer Seite, z.B. mit Eingabefeldern; größerer Titel
  *   <li>{@link #detail}: Einzelheiten eines Gegenstands; Titel mit Untertitel, Trennlinien und Knöpfe
  * </ul>
  *
@@ -35,10 +36,10 @@ public class Card extends VBox {
   private final @NonNull HBox footer = new HBox();
   private @NonNull String title = "";
   private @NonNull String subtitle = "";
-  private boolean detail;
+  private @NonNull CardKind kind = CardKind.FLAT;
 
   public Card() {
-    getStyleClass().add("app-card");
+    getStyleClass().addAll("app-card", kind.getStyleClass());
     header.getStyleClass().add("app-card-header");
     content.getStyleClass().add("app-card-content");
     footer.getStyleClass().add("app-card-footer");
@@ -56,9 +57,15 @@ public class Card extends VBox {
     return card;
   }
 
+  public static @NonNull Card section(@NonNull String title, @NonNull Node... content) {
+    Card card = flat(title, content);
+    card.setKind(CardKind.SECTION);
+    return card;
+  }
+
   public static @NonNull Card detail(@NonNull String title, @NonNull String subtitle, @NonNull Node... content) {
     Card card = flat(title, content);
-    card.setDetail(true);
+    card.setKind(CardKind.DETAIL);
     card.setSubtitle(subtitle);
     return card;
   }
@@ -101,12 +108,14 @@ public class Card extends VBox {
     rebuild();
   }
 
-  public boolean isDetail() {
-    return detail;
+  public @NonNull CardKind getKind() {
+    return kind;
   }
 
-  public void setDetail(boolean detail) {
-    this.detail = detail;
+  public void setKind(@NonNull CardKind newKind) {
+    getStyleClass().remove(kind.getStyleClass());
+    kind = newKind;
+    getStyleClass().add(newKind.getStyleClass());
     rebuild();
   }
 
@@ -124,13 +133,9 @@ public class Card extends VBox {
 
   /** Setzt Kopf und Fuß neu zusammen; leere Teile entfallen samt Trennlinie. */
   private void rebuild() {
-    getStyleClass().remove("app-card-detail");
-    if (detail) {
-      getStyleClass().add("app-card-detail");
-    }
     titles.getChildren().clear();
     if (!title.isEmpty()) {
-      titles.getChildren().add(detail ? AppText.title(title) : AppText.overline(title));
+      titles.getChildren().add(kind.title(title));
     }
     if (!subtitle.isEmpty()) {
       titles.getChildren().add(AppText.small(subtitle));

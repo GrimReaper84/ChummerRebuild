@@ -1,48 +1,49 @@
 package de.shalorian.chummer.view.tab;
 
-import static de.shalorian.chummer.view.grid.GridSupport.iconTextButton;
-import static de.shalorian.chummer.view.grid.StyleClasses.STYLE_DETAIL_HINT;
-import static de.shalorian.chummer.view.grid.StyleClasses.STYLE_SECTION_TITLE;
-
 import de.shalorian.chummer.model.character.Character;
 import de.shalorian.chummer.model.character.CharacterBiography;
 import de.shalorian.chummer.model.character.PortraitImage;
+import de.shalorian.chummer.view.component.AdaptiveGrid;
+import de.shalorian.chummer.view.component.AppButton;
+import de.shalorian.chummer.view.component.AppText;
+import de.shalorian.chummer.view.component.Card;
+import de.shalorian.chummer.view.component.FormField;
+import de.shalorian.chummer.view.component.ImageFrame;
 import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
-import javafx.geometry.Insets;
-import javafx.geometry.Pos;
-import javafx.scene.control.Button;
-import javafx.scene.image.Image;
-import javafx.scene.image.ImageView;
-import javafx.scene.layout.HBox;
-import javafx.stage.FileChooser;
-import javafx.geometry.VPos;
-import javafx.scene.control.Label;
+import javafx.scene.control.Separator;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
-import javafx.scene.layout.ColumnConstraints;
-import javafx.scene.layout.GridPane;
+import javafx.scene.control.TextInputControl;
+import javafx.scene.image.Image;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
+import javafx.stage.FileChooser;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.kordamp.ikonli.fontawesome6.FontAwesomeSolid;
 
 /**
- * Biografie-Tab: Aussehen, Hintergrund, Spieler-Metadaten und (im Karrieremodus) Spielnotizen als
- * Freitextfelder, live an {@link de.shalorian.chummer.model.character.CharacterBiography} gebunden.
+ * Seite „Biografie“: Portrait, Aussehen, Spielerdaten, Hintergrund und Notizen (Spielnotizen nur im Karrieremodus). Jede
+ * Eingabe schreibt sofort in {@link CharacterBiography}, ohne Trimmen oder Prüfung.
  */
 public final class BiographyTabBuilder {
 
   /** Kantenlänge der Portrait-Vorschau in Pixeln. */
   private static final int PORTRAIT_PREVIEW = 200;
+  private static final int CARD_GAP = 16;
 
   private final @NonNull VBox biographyContainer;
   private final @NonNull CharacterTabHost host;
+  private final @NonNull ImageFrame portrait = new ImageFrame(PORTRAIT_PREVIEW, "Kein Portrait");
+  private final @NonNull AppButton removePortrait = AppButton.danger("Entfernen", this::removePortrait)
+      .withHint("Portrait entfernen");
   private @Nullable Character character;
 
   public BiographyTabBuilder(@NonNull VBox biographyContainer, @NonNull CharacterTabHost host) {
@@ -60,187 +61,122 @@ public final class BiographyTabBuilder {
     if (ch == null) {
       return;
     }
-    biographyContainer.getChildren().clear();
     CharacterBiography bio = ch.getBiography();
+    Card identity = identityCard(ch, bio);
+    HBox.setHgrow(identity, Priority.ALWAYS);
+    biographyContainer.setSpacing(CARD_GAP);
+    biographyContainer.getChildren().setAll(
+        new HBox(CARD_GAP, portraitCard(bio), identity),
+        new AdaptiveGrid(320, 2, backgroundCard(bio), notesCard(bio, ch.isCreated())));
+  }
 
-    biographyContainer.getChildren().add(biographySectionTitle("Portrait"));
-    biographyContainer.getChildren().add(buildPortrait(bio));
-    biographyContainer.getChildren().add(biographySectionTitle("Aussehen"));
-    biographyContainer.getChildren().add(buildAppearanceGrid(bio));
+  /**
+   * Portrait mit „Bild wählen“ und „Entfernen“ (ADR-059): das Bild wird beim Einlesen auf {@value
+   * PortraitImage#MAX_SIDE} Pixel verkleinert und als PNG im Charakter gespeichert.
+   */
+  private @NonNull Card portraitCard(@NonNull CharacterBiography bio) {
+    AppButton choose = AppButton.secondary("Bild wählen", () -> choosePortrait(bio))
+        .withIcon(FontAwesomeSolid.IMAGE).withHint("Portrait aus einer Bilddatei laden");
+    choose.setMaxWidth(Double.MAX_VALUE);
+    removePortrait.setMaxWidth(Double.MAX_VALUE);
+    showPortrait(bio);
+    Card card = Card.flat("Portrait", portrait, choose, removePortrait);
+    card.setMinWidth(Region.USE_PREF_SIZE);
+    return card;
+  }
 
-    biographyContainer.getChildren().add(biographySectionTitle("Hintergrund"));
-    biographyContainer.getChildren().add(buildBackgroundGrid(bio));
+  private void showPortrait(@NonNull CharacterBiography bio) {
+    byte[] png = bio.getPortrait();
+    if (png == null) {
+      portrait.setImage(null);
+      removePortrait.block("Kein Portrait vorhanden");
+    } else {
+      portrait.setImage(new Image(new ByteArrayInputStream(png)));
+      removePortrait.unblock();
+    }
+  }
 
-    biographyContainer.getChildren().add(biographySectionTitle("Spieler-Metadaten"));
-    biographyContainer.getChildren().add(buildPlayerGrid(bio, ch));
+  private void removePortrait() {
+    if (character != null) {
+      character.getBiography().setPortrait(null);
+      showPortrait(character.getBiography());
+    }
+  }
 
-    if (ch.isCreated()) {
-      biographyContainer.getChildren().add(biographySectionTitle("Spielnotizen"));
-      biographyContainer.getChildren().add(buildGameNotesGrid(bio));
+  private void choosePortrait(@NonNull CharacterBiography bio) {
+    FileChooser chooser = new FileChooser();
+    chooser.setTitle("Portrait wählen");
+    chooser.getExtensionFilters().add(
+        new FileChooser.ExtensionFilter("Bilder", "*.png", "*.jpg", "*.jpeg", "*.gif", "*.bmp"));
+    File file = chooser.showOpenDialog(biographyContainer.getScene().getWindow());
+    if (file == null) {
+      return;
+    }
+    try {
+      bio.setPortrait(PortraitImage.toStoredPng(Files.readAllBytes(file.toPath())));
+      showPortrait(bio);
+    } catch (IOException _) {
+      host.services().warn("Portrait", "Das Bild ließ sich nicht lesen. Möglich sind PNG, JPG, GIF und BMP.");
     }
   }
 
   /**
-   * Portrait mit „Bild wählen …“ und „Entfernen“ (ADR-059): das Bild wird beim Einlesen auf {@value
-   * PortraitImage#MAX_SIDE} Pixel verkleinert und als PNG im Charakter gespeichert.
+   * „Name“ gehört zum {@link Character}, nicht zur Biografie; seine Änderung meldet {@link
+   * CharacterTabHost#onNameChanged()}, damit der Name im Kopf mitläuft.
    */
-  private @NonNull HBox buildPortrait(@NonNull CharacterBiography bio) {
-    ImageView view = new ImageView();
-    view.setFitWidth(PORTRAIT_PREVIEW);
-    view.setFitHeight(PORTRAIT_PREVIEW);
-    view.setPreserveRatio(true);
-    view.setSmooth(true);
-    Label empty = new Label("Kein Portrait");
-    empty.getStyleClass().add(STYLE_DETAIL_HINT);
-    Button choose = iconTextButton("Bild wählen", FontAwesomeSolid.IMAGE, "Portrait aus einer Bilddatei laden");
-    Button remove = iconTextButton("Entfernen", FontAwesomeSolid.TRASH, "Portrait entfernen");
-    Runnable show = () -> {
-      byte[] png = bio.getPortrait();
-      view.setImage(png == null ? null : new Image(new ByteArrayInputStream(png)));
-      view.setVisible(png != null);
-      view.setManaged(png != null);
-      empty.setVisible(png == null);
-      empty.setManaged(png == null);
-      remove.setDisable(png == null);
-    };
-    choose.setOnAction(_ -> {
-      FileChooser chooser = new FileChooser();
-      chooser.setTitle("Portrait wählen");
-      chooser.getExtensionFilters().add(
-          new FileChooser.ExtensionFilter("Bilder", "*.png", "*.jpg", "*.jpeg", "*.gif", "*.bmp"));
-      File file = chooser.showOpenDialog(biographyContainer.getScene().getWindow());
-      if (file == null) {
-        return;
-      }
-      try {
-        bio.setPortrait(PortraitImage.toStoredPng(Files.readAllBytes(file.toPath())));
-        show.run();
-      } catch (IOException e) {
-        host.services().warn("Portrait", "Das Bild ließ sich nicht lesen: " + e.getMessage() + ".");
-      }
-    });
-    remove.setOnAction(_ -> {
-      bio.setPortrait(null);
-      show.run();
-    });
-    show.run();
-    VBox buttons = new VBox(8, choose, remove);
-    HBox box = new HBox(16, view, empty, buttons);
-    box.setAlignment(Pos.CENTER_LEFT);
-    return box;
+  private @NonNull Card identityCard(@NonNull Character character, @NonNull CharacterBiography bio) {
+    return Card.section("Aussehen & Identität",
+        new AdaptiveGrid(90, 4,
+            textField("Alias", bio::getAlias, bio::setAlias),
+            textField("Geschlecht", bio::getSex, bio::setSex),
+            textField("Alter", bio::getAge, bio::setAge),
+            textField("Haut", bio::getSkin, bio::setSkin),
+            textField("Größe", bio::getHeight, bio::setHeight),
+            textField("Gewicht", bio::getWeight, bio::setWeight),
+            textField("Augen", bio::getEyes, bio::setEyes),
+            textField("Haare", bio::getHair, bio::setHair)),
+        new Separator(),
+        AppText.title("Spieler"),
+        new AdaptiveGrid(160, 2,
+            textField("Name", character::getName, name -> {
+              character.setName(name);
+              host.onNameChanged();
+            }),
+            textField("Spielername", bio::getPlayerName, bio::setPlayerName)));
   }
 
-  private @NonNull Label biographySectionTitle(@NonNull String text) {
-    Label label = new Label(text);
-    label.getStyleClass().add(STYLE_SECTION_TITLE);
-    VBox.setMargin(label, new Insets(16, 0, 4, 0));
-    return label;
+  private static @NonNull Card backgroundCard(@NonNull CharacterBiography bio) {
+    return Card.section("Hintergrund & Konzept",
+        textArea("Beschreibung", 3, bio::getDescription, bio::setDescription),
+        textArea("Hintergrund", 5, bio::getBackground, bio::setBackground),
+        textArea("Konzept", 3, bio::getConcept, bio::setConcept));
   }
 
-  private @NonNull GridPane newBiographyGrid() {
-    GridPane grid = new GridPane();
-    grid.setHgap(14);
-    grid.setVgap(10);
-    ColumnConstraints labelCol = new ColumnConstraints();
-    labelCol.setMinWidth(120);
-    labelCol.setPrefWidth(140);
-    ColumnConstraints fieldCol = new ColumnConstraints();
-    fieldCol.setMinWidth(220);
-    fieldCol.setHgrow(Priority.ALWAYS);
-    grid.getColumnConstraints().addAll(labelCol, fieldCol);
-    return grid;
+  private static @NonNull Card notesCard(@NonNull CharacterBiography bio, boolean career) {
+    Card card = Card.section("Notizen", textArea("Notizen", 6, bio::getNotes, bio::setNotes));
+    if (career) {
+      card.getContent().add(textArea("Spielnotizen", 6, bio::getGameNotes, bio::setGameNotes));
+    }
+    return card;
   }
 
-  private @NonNull GridPane buildAppearanceGrid(@NonNull CharacterBiography bio) {
-    GridPane grid = newBiographyGrid();
-    int row = 0;
-    row = addTextFieldRow(grid, row, "Alias:", bio::getAlias, bio::setAlias);
-    row = addTextFieldRow(grid, row, "Geschlecht:", bio::getSex, bio::setSex);
-    row = addTextFieldRow(grid, row, "Alter:", bio::getAge, bio::setAge);
-    row = addTextFieldRow(grid, row, "Augen:", bio::getEyes, bio::setEyes);
-    row = addTextFieldRow(grid, row, "Haare:", bio::getHair, bio::setHair);
-    row = addTextFieldRow(grid, row, "Größe:", bio::getHeight, bio::setHeight);
-    row = addTextFieldRow(grid, row, "Gewicht:", bio::getWeight, bio::setWeight);
-    addTextFieldRow(grid, row, "Haut:", bio::getSkin, bio::setSkin);
-    return grid;
+  private static @NonNull FormField textField(@NonNull String label, @NonNull Supplier<String> getter,
+      @NonNull Consumer<String> setter) {
+    return bound(label, new TextField(), getter, setter);
   }
 
-  private @NonNull GridPane buildBackgroundGrid(@NonNull CharacterBiography bio) {
-    GridPane grid = newBiographyGrid();
-    int row = 0;
-    row = addTextAreaRow(grid, row, "Beschreibung:", bio::getDescription, bio::setDescription);
-    row = addTextAreaRow(grid, row, "Hintergrund:", bio::getBackground, bio::setBackground);
-    row = addTextAreaRow(grid, row, "Konzept:", bio::getConcept, bio::setConcept);
-    addTextAreaRow(grid, row, "Notizen:", bio::getNotes, bio::setNotes);
-    return grid;
-  }
-
-  /**
-   * "Name:" bindet direkt an {@link Character#getName()}/{@link Character#setName(String)} (nicht an {@link CharacterBiography}) — im alten
-   * WinForms-UI stand dieses Feld (bürgerlicher Name, getrennt vom Straßennamen/Alias) in derselben Zeile wie der Spielername. Der Setter
-   * meldet zusätzlich {@link CharacterTabHost#onNameChanged()}, da die Namensanzeige im Kopf sonst nur beim initialen
-   * Setzen des Charakters gefüllt wird und nach einer Live-Änderung hier veraltet bliebe.
-   */
-  private @NonNull GridPane buildPlayerGrid(@NonNull CharacterBiography bio,
-      @NonNull Character character) {
-    GridPane grid = newBiographyGrid();
-    int row = addTextFieldRow(grid, 0, "Name:", character::getName,
-        val -> {
-          character.setName(val);
-          host.onNameChanged();
-        });
-    addTextFieldRow(grid, row, "Spielername:", bio::getPlayerName, bio::setPlayerName);
-    return grid;
-  }
-
-  private @NonNull GridPane buildGameNotesGrid(@NonNull CharacterBiography bio) {
-    GridPane grid = newBiographyGrid();
-    addTextAreaRow(grid, 0, "Spielnotizen:", bio::getGameNotes, bio::setGameNotes);
-    return grid;
-  }
-
-  private int addTextFieldRow(@NonNull GridPane grid, int row, @NonNull String labelText,
-      @NonNull Supplier<String> getter, @NonNull Consumer<String> setter) {
-    Label label = new Label(labelText);
-    label.getStyleClass().add("field-label");
-    TextField field = new TextField();
-    bindTextControl(field, getter, setter);
-    grid.add(label, 0, row);
-    grid.add(field, 1, row);
-    return row + 1;
-  }
-
-  private int addTextAreaRow(@NonNull GridPane grid, int row, @NonNull String labelText,
-      @NonNull Supplier<String> getter, @NonNull Consumer<String> setter) {
-    Label label = new Label(labelText);
-    label.getStyleClass().add("field-label");
-    GridPane.setValignment(label, VPos.TOP);
+  private static @NonNull FormField textArea(@NonNull String label, int rows, @NonNull Supplier<String> getter,
+      @NonNull Consumer<String> setter) {
     TextArea area = new TextArea();
-    area.setPrefRowCount(3);
+    area.setPrefRowCount(rows);
     area.setWrapText(true);
-    bindTextControl(area, getter, setter);
-    grid.add(label, 0, row);
-    grid.add(area, 1, row);
-    return row + 1;
+    return bound(label, area, getter, setter);
   }
 
-  /**
-   * Bindet ein einzeiliges Textfeld live ans Modell: der Wert wird beim Aufbau vorbefüllt, jede Änderung schreibt sofort über {@code setter} ins
-   * Modell — kein Trimmen, keine Validierung, kein Bestätigungsdialog (anders als die bestehenden Dialog-Formulare, die nur beim Bestätigen einmalig
-   * auslesen).
-   */
-  private void bindTextControl(@NonNull TextField field, @NonNull Supplier<String> getter,
-      @NonNull Consumer<String> setter) {
-    field.setText(getter.get());
-    field.textProperty().addListener((_, _, val) -> setter.accept(val));
-  }
-
-  /**
-   * Mehrzeiliges Gegenstück zu {@link #bindTextControl(TextField, Supplier, Consumer)}.
-   */
-  private void bindTextControl(@NonNull TextArea area, @NonNull Supplier<String> getter,
-      @NonNull Consumer<String> setter) {
-    area.setText(getter.get());
-    area.textProperty().addListener((_, _, val) -> setter.accept(val));
+  private static @NonNull FormField bound(@NonNull String label, @NonNull TextInputControl input,
+      @NonNull Supplier<String> getter, @NonNull Consumer<String> setter) {
+    input.setText(getter.get());
+    input.textProperty().addListener((_, _, text) -> setter.accept(text));
+    return new FormField(label, input);
   }
 }

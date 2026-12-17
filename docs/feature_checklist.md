@@ -17,7 +17,7 @@
 | BP-Budget = 400                                                                                                                 | ✅      | Konstante korrekt                                                                               |
 | BP-Restanzeige mit Farbwechsel bei Überschreitung                                                                               | ✅      |                                                                                                 |
 | Nuyen-Budget in der Erstellung (max. 50 BP × 5.000 ¥)                                                                           | ✅      | `getResourceNuyen/getSpentNuyen/getRemainingNuyen()` (GRW S. 110/111): Cyberware, Rüstung und Lebensstil zählen gegen das Budget, Kopfzeile "Ressourcen" + "Übrig" (rot bei < 0), Abschluss mit Restgeld < 0 gesperrt (2026-09-27) |
-| Charakter-Biografie (Alias, Geschlecht, Alter, Augen, Größe, Gewicht, Haut, Haare, Beschreibung, Hintergrund, Konzept, Notizen, Spielername, Spielnotizen) | ✅      | `CharacterBiography` (Value-Object, 15 Freitextfelder), eigener Tab "Biografie" (vor "Attribute"), Live-Text-Binding über `bindTextControl()`, Persistenz via `BiographyData`-DTO; Spielnotizen nur im Karrieremodus sichtbar |
+| Charakter-Biografie (Alias, Geschlecht, Alter, Augen, Größe, Gewicht, Haut, Haare, Beschreibung, Hintergrund, Konzept, Notizen, Spielername, Spielnotizen) | ✅      | `CharacterBiography` (Value-Object, 15 Freitextfelder), eigener Tab "Biografie" (vor "Attribute"), Eingaben schreiben sofort ins Modell, Persistenz via `BiographyData`-DTO; Spielnotizen nur im Karrieremodus sichtbar |
 | Mugshot / Portrait | ✅ | 2026-11-15 (ADR-059): Biografie, auf 512 px verkleinert, als PNG im Charakter gespeichert |
 
 ---
@@ -373,7 +373,7 @@
 | Beta-Menü und Durchklick-Checkliste                                   | ✅      | 2026-11-19 (ADR-063): nur mit `./gradlew run`; Testfälle über `./gradlew generateSamples`; `docs/beta_checkliste.md` |
 | Gratis-Käufe in der Karriere                                         | ✅      | 2026-11-24 (ADR-071): Haken im Kaufdialog (Karma und Nuyen), Eintrag mit 0 im Protokoll |
 | Komponentenbibliothek und Basisdialoge nach dem neuen Designsystem   | ✅      | 2026-12-17 (ADR-082): `view.component`, Musterseite unter Beta › „Komponenten“; neue Farben und Schriften gelten überall |
-| Rahmen, Seiten und Dialoge auf die Bausteine umstellen               | ⚠️      | 2026-12-17 (ADR-082): folgt schrittweise mit eigenen Plänen, Fertigkeiten dabei mit zwei Subtabs |
+| Rahmen, Seiten und Dialoge auf die Bausteine umstellen               | ⚠️      | 2026-12-17 (ADR-082): schrittweise mit eigenen Plänen; umgestellt: Biografie. Fertigkeiten bekommen zwei Subtabs |
 
 ---
 

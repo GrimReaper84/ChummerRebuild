@@ -1,8 +1,10 @@
 package de.shalorian.chummer.view.gallery;
 
 import de.shalorian.chummer.utils.Numbers;
+import de.shalorian.chummer.view.component.AdaptiveGrid;
 import de.shalorian.chummer.view.component.AppButton;
 import de.shalorian.chummer.view.component.AppText;
+import de.shalorian.chummer.view.component.Card;
 import de.shalorian.chummer.view.component.DataGrid;
 import de.shalorian.chummer.view.component.EmptyState;
 import de.shalorian.chummer.view.component.GridColumn;
@@ -31,6 +33,8 @@ final class StructureSamples {
                     : FontAwesomeSolid.LAYER_GROUP),
             new SegmentedControl<>(List.of("Alle", "Pistolen", "Gewehre", "Nahkampf"), Function.identity())
                 .asChips())),
+        GallerySupport.section("Raster, Spaltenzahl nach Breite", new AdaptiveGrid(200, 4, Card.flat("Eins"),
+            Card.flat("Zwei"), Card.flat("Drei"), Card.flat("Vier"))),
         GallerySupport.section("Reiter innerhalb einer Seite", subTabs()),
         GallerySupport.section("Tabelle", grid()),
         GallerySupport.section("Tabelle ohne Einträge", new DataGrid<>(columns())

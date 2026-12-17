@@ -324,12 +324,16 @@
 
 /* Karte (Card) */
 .app-card {
-    -fx-background-color: -ds-surface-container-low;
     -fx-background-radius: 8;
     -fx-border-color: -ds-outline-variant;
     -fx-border-radius: 8;
     -fx-padding: 16;
     -fx-spacing: 12;
+}
+
+.app-card-flat,
+.app-card-section {
+    -fx-background-color: -ds-surface-container-low;
 }
 
 .app-card-detail {
@@ -350,11 +354,28 @@
     -fx-spacing: 8;
 }
 
+.app-card-section > .app-card-content {
+    -fx-spacing: 12;
+}
+
 .app-card-footer {
     -fx-spacing: 8;
     -fx-border-color: -ds-outline-variant;
     -fx-border-width: 1 0 0 0;
     -fx-padding: 12 0 0 0;
+}
+
+/* Bild mit Platzhalter (ImageFrame) */
+.app-image-frame {
+    -fx-background-color: -ds-surface-container-lowest;
+    -fx-background-radius: 6;
+    -fx-border-color: -ds-outline-variant;
+    -fx-border-radius: 6;
+}
+
+.app-image-frame .ikonli-font-icon {
+    -fx-icon-size: 32;
+    -fx-icon-color: -ds-outline;
 }
 
 /* Hinweis im Inhalt (Banner) */

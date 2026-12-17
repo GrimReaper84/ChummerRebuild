@@ -20,7 +20,9 @@ Löschen. Farbe trägt Bedeutung, nicht Dekoration.
 | Knopf gerade nicht nutzbar | `button.block("Grund")`, nie `setDisable` (ADR-069); der Klick nennt den Grund als Hinweis, in Dialogen unten links |
 | Überschriften, Text, Beschriftung, Zahl | `AppText.pageTitle`, `.headline`, `.section`, `.title`, `.body`, `.small`, `.overline`, `.number`, `.numberSmall` |
 | Kurzer Wert als Etikett (Verfügbarkeit, Seite) | `Badge` mit `Tone` |
-| Übersichtskarte; Karte eines Gegenstands mit Knöpfen | `Card.flat`, `Card.detail` |
+| Übersichtskarte; Abschnitt einer Seite; Gegenstand mit Knöpfen | `Card.flat`, `Card.section`, `Card.detail` |
+| Felder oder Karten nebeneinander, Spaltenzahl nach Breite | `AdaptiveGrid` |
+| Bild mit Platzhalter | `ImageFrame` |
 | Hinweis, solange sein Anlass besteht | `Banner.info`, `.warning`, `.error` |
 | Kurze Meldung nach einer Aktion | `Notices.inform`, `.warn`, `.error` bzw. `TabServices.warn` |
 | Leerer Bereich | `EmptyState` |
