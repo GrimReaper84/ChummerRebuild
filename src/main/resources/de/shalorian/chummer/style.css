@@ -27,6 +27,8 @@
     -ds-primary-border: rgba(111, 238, 225, 0.45);
     -ds-secondary-container: #224e49;
     -ds-on-secondary-container: #91beb8;
+    /* bleibt dunkel, weil die alten Knöpfe auch beim Überfahren helle Schrift behalten */
+    -ds-secondary-container-hover: #2c635d;
     -ds-secondary-container-soft: rgba(34, 78, 73, 0.3);
     -ds-error: #ffb3ae;
     -ds-on-error: #68000b;
@@ -37,43 +39,21 @@
     -ds-on-warning: #462b00;
     -ds-warning-container: #643f00;
     -ds-on-warning-container: #ffddb5;
+    -ds-warning-container-low: #2a2216;
     -ds-warning-border: rgba(255, 185, 87, 0.4);
     -ds-stun: #aec6ff;
     -ds-stun-container: #004397;
     -ds-on-stun-container: #d8e2ff;
     -ds-scrim: rgba(8, 9, 12, 0.45);
 
-    /* Alte Namen der noch nicht umgestellten Seiten; sie entfallen mit der letzten davon. */
-    -cr-bg: -ds-surface;
-    -cr-surface: -ds-surface-container;
-    -cr-surface-alt: -ds-surface-container-low;
-    -cr-raised: -ds-surface-container-high;
-    -cr-hover: -ds-surface-container-highest;
-    -cr-border: -ds-outline-variant;
-    -cr-border-strong: -ds-outline-variant;
-    -cr-text: -ds-on-surface;
-    -cr-text-soft: -ds-on-surface-variant;
-    -cr-muted: -ds-on-surface-variant;
-    -cr-faint: -ds-outline;
-    -cr-accent: -ds-primary;
-    -cr-accent-bg: -ds-secondary-container;
-    /* bleibt dunkel, weil die alten Knöpfe auch beim Überfahren helle Schrift behalten */
-    -cr-accent-bg-hover: #2c635d;
-    -cr-accent-border: -ds-primary-border;
-    -cr-warn: -ds-warning;
-    -cr-warn-bg: #2a2216;
-    -cr-warn-border: -ds-warning-container;
-    -cr-warn-text: -ds-on-warning-container;
-    -cr-danger: -ds-error;
-
     -fx-font-family: "Inter";
     -fx-font-size: 13px;
-    -fx-background-color: -cr-bg;
-    -fx-accent: -cr-accent-bg;
-    -fx-focus-color: -cr-accent;
+    -fx-background-color: -ds-surface;
+    -fx-accent: -ds-secondary-container;
+    -fx-focus-color: -ds-primary;
     -fx-faint-focus-color: transparent;
     /* Textfarbe für Labels, CheckBoxen usw. ohne eigene Stilklasse (Modena: .label nutzt diese Farbe), sonst grau */
-    -fx-text-background-color: -cr-text-soft;
+    -fx-text-background-color: -ds-on-surface-variant;
 }
 
 /* ══ Bausteine (view.component) ══════════════════════════════════════════════
@@ -951,77 +931,77 @@
 /* ══ Seiten ══════════════════════════════════════════════════════════════════ */
 
 .root-pane {
-    -fx-background-color: -cr-bg;
+    -fx-background-color: -ds-surface;
 }
 
 /* ── Menü ────────────────────────────────────────────── */
 
 .menu-bar {
-    -fx-background-color: -cr-surface;
-    -fx-border-color: -cr-border;
+    -fx-background-color: -ds-surface-container;
+    -fx-border-color: -ds-outline-variant;
     -fx-border-width: 0 0 1 0;
 }
 
 .menu-bar .menu {
-    -fx-text-fill: -cr-text-soft;
+    -fx-text-fill: -ds-on-surface-variant;
 }
 
 .menu-bar .menu > .label {
-    -fx-text-fill: -cr-text-soft;
+    -fx-text-fill: -ds-on-surface-variant;
 }
 
 .menu-bar .menu:hover,
 .menu-bar .menu:focused,
 .menu-bar .menu:showing {
-    -fx-background-color: -cr-hover;
+    -fx-background-color: -ds-surface-container-highest;
 }
 
 .menu-bar .menu:hover > .label,
 .menu-bar .menu:focused > .label,
 .menu-bar .menu:showing > .label {
-    -fx-text-fill: -cr-text;
+    -fx-text-fill: -ds-on-surface;
 }
 
 .menu-item {
-    -fx-background-color: -cr-raised;
+    -fx-background-color: -ds-surface-container-high;
 }
 
 .menu-item .label {
-    -fx-text-fill: -cr-text-soft;
+    -fx-text-fill: -ds-on-surface-variant;
 }
 
 .menu-item:focused {
-    -fx-background-color: -cr-accent-bg;
+    -fx-background-color: -ds-secondary-container;
 }
 
 .menu-item:focused .label {
-    -fx-text-fill: -cr-text;
+    -fx-text-fill: -ds-on-surface;
 }
 
 .check-menu-item:checked .check {
-    -fx-background-color: -cr-accent;
+    -fx-background-color: -ds-primary;
 }
 
 .context-menu {
-    -fx-background-color: -cr-raised;
-    -fx-border-color: -cr-border-strong;
+    -fx-background-color: -ds-surface-container-high;
+    -fx-border-color: -ds-outline-variant;
     -fx-border-width: 1;
 }
 
 .welcome-pane {
-    -fx-background-color: -cr-bg;
+    -fx-background-color: -ds-surface;
 }
 
 .welcome-title {
     -fx-font-family: "Chakra Petch";
     -fx-font-size: 24px;
     -fx-font-weight: bold;
-    -fx-text-fill: -cr-text;
+    -fx-text-fill: -ds-on-surface;
 }
 
 .welcome-hint {
     -fx-font-size: 14px;
-    -fx-text-fill: -cr-muted;
+    -fx-text-fill: -ds-on-surface-variant;
 }
 
 /* ── Rahmen: Kopfzeile, Seitenleiste, Fußzeile ──────── */
@@ -1030,27 +1010,27 @@
     -fx-font-family: "Chakra Petch";
     -fx-font-size: 24px;
     -fx-font-weight: bold;
-    -fx-text-fill: -cr-text;
+    -fx-text-fill: -ds-on-surface;
 }
 
 .key-figure {
     -fx-font-family: "Chakra Petch SemiBold";
     -fx-font-size: 22px;
-    -fx-text-fill: -cr-text;
+    -fx-text-fill: -ds-on-surface;
 }
 
 .key-figure-accent {
-    -fx-text-fill: -cr-accent;
+    -fx-text-fill: -ds-primary;
 }
 
 .key-caption {
     -fx-font-size: 12px;
-    -fx-text-fill: -cr-muted;
+    -fx-text-fill: -ds-on-surface-variant;
 }
 
 .card {
-    -fx-background-color: -cr-surface;
-    -fx-border-color: -cr-border;
+    -fx-background-color: -ds-surface-container;
+    -fx-border-color: -ds-outline-variant;
     -fx-border-width: 1;
     -fx-background-radius: 8;
     -fx-border-radius: 8;
@@ -1060,12 +1040,12 @@
 .card-title {
     -fx-font-size: 11px;
     -fx-font-family: "Inter SemiBold";
-    -fx-text-fill: -cr-muted;
+    -fx-text-fill: -ds-on-surface-variant;
 }
 
 .hint-card {
-    -fx-background-color: -cr-warn-bg;
-    -fx-border-color: -cr-warn-border;
+    -fx-background-color: -ds-warning-container-low;
+    -fx-border-color: -ds-warning-container;
     -fx-border-width: 1;
     -fx-background-radius: 8;
     -fx-border-radius: 8;
@@ -1075,29 +1055,29 @@
 .hint-card-title {
     -fx-font-size: 11px;
     -fx-font-family: "Inter SemiBold";
-    -fx-text-fill: -cr-warn;
+    -fx-text-fill: -ds-warning;
 }
 
 .hint-text {
-    -fx-text-fill: -cr-warn-text;
+    -fx-text-fill: -ds-on-warning-container;
 }
 
 .warn-text {
-    -fx-text-fill: -cr-warn;
+    -fx-text-fill: -ds-warning;
     -fx-font-family: "Inter SemiBold";
 }
 
 .side-nav {
-    -fx-background-color: -cr-surface-alt;
-    -fx-border-color: -cr-border;
+    -fx-background-color: -ds-surface-container-low;
+    -fx-border-color: -ds-outline-variant;
     -fx-border-width: 0 1 0 0;
     -fx-padding: 16 10 16 10;
 }
 
 .side-nav-scroll,
 .side-nav-scroll > .viewport {
-    -fx-background-color: -cr-surface-alt;
-    -fx-background: -cr-surface-alt;
+    -fx-background-color: -ds-surface-container-low;
+    -fx-background: -ds-surface-container-low;
     -fx-border-color: transparent;
 }
 
@@ -1105,16 +1085,16 @@
 .nav-group {
     -fx-font-family: "Chakra Petch SemiBold";
     -fx-font-size: 12px;
-    -fx-text-fill: -cr-accent;
+    -fx-text-fill: -ds-primary;
     -fx-padding: 0 10 5 10;
-    -fx-border-color: transparent transparent -cr-border transparent;
+    -fx-border-color: transparent transparent -ds-outline-variant transparent;
     -fx-border-width: 0 0 1 0;
     -fx-max-width: Infinity;
 }
 
 .nav-item {
     -fx-background-color: transparent;
-    -fx-text-fill: -cr-text-soft;
+    -fx-text-fill: -ds-on-surface-variant;
     -fx-background-radius: 6;
     -fx-padding: 7 10 7 10;
     -fx-alignment: CENTER-LEFT;
@@ -1123,37 +1103,37 @@
 }
 
 .nav-item:hover {
-    -fx-background-color: -cr-hover;
+    -fx-background-color: -ds-surface-container-highest;
 }
 
 .nav-item-selected,
 .nav-item-selected:hover {
-    -fx-background-color: -cr-accent-bg;
-    -fx-text-fill: -cr-text;
+    -fx-background-color: -ds-secondary-container;
+    -fx-text-fill: -ds-on-surface;
     -fx-font-family: "Inter SemiBold";
-    -fx-border-color: transparent transparent transparent -cr-accent;
+    -fx-border-color: transparent transparent transparent -ds-primary;
     -fx-border-width: 0 0 0 3;
 }
 
 .nav-item:disabled {
     -fx-opacity: 1;
-    -fx-text-fill: -cr-faint;
+    -fx-text-fill: -ds-outline;
 }
 
 .footer-bar {
-    -fx-background-color: -cr-surface;
-    -fx-border-color: -cr-border;
+    -fx-background-color: -ds-surface-container;
+    -fx-border-color: -ds-outline-variant;
     -fx-border-width: 1 0 0 0;
     -fx-padding: 6 20 6 20;
 }
 
 .footer-text {
-    -fx-text-fill: -cr-text-soft;
+    -fx-text-fill: -ds-on-surface-variant;
 }
 
 .floating-button {
-    -fx-background-color: -cr-accent-bg;
-    -fx-border-color: -cr-accent-border;
+    -fx-background-color: -ds-secondary-container;
+    -fx-border-color: -ds-primary-border;
     -fx-border-width: 1;
     -fx-background-radius: 28;
     -fx-border-radius: 28;
@@ -1162,21 +1142,21 @@
 }
 
 .floating-button:hover {
-    -fx-background-color: -cr-accent-bg-hover;
+    -fx-background-color: -ds-secondary-container-hover;
 }
 
 .floating-button .ikonli-font-icon {
-    -fx-icon-color: -cr-accent;
+    -fx-icon-color: -ds-primary;
 }
 
 .slide-panel,
 .slide-panel > .viewport {
-    -fx-background-color: -cr-surface-alt;
-    -fx-background: -cr-surface-alt;
+    -fx-background-color: -ds-surface-container-low;
+    -fx-background: -ds-surface-container-low;
 }
 
 .slide-panel {
-    -fx-border-color: -cr-border;
+    -fx-border-color: -ds-outline-variant;
     -fx-border-width: 0 0 0 1;
 }
 
@@ -1187,47 +1167,47 @@
 /* ── Dialog ─────────────────────────────────────────── */
 
 .dialog-pane {
-    -fx-background-color: -cr-surface;
+    -fx-background-color: -ds-surface-container;
 }
 
 .dialog-title {
     -fx-font-family: "Chakra Petch SemiBold";
     -fx-font-size: 18px;
-    -fx-text-fill: -cr-text;
+    -fx-text-fill: -ds-on-surface;
 }
 
 .field-label {
-    -fx-text-fill: -cr-text-soft;
+    -fx-text-fill: -ds-on-surface-variant;
 }
 
 .text-field {
     -fx-background-color: -ds-surface-container-lowest;
-    -fx-text-fill: -cr-text;
-    -fx-prompt-text-fill: -cr-faint;
-    -fx-border-color: -cr-border-strong;
+    -fx-text-fill: -ds-on-surface;
+    -fx-prompt-text-fill: -ds-outline;
+    -fx-border-color: -ds-outline-variant;
     -fx-border-radius: 6;
     -fx-background-radius: 6;
     -fx-padding: 5 8 5 8;
 }
 
 .text-field:focused {
-    -fx-border-color: -cr-accent;
+    -fx-border-color: -ds-primary;
 }
 
 .combo-box {
     -fx-background-color: -ds-surface-container-lowest;
-    -fx-border-color: -cr-border-strong;
+    -fx-border-color: -ds-outline-variant;
     -fx-border-radius: 6;
     -fx-background-radius: 6;
 }
 
 .combo-box:focused {
-    -fx-border-color: -cr-accent;
+    -fx-border-color: -ds-primary;
 }
 
 .combo-box .list-cell {
     -fx-background-color: transparent;
-    -fx-text-fill: -cr-text;
+    -fx-text-fill: -ds-on-surface;
 }
 
 .combo-box .arrow-button {
@@ -1235,7 +1215,7 @@
 }
 
 .combo-box .arrow {
-    -fx-background-color: -cr-muted;
+    -fx-background-color: -ds-on-surface-variant;
 }
 
 /* Editierbare ComboBox: Textfeld ohne eigenen Rahmen im ComboBox-Rahmen */
@@ -1248,7 +1228,7 @@
 
 .spinner {
     -fx-background-color: -ds-surface-container-lowest;
-    -fx-border-color: -cr-border-strong;
+    -fx-border-color: -ds-outline-variant;
     -fx-border-radius: 6;
     -fx-background-radius: 6;
 }
@@ -1261,7 +1241,7 @@
 /* Beide Pfeilknöpfe gleich: Modena versetzt sie sonst unterschiedlich (Ränder, Innenabstand). */
 .spinner .increment-arrow-button,
 .spinner .decrement-arrow-button {
-    -fx-background-color: -cr-raised;
+    -fx-background-color: -ds-surface-container-high;
     -fx-background-insets: 0;
     -fx-background-radius: 0;
     -fx-padding: 0.25em 0.5em 0.25em 0.5em;
@@ -1269,24 +1249,24 @@
 
 .spinner .increment-arrow-button:hover,
 .spinner .decrement-arrow-button:hover {
-    -fx-background-color: -cr-accent-bg;
+    -fx-background-color: -ds-secondary-container;
 }
 
 .spinner .increment-arrow,
 .spinner .decrement-arrow {
-    -fx-background-color: -cr-muted;
+    -fx-background-color: -ds-on-surface-variant;
     -fx-background-insets: 0;
     -fx-padding: 0.166667em 0.333333em 0.166667em 0.333333em;
 }
 
 .combo-box-popup .list-view {
-    -fx-background-color: -cr-raised;
-    -fx-border-color: -cr-border-strong;
+    -fx-background-color: -ds-surface-container-high;
+    -fx-border-color: -ds-outline-variant;
 }
 
 .combo-box-popup .list-cell {
-    -fx-background-color: -cr-raised;
-    -fx-text-fill: -cr-text-soft;
+    -fx-background-color: -ds-surface-container-high;
+    -fx-text-fill: -ds-on-surface-variant;
     -fx-padding: 4 8 4 8;
 }
 
@@ -1296,16 +1276,16 @@
 }
 
 .combo-box-popup .list-cell:hover {
-    -fx-background-color: -cr-accent-bg;
-    -fx-text-fill: -cr-text;
+    -fx-background-color: -ds-secondary-container;
+    -fx-text-fill: -ds-on-surface;
 }
 
 /* ── Buttons ─────────────────────────────────────────── */
 
 .btn-primary {
-    -fx-background-color: -cr-accent-bg;
-    -fx-text-fill: -cr-text;
-    -fx-border-color: -cr-accent-border;
+    -fx-background-color: -ds-secondary-container;
+    -fx-text-fill: -ds-on-surface;
+    -fx-border-color: -ds-primary-border;
     -fx-border-radius: 6;
     -fx-background-radius: 6;
     -fx-cursor: hand;
@@ -1313,7 +1293,7 @@
 }
 
 .btn-primary:hover {
-    -fx-background-color: -cr-accent-bg-hover;
+    -fx-background-color: -ds-secondary-container-hover;
 }
 
 .btn-primary:disabled {
@@ -1321,9 +1301,9 @@
 }
 
 .btn-secondary {
-    -fx-background-color: -cr-raised;
-    -fx-text-fill: -cr-text-soft;
-    -fx-border-color: -cr-border-strong;
+    -fx-background-color: -ds-surface-container-high;
+    -fx-text-fill: -ds-on-surface-variant;
+    -fx-border-color: -ds-outline-variant;
     -fx-border-radius: 6;
     -fx-background-radius: 6;
     -fx-cursor: hand;
@@ -1331,7 +1311,7 @@
 }
 
 .btn-secondary:hover {
-    -fx-background-color: -cr-hover;
+    -fx-background-color: -ds-surface-container-highest;
 }
 
 /* Icon-Buttons: Icon-Farbe folgt der Textfarbe des jeweiligen Buttons (btn-primary/btn-secondary/
@@ -1341,9 +1321,9 @@
 }
 
 .toggle-button {
-    -fx-background-color: -cr-raised;
-    -fx-text-fill: -cr-text-soft;
-    -fx-border-color: -cr-border-strong;
+    -fx-background-color: -ds-surface-container-high;
+    -fx-text-fill: -ds-on-surface-variant;
+    -fx-border-color: -ds-outline-variant;
     -fx-border-radius: 6;
     -fx-background-radius: 6;
     -fx-cursor: hand;
@@ -1351,13 +1331,13 @@
 }
 
 .toggle-button:hover {
-    -fx-background-color: -cr-hover;
+    -fx-background-color: -ds-surface-container-highest;
 }
 
 .toggle-button:selected {
-    -fx-background-color: -cr-accent-bg;
-    -fx-border-color: -cr-accent-border;
-    -fx-text-fill: -cr-text;
+    -fx-background-color: -ds-secondary-container;
+    -fx-border-color: -ds-primary-border;
+    -fx-text-fill: -ds-on-surface;
 }
 
 /* Tastaturfokus: Die eigenen Hintergründe ersetzen Modenas Fokusring, deshalb zeigt der Rahmen den Fokus. Nur bei
@@ -1365,83 +1345,83 @@
    .attr-btn steht weiter unten und hat eine eigene Regel dort. */
 .btn-secondary:focus-visible,
 .toggle-button:focus-visible {
-    -fx-border-color: -cr-accent;
+    -fx-border-color: -ds-primary;
 }
 
 .btn-primary:focus-visible,
 .toggle-button:selected:focus-visible {
-    -fx-border-color: -cr-text;
+    -fx-border-color: -ds-on-surface;
 }
 
 /* ── Character View ──────────────────────────────────── */
 
 .character-view {
-    -fx-background-color: -cr-bg;
+    -fx-background-color: -ds-surface;
 }
 
 .char-header {
-    -fx-background-color: -cr-surface;
-    -fx-border-color: -cr-border;
+    -fx-background-color: -ds-surface-container;
+    -fx-border-color: -ds-outline-variant;
     -fx-border-width: 0 0 1 0;
 }
 
 .char-name {
     -fx-font-family: "Chakra Petch SemiBold";
     -fx-font-size: 18px;
-    -fx-text-fill: -cr-text;
+    -fx-text-fill: -ds-on-surface;
 }
 
 .char-metatype {
     -fx-font-size: 14px;
-    -fx-text-fill: -cr-muted;
+    -fx-text-fill: -ds-on-surface-variant;
 }
 
 .bp-label {
     -fx-font-size: 13px;
-    -fx-text-fill: -cr-muted;
+    -fx-text-fill: -ds-on-surface-variant;
 }
 
 .bp-value {
     -fx-font-family: "Chakra Petch SemiBold";
     -fx-font-size: 16px;
-    -fx-text-fill: -cr-accent;
+    -fx-text-fill: -ds-primary;
 }
 
 .bp-value-warn {
-    -fx-text-fill: -cr-danger;
+    -fx-text-fill: -ds-error;
 }
 
 .section-title {
     -fx-font-family: "Chakra Petch SemiBold";
     -fx-font-size: 15px;
-    -fx-text-fill: -cr-text;
+    -fx-text-fill: -ds-on-surface;
     -fx-padding: 0 0 4 0;
 }
 
 .attr-scroll {
-    -fx-background-color: -cr-bg;
-    -fx-background: -cr-bg;
+    -fx-background-color: -ds-surface;
+    -fx-background: -ds-surface;
     -fx-border-color: transparent;
 }
 
 /* Modena setzt bei Fokus negative Insets: der Hintergrund ragt dann über den Rand und verdeckt Trennlinien daneben. */
 .attr-scroll,
 .attr-scroll:focused {
-    -fx-background-color: -cr-bg;
+    -fx-background-color: -ds-surface;
     -fx-background-insets: 0;
 }
 
 .attr-scroll .viewport {
-    -fx-background-color: -cr-bg;
+    -fx-background-color: -ds-surface;
 }
 
 .attr-container {
-    -fx-background-color: -cr-bg;
+    -fx-background-color: -ds-surface;
 }
 
 .attr-grid {
-    -fx-background-color: -cr-surface;
-    -fx-border-color: -cr-border;
+    -fx-background-color: -ds-surface-container;
+    -fx-border-color: -ds-outline-variant;
     -fx-border-width: 1;
     -fx-background-radius: 8;
     -fx-border-radius: 8;
@@ -1451,24 +1431,24 @@
 .attr-header {
     -fx-font-size: 11px;
     -fx-font-family: "Inter SemiBold";
-    -fx-text-fill: -cr-muted;
+    -fx-text-fill: -ds-on-surface-variant;
     -fx-padding: 0 0 2 0;
 }
 
 .attr-name {
     -fx-font-size: 13px;
-    -fx-text-fill: -cr-text;
+    -fx-text-fill: -ds-on-surface;
 }
 
 .quality-metatype {
     -fx-font-size: 13px;
-    -fx-text-fill: -cr-muted;
+    -fx-text-fill: -ds-on-surface-variant;
     -fx-font-style: italic;
 }
 
 .attr-abbr {
     -fx-font-size: 12px;
-    -fx-text-fill: -cr-muted;
+    -fx-text-fill: -ds-on-surface-variant;
 }
 
 .attr-btn {
@@ -1476,9 +1456,9 @@
     -fx-max-width: 26px;
     -fx-min-height: 24px;
     -fx-max-height: 24px;
-    -fx-background-color: -cr-raised;
-    -fx-text-fill: -cr-text-soft;
-    -fx-border-color: -cr-border-strong;
+    -fx-background-color: -ds-surface-container-high;
+    -fx-text-fill: -ds-on-surface-variant;
+    -fx-border-color: -ds-outline-variant;
     -fx-border-radius: 6;
     -fx-background-radius: 6;
     -fx-cursor: hand;
@@ -1487,9 +1467,9 @@
 }
 
 .attr-btn:hover {
-    -fx-background-color: -cr-accent-bg;
-    -fx-border-color: -cr-accent-border;
-    -fx-text-fill: -cr-text;
+    -fx-background-color: -ds-secondary-container;
+    -fx-border-color: -ds-primary-border;
+    -fx-text-fill: -ds-on-surface;
 }
 
 .attr-btn:disabled {
@@ -1497,7 +1477,7 @@
 }
 
 .attr-btn:focus-visible {
-    -fx-border-color: -cr-accent;
+    -fx-border-color: -ds-primary;
 }
 
 /* Gesperrter Knopf mit Grund (z.B. Lebensstil mit Treuhandfonds): wie deaktiviert, Tooltip und Klick-Hinweis bleiben. */
@@ -1512,33 +1492,33 @@
 .attr-btn:blocked:hover {
     -fx-opacity: 0.3;
     -fx-cursor: default;
-    -fx-background-color: -cr-raised;
-    -fx-border-color: -cr-border-strong;
-    -fx-text-fill: -cr-text-soft;
+    -fx-background-color: -ds-surface-container-high;
+    -fx-border-color: -ds-outline-variant;
+    -fx-text-fill: -ds-on-surface-variant;
 }
 
 .attr-value {
     -fx-font-family: "Chakra Petch SemiBold";
     -fx-font-size: 16px;
-    -fx-text-fill: -cr-text;
+    -fx-text-fill: -ds-on-surface;
     -fx-alignment: CENTER;
     -fx-min-width: 36px;
 }
 
 .attr-range {
     -fx-font-size: 12px;
-    -fx-text-fill: -cr-muted;
+    -fx-text-fill: -ds-on-surface-variant;
 }
 
 .attr-aug {
     -fx-font-size: 12px;
-    -fx-text-fill: -cr-muted;
+    -fx-text-fill: -ds-on-surface-variant;
     -fx-alignment: CENTER;
 }
 
 /* Verstärkter Wert, der vom natürlichen abweicht (Implantate, Adeptenkräfte) */
 .attr-aug-boosted {
-    -fx-text-fill: -cr-accent;
+    -fx-text-fill: -ds-primary;
     -fx-font-family: "Inter SemiBold";
 }
 
@@ -1546,19 +1526,19 @@
 .pool-value {
     -fx-font-family: "Chakra Petch SemiBold";
     -fx-font-size: 14px;
-    -fx-text-fill: -cr-text;
+    -fx-text-fill: -ds-on-surface;
     -fx-alignment: CENTER;
     -fx-min-width: 44px;
 }
 
 .pool-default {
     -fx-font-family: "Chakra Petch Medium";
-    -fx-text-fill: -cr-muted;
+    -fx-text-fill: -ds-on-surface-variant;
 }
 
 .attr-bp {
     -fx-font-size: 12px;
-    -fx-text-fill: -cr-text-soft;
+    -fx-text-fill: -ds-on-surface-variant;
 }
 
 /* ── Skill-Gruppen-Header ───────────────────────────── */
@@ -1566,20 +1546,20 @@
 .skill-group-header {
     -fx-font-size: 12px;
     -fx-font-family: "Inter SemiBold";
-    -fx-text-fill: -cr-muted;
+    -fx-text-fill: -ds-on-surface-variant;
     -fx-padding: 8 0 2 0;
 }
 
 .skill-group-header-coupled {
     -fx-font-size: 12px;
     -fx-font-family: "Inter SemiBold";
-    -fx-text-fill: -cr-text;
+    -fx-text-fill: -ds-on-surface;
     -fx-padding: 8 0 2 0;
 }
 
 .attr-name-coupled {
     -fx-font-size: 13px;
-    -fx-text-fill: -cr-muted;
+    -fx-text-fill: -ds-on-surface-variant;
     -fx-padding: 0 0 0 10;
 }
 
@@ -1588,7 +1568,7 @@
 .btn-collapse {
     -fx-background-color: transparent;
     -fx-border-color: transparent;
-    -fx-text-fill: -cr-muted;
+    -fx-text-fill: -ds-on-surface-variant;
     -fx-padding: 8 4 2 0;
     -fx-cursor: hand;
 }
@@ -1599,13 +1579,13 @@
 
 .btn-collapse:hover {
     -fx-background-color: transparent;
-    -fx-text-fill: -cr-text;
+    -fx-text-fill: -ds-on-surface;
 }
 
 .btn-decouple {
-    -fx-background-color: -cr-raised;
-    -fx-text-fill: -cr-muted;
-    -fx-border-color: -cr-border-strong;
+    -fx-background-color: -ds-surface-container-high;
+    -fx-text-fill: -ds-on-surface-variant;
+    -fx-border-color: -ds-outline-variant;
     -fx-border-radius: 6;
     -fx-background-radius: 6;
     -fx-font-size: 11px;
@@ -1614,17 +1594,17 @@
 }
 
 .btn-decouple:hover {
-    -fx-background-color: -cr-hover;
-    -fx-text-fill: -cr-danger;
-    -fx-border-color: -cr-danger;
+    -fx-background-color: -ds-surface-container-highest;
+    -fx-text-fill: -ds-error;
+    -fx-border-color: -ds-error;
 }
 
 /* ── Charakter abschließen ───────────────────────────── */
 
 .btn-finalize {
-    -fx-background-color: -cr-accent-bg;
-    -fx-text-fill: -cr-text;
-    -fx-border-color: -cr-accent;
+    -fx-background-color: -ds-secondary-container;
+    -fx-text-fill: -ds-on-surface;
+    -fx-border-color: -ds-primary;
     -fx-border-radius: 6;
     -fx-background-radius: 6;
     -fx-cursor: hand;
@@ -1633,7 +1613,7 @@
 }
 
 .btn-finalize:hover {
-    -fx-background-color: -cr-accent-bg-hover;
+    -fx-background-color: -ds-secondary-container-hover;
 }
 
 /* ── Metatyp-ComboBox im Header ──────────────────────── */
@@ -1645,7 +1625,7 @@
 }
 
 .char-metatype-box .list-cell {
-    -fx-text-fill: -cr-muted;
+    -fx-text-fill: -ds-on-surface-variant;
     -fx-background-color: transparent;
 }
 
@@ -1654,19 +1634,19 @@
 }
 
 .char-metatype-box .arrow {
-    -fx-background-color: -cr-muted;
+    -fx-background-color: -ds-on-surface-variant;
 }
 
 /* ── Log-Tab ─────────────────────────────────────────── */
 
 .log-container {
-    -fx-background-color: -cr-bg;
+    -fx-background-color: -ds-surface;
 }
 
 .log-section-title {
     -fx-font-family: "Chakra Petch SemiBold";
     -fx-font-size: 16px;
-    -fx-text-fill: -cr-text;
+    -fx-text-fill: -ds-on-surface;
 }
 
 /* ── TableView ───────────────────────────────────────── */
@@ -1674,27 +1654,27 @@
 .table-view {
     /* Feste Zeilenhöhe: Zellen füllen die ganze Zeile, so steht Text und Zahl in allen Spalten auf derselben Mitte. */
     -fx-fixed-cell-size: 30;
-    -fx-background-color: -cr-surface;
-    -fx-border-color: -cr-border;
+    -fx-background-color: -ds-surface-container;
+    -fx-border-color: -ds-outline-variant;
     -fx-border-width: 1;
     -fx-background-radius: 8;
     -fx-border-radius: 8;
 }
 
 .table-view .column-header-background {
-    -fx-background-color: -cr-surface;
+    -fx-background-color: -ds-surface-container;
 }
 
 .table-view .column-header,
 .table-view .filler {
-    -fx-background-color: -cr-surface;
-    -fx-border-color: transparent transparent -cr-border transparent;
+    -fx-background-color: -ds-surface-container;
+    -fx-border-color: transparent transparent -ds-outline-variant transparent;
     -fx-border-width: 0 0 1 0;
     -fx-size: 30;
 }
 
 .table-view .column-header .label {
-    -fx-text-fill: -cr-muted;
+    -fx-text-fill: -ds-on-surface-variant;
     -fx-font-size: 11px;
     -fx-font-family: "Inter SemiBold";
     -fx-alignment: CENTER-LEFT;
@@ -1702,21 +1682,21 @@
 }
 
 .table-row-cell {
-    -fx-background-color: -cr-surface;
-    -fx-border-color: transparent transparent -cr-border transparent;
+    -fx-background-color: -ds-surface-container;
+    -fx-border-color: transparent transparent -ds-outline-variant transparent;
     -fx-border-width: 0 0 1 0;
 }
 
 .table-row-cell:odd {
-    -fx-background-color: -cr-surface-alt;
+    -fx-background-color: -ds-surface-container-low;
 }
 
 .table-row-cell:selected {
-    -fx-background-color: -cr-accent-bg;
+    -fx-background-color: -ds-secondary-container;
 }
 
 .table-row-cell .table-cell {
-    -fx-text-fill: -cr-text-soft;
+    -fx-text-fill: -ds-on-surface-variant;
     -fx-font-size: 13px;
     -fx-padding: 0 6 0 6;
     -fx-border-color: transparent;
@@ -1729,64 +1709,64 @@
 }
 
 .table-view .placeholder .label {
-    -fx-text-fill: -cr-muted;
+    -fx-text-fill: -ds-on-surface-variant;
 }
 
 /* ── TreeView + SplitPane (Baum links / Details rechts) ── */
 
 .tree-view {
-    -fx-background-color: -cr-surface;
-    -fx-border-color: -cr-border;
+    -fx-background-color: -ds-surface-container;
+    -fx-border-color: -ds-outline-variant;
     -fx-border-width: 1;
     -fx-background-radius: 8;
     -fx-border-radius: 8;
 }
 
 .tree-view .tree-cell {
-    -fx-background-color: -cr-surface;
-    -fx-text-fill: -cr-text-soft;
+    -fx-background-color: -ds-surface-container;
+    -fx-text-fill: -ds-on-surface-variant;
     -fx-font-size: 13px;
     -fx-padding: 4 6 4 6;
 }
 
 .tree-view .tree-cell:filled:hover {
-    -fx-background-color: -cr-hover;
+    -fx-background-color: -ds-surface-container-highest;
 }
 
 .tree-view .tree-cell:filled:selected {
-    -fx-background-color: -cr-accent-bg;
-    -fx-text-fill: -cr-text;
+    -fx-background-color: -ds-secondary-container;
+    -fx-text-fill: -ds-on-surface;
 }
 
 .tree-view .tree-cell .tree-disclosure-node .arrow {
-    -fx-background-color: -cr-muted;
+    -fx-background-color: -ds-on-surface-variant;
 }
 
 .split-pane {
-    -fx-background-color: -cr-bg;
+    -fx-background-color: -ds-surface;
     -fx-padding: 0;
     -fx-box-border: transparent;
 }
 
 .split-pane > .split-pane-divider {
-    -fx-background-color: -cr-bg;
+    -fx-background-color: -ds-surface;
     -fx-padding: 0 3 0 3;
 }
 
 .detail-key {
     -fx-font-size: 12px;
-    -fx-text-fill: -cr-muted;
+    -fx-text-fill: -ds-on-surface-variant;
 }
 
 .detail-value {
     -fx-font-size: 13px;
     -fx-font-family: "Inter SemiBold";
-    -fx-text-fill: -cr-text;
+    -fx-text-fill: -ds-on-surface;
 }
 
 .detail-hint {
     -fx-font-size: 12px;
-    -fx-text-fill: -cr-muted;
+    -fx-text-fill: -ds-on-surface-variant;
     -fx-font-style: italic;
 }
 
@@ -1794,9 +1774,9 @@
 
 .text-area {
     -fx-background-color: -ds-surface-container-lowest;
-    -fx-text-fill: -cr-text;
-    -fx-prompt-text-fill: -cr-faint;
-    -fx-border-color: -cr-border-strong;
+    -fx-text-fill: -ds-on-surface;
+    -fx-prompt-text-fill: -ds-outline;
+    -fx-border-color: -ds-outline-variant;
     -fx-border-radius: 6;
     -fx-background-radius: 6;
 }
@@ -1812,15 +1792,15 @@
 }
 
 .text-area .text {
-    -fx-fill: -cr-text;
+    -fx-fill: -ds-on-surface;
 }
 
 .text-area .prompt-text {
-    -fx-fill: -cr-faint;
+    -fx-fill: -ds-outline;
 }
 
 .text-area:focused {
-    -fx-border-color: -cr-accent;
+    -fx-border-color: -ds-primary;
 }
 
 /* ── ScrollBar ───────────────────────────────────────── */
@@ -1830,12 +1810,12 @@
 }
 
 .scroll-bar .thumb {
-    -fx-background-color: -cr-border-strong;
+    -fx-background-color: -ds-outline-variant;
     -fx-background-radius: 4;
 }
 
 .scroll-bar .thumb:hover {
-    -fx-background-color: -cr-faint;
+    -fx-background-color: -ds-outline;
 }
 
 .scroll-bar .increment-button,
@@ -1846,132 +1826,132 @@
 
 .scroll-bar .increment-arrow,
 .scroll-bar .decrement-arrow {
-    -fx-background-color: -cr-muted;
+    -fx-background-color: -ds-on-surface-variant;
 }
 
 /* ── CheckBox ────────────────────────────────────────── */
 
 .check-box {
-    -fx-text-fill: -cr-text-soft;
+    -fx-text-fill: -ds-on-surface-variant;
 }
 
 /* Die Insets bei Kästchen, Häkchen, Kreis und Punkt heben den 1-px-Versatz des Lichteffekts von Modena auf. */
 .check-box .box {
     -fx-background-color: -ds-surface-container-lowest;
     -fx-background-insets: 0;
-    -fx-border-color: -cr-border-strong;
+    -fx-border-color: -ds-outline-variant;
     -fx-border-radius: 4;
     -fx-background-radius: 4;
 }
 
 .check-box:selected .box {
-    -fx-background-color: -cr-accent-bg;
-    -fx-border-color: -cr-accent-border;
+    -fx-background-color: -ds-secondary-container;
+    -fx-border-color: -ds-primary-border;
 }
 
 .check-box:selected .mark {
     -fx-background-insets: 0;
-    -fx-background-color: -cr-accent;
+    -fx-background-color: -ds-primary;
 }
 
 .check-box:hover .box {
-    -fx-border-color: -cr-accent-border;
+    -fx-border-color: -ds-primary-border;
 }
 
 /* ── RadioButton ─────────────────────────────────────── */
 
 .radio-button {
-    -fx-text-fill: -cr-text-soft;
+    -fx-text-fill: -ds-on-surface-variant;
 }
 
 .radio-button .radio {
     -fx-background-color: -ds-surface-container-lowest;
     -fx-background-insets: 0;
-    -fx-border-color: -cr-border-strong;
+    -fx-border-color: -ds-outline-variant;
     -fx-border-radius: 1em;
     -fx-background-radius: 1em;
 }
 
 .radio-button:selected .radio {
-    -fx-background-color: -cr-accent-bg;
-    -fx-border-color: -cr-accent-border;
+    -fx-background-color: -ds-secondary-container;
+    -fx-border-color: -ds-primary-border;
 }
 
 .radio-button:selected .dot {
     -fx-background-insets: 0;
-    -fx-background-color: -cr-accent;
+    -fx-background-color: -ds-primary;
 }
 
 .radio-button:hover .radio,
 .radio-button:focus-visible .radio {
-    -fx-border-color: -cr-accent;
+    -fx-border-color: -ds-primary;
 }
 
 /* ── ListView (Standalone, z.B. Qualitäten-Auswahl) ──── */
 
 .list-view {
-    -fx-background-color: -cr-surface-alt;
-    -fx-border-color: -cr-border;
+    -fx-background-color: -ds-surface-container-low;
+    -fx-border-color: -ds-outline-variant;
     -fx-border-radius: 6;
     -fx-background-radius: 6;
 }
 
 .list-view .list-cell {
-    -fx-background-color: -cr-surface-alt;
-    -fx-text-fill: -cr-text-soft;
+    -fx-background-color: -ds-surface-container-low;
+    -fx-text-fill: -ds-on-surface-variant;
     -fx-padding: 5 8 5 8;
 }
 
 .list-view .list-cell:filled:hover {
-    -fx-background-color: -cr-hover;
+    -fx-background-color: -ds-surface-container-highest;
 }
 
 .list-view .list-cell:filled:selected {
-    -fx-background-color: -cr-accent-bg;
-    -fx-text-fill: -cr-text;
+    -fx-background-color: -ds-secondary-container;
+    -fx-text-fill: -ds-on-surface;
 }
 
 .list-view .list-cell:disabled {
     -fx-opacity: 1;
-    -fx-text-fill: -cr-faint;
+    -fx-text-fill: -ds-outline;
 }
 
 /* ── DatePicker ──────────────────────────────────────── */
 
 .date-picker {
-    -fx-background-color: -cr-raised;
-    -fx-border-color: -cr-border-strong;
+    -fx-background-color: -ds-surface-container-high;
+    -fx-border-color: -ds-outline-variant;
     -fx-border-radius: 6;
     -fx-background-radius: 6;
 }
 
 .date-picker .text-field {
-    -fx-background-color: -cr-raised;
-    -fx-text-fill: -cr-text;
+    -fx-background-color: -ds-surface-container-high;
+    -fx-text-fill: -ds-on-surface;
     -fx-background-radius: 6 0 0 6;
 }
 
 .date-picker .arrow-button {
-    -fx-background-color: -cr-raised;
+    -fx-background-color: -ds-surface-container-high;
     -fx-background-radius: 0 6 6 0;
 }
 
 .date-picker .arrow-button .arrow {
-    -fx-background-color: -cr-muted;
+    -fx-background-color: -ds-on-surface-variant;
 }
 
 .date-picker-popup {
-    -fx-background-color: -cr-raised;
-    -fx-border-color: -cr-border-strong;
+    -fx-background-color: -ds-surface-container-high;
+    -fx-border-color: -ds-outline-variant;
     -fx-border-width: 1;
 }
 
 .date-picker-popup > .month-year-pane {
-    -fx-background-color: -cr-surface;
+    -fx-background-color: -ds-surface-container;
 }
 
 .date-picker-popup > .month-year-pane .label {
-    -fx-text-fill: -cr-text;
+    -fx-text-fill: -ds-on-surface;
 }
 
 .date-picker-popup > .month-year-pane .spinner .button,
@@ -1983,34 +1963,34 @@
 
 .date-picker-popup > .month-year-pane .spinner .button > .left-arrow,
 .date-picker-popup > .month-year-pane .spinner .button > .right-arrow {
-    -fx-background-color: -cr-text-soft;
+    -fx-background-color: -ds-on-surface-variant;
 }
 
 .date-picker-popup > .day-name-cell {
-    -fx-text-fill: -cr-muted;
+    -fx-text-fill: -ds-on-surface-variant;
 }
 
 .date-picker-popup .day-cell {
-    -fx-background-color: -cr-raised;
-    -fx-text-fill: -cr-text-soft;
+    -fx-background-color: -ds-surface-container-high;
+    -fx-text-fill: -ds-on-surface-variant;
 }
 
 .date-picker-popup .day-cell:hover {
-    -fx-background-color: -cr-hover;
+    -fx-background-color: -ds-surface-container-highest;
 }
 
 .date-picker-popup .day-cell:selected {
-    -fx-background-color: -cr-accent-bg;
-    -fx-text-fill: -cr-text;
+    -fx-background-color: -ds-secondary-container;
+    -fx-text-fill: -ds-on-surface;
 }
 
 .date-picker-popup .next-month,
 .date-picker-popup .previous-month {
-    -fx-text-fill: -cr-faint;
+    -fx-text-fill: -ds-outline;
 }
 
 .date-picker-popup .today {
-    -fx-border-color: -cr-accent;
+    -fx-border-color: -ds-primary;
 }
 
 /* ── Alert/TextInputDialog (Standard-JavaFX-Dialoge) ──
@@ -2019,49 +1999,49 @@
    nicht gibt (dort wird der Inhalt frei per FXML gebaut statt über die Standard-DialogPane-Struktur). */
 
 .dialog-pane > .header-panel {
-    -fx-background-color: -cr-surface-alt;
+    -fx-background-color: -ds-surface-container-low;
 }
 
 .dialog-pane > .header-panel .label {
     -fx-font-family: "Chakra Petch SemiBold";
-    -fx-text-fill: -cr-text;
+    -fx-text-fill: -ds-on-surface;
     -fx-font-size: 15px;
 }
 
 .dialog-pane .content {
-    -fx-text-fill: -cr-text-soft;
+    -fx-text-fill: -ds-on-surface-variant;
 }
 
 .dialog-pane .button-bar .button {
-    -fx-background-color: -cr-raised;
-    -fx-text-fill: -cr-text-soft;
-    -fx-border-color: -cr-border-strong;
+    -fx-background-color: -ds-surface-container-high;
+    -fx-text-fill: -ds-on-surface-variant;
+    -fx-border-color: -ds-outline-variant;
     -fx-border-radius: 6;
     -fx-background-radius: 6;
     -fx-cursor: hand;
 }
 
 .dialog-pane .button-bar .button:hover {
-    -fx-background-color: -cr-hover;
+    -fx-background-color: -ds-surface-container-highest;
 }
 
 .dialog-pane .button-bar .button:default {
-    -fx-background-color: -cr-accent-bg;
-    -fx-border-color: -cr-accent-border;
-    -fx-text-fill: -cr-text;
+    -fx-background-color: -ds-secondary-container;
+    -fx-border-color: -ds-primary-border;
+    -fx-text-fill: -ds-on-surface;
 }
 
 .dialog-pane .button-bar .button:default:hover {
-    -fx-background-color: -cr-accent-bg-hover;
+    -fx-background-color: -ds-secondary-container-hover;
 }
 
 /* Tastaturfokus wie bei den übrigen Buttons (s.o.) */
 .dialog-pane .button-bar .button:focus-visible {
-    -fx-border-color: -cr-accent;
+    -fx-border-color: -ds-primary;
 }
 
 .dialog-pane .button-bar .button:default:focus-visible {
-    -fx-border-color: -cr-text;
+    -fx-border-color: -ds-on-surface;
 }
 
 /* ── Zustandsmonitor-Kästchen (Fahrzeuge, Status) ── */
@@ -2073,9 +2053,9 @@
     -fx-max-height: 30px;
     -fx-padding: 0;
     -fx-font-size: 10px;
-    -fx-text-fill: -cr-muted;
-    -fx-background-color: -cr-bg;
-    -fx-border-color: -cr-border-strong;
+    -fx-text-fill: -ds-on-surface-variant;
+    -fx-background-color: -ds-surface;
+    -fx-border-color: -ds-outline-variant;
     -fx-border-width: 1px;
     -fx-background-radius: 4px;
     -fx-border-radius: 4px;
@@ -2083,8 +2063,8 @@
 }
 
 .cm-box:hover {
-    -fx-background-color: -cr-bg;
-    -fx-border-color: -cr-accent;
+    -fx-background-color: -ds-surface;
+    -fx-border-color: -ds-primary;
 }
 
 .cm-box:disabled {
@@ -2095,7 +2075,7 @@
 .cm-box-filled,
 .cm-box-filled:hover {
     -fx-background-color: -ds-error-container;
-    -fx-border-color: -cr-danger;
+    -fx-border-color: -ds-error;
     -fx-text-fill: -ds-on-error-container;
 }
 
@@ -2104,7 +2084,7 @@
 .settings-tabs > .tab-header-area > .tab-header-background,
 .document-tabs > .tab-header-area > .tab-header-background {
     -fx-background-color: transparent;
-    -fx-border-color: transparent transparent -cr-border transparent;
+    -fx-border-color: transparent transparent -ds-outline-variant transparent;
 }
 
 .settings-tabs > .tab-header-area {
@@ -2125,24 +2105,24 @@
 
 .settings-tabs .tab:hover,
 .document-tabs .tab:hover {
-    -fx-background-color: -cr-hover;
+    -fx-background-color: -ds-surface-container-highest;
 }
 
 .settings-tabs .tab:selected,
 .document-tabs .tab:selected {
-    -fx-background-color: -cr-accent-bg;
-    -fx-border-color: transparent transparent -cr-accent transparent;
+    -fx-background-color: -ds-secondary-container;
+    -fx-border-color: transparent transparent -ds-primary transparent;
     -fx-border-width: 0 0 2 0;
 }
 
 .settings-tabs .tab .tab-label,
 .document-tabs .tab .tab-label {
-    -fx-text-fill: -cr-muted;
+    -fx-text-fill: -ds-on-surface-variant;
 }
 
 .settings-tabs .tab:selected .tab-label,
 .document-tabs .tab:selected .tab-label {
-    -fx-text-fill: -cr-text;
+    -fx-text-fill: -ds-on-surface;
 }
 
 .settings-tabs .tab:selected .focus-indicator,
@@ -2156,19 +2136,19 @@
 }
 
 .document-tabs .tab .ikonli-font-icon {
-    -fx-icon-color: -cr-muted;
+    -fx-icon-color: -ds-on-surface-variant;
 }
 
 .document-tabs .tab:selected .ikonli-font-icon {
-    -fx-icon-color: -cr-accent;
+    -fx-icon-color: -ds-primary;
 }
 
 .document-tabs .tab .tab-close-button {
-    -fx-background-color: -cr-muted;
+    -fx-background-color: -ds-on-surface-variant;
 }
 
 .document-tabs .tab .tab-close-button:hover {
-    -fx-background-color: -cr-text;
+    -fx-background-color: -ds-on-surface;
 }
 
 /* Kleine Kästchen der Status-Übersicht; im Karrieremodus klickbar */
@@ -2178,8 +2158,8 @@
     -fx-max-width: 20px;
     -fx-max-height: 20px;
     -fx-padding: 0;
-    -fx-background-color: -cr-bg;
-    -fx-border-color: -cr-border-strong;
+    -fx-background-color: -ds-surface;
+    -fx-border-color: -ds-outline-variant;
     -fx-border-width: 1px;
     -fx-background-radius: 4px;
     -fx-border-radius: 4px;
@@ -2187,7 +2167,7 @@
 }
 
 .cm-mini:hover {
-    -fx-border-color: -cr-accent;
+    -fx-border-color: -ds-primary;
 }
 
 .cm-mini:disabled {
@@ -2197,7 +2177,7 @@
 
 .cm-mini-physical {
     -fx-background-color: -ds-error-container;
-    -fx-border-color: -cr-danger;
+    -fx-border-color: -ds-error;
 }
 
 .cm-mini-stun {
@@ -2212,29 +2192,29 @@
 
 /* Verbrauchtes Gruppen-Edge (Schergen-Bogen): Akzent statt Schadensfarbe */
 .cm-mini-accent {
-    -fx-background-color: -cr-accent;
-    -fx-border-color: -cr-accent;
+    -fx-background-color: -ds-primary;
+    -fx-border-color: -ds-primary;
 }
 
 /* Seite eines Bereichs: Seitentitel über dem Inhalt (SectionNavigator) */
 .page {
-    -fx-background-color: -cr-bg;
+    -fx-background-color: -ds-surface;
 }
 
 /* Wirkung eines Implantats (Cyber- & Bioware) */
 .effect-text {
     -fx-font-size: 12px;
-    -fx-text-fill: -cr-accent;
+    -fx-text-fill: -ds-primary;
 }
 
 /* Symbol in Eingabe-, Rückfrage- und Fehlerdialogen statt des Java-Standardsymbols */
 .dialog-icon {
-    -fx-icon-color: -cr-accent;
+    -fx-icon-color: -ds-primary;
 }
 
 /* Trennlinien (z.B. zwischen Fertigkeiten und Wissensfertigkeiten) in der Rahmenfarbe */
 .separator *.line {
-    -fx-border-color: -cr-border;
+    -fx-border-color: -ds-outline-variant;
     -fx-border-width: 1 0 0 0;
     -fx-background-color: transparent;
 }

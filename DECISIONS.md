@@ -955,7 +955,7 @@ In `CatalogSelectDialogController` mit deutschem Collator, „Alle“ oben; übe
 ToggleButton-Paar statt ComboBox; der Modus wird nicht gespeichert.
 **Warum (r):** Reine Ansichtssache, kein Charakterzustand.
 
-### ADR-082: Komponentenbibliothek nach dem neuen Designsystem (2026-12-17)
+### ADR-082: Komponentenbibliothek nach dem neuen Designsystem (2026-12-17) — alte Farbnamen `-cr-…` am selben Tag entfernt
 - **Bausteine statt Stilklassen:** Knöpfe, Texte, Karten, Stepper, Tabellen, Dialoge usw. sind eigene Klassen in
   `view.component`. Aufrufer wählen die Bedeutung (`AppButton.danger(…)`, `Tone.WARNING`), nie Farbe oder Stilklasse.
   Beta › „Komponenten“ zeigt alle in jedem Zustand und ist die Vorlage für neue Oberflächen.

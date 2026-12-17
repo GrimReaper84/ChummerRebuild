@@ -72,7 +72,7 @@ class StylesheetTest {
       "-ds-primary, -ds-surface-container-highest",
       "-ds-warning, -ds-surface-container-high",
       "-ds-error, -ds-surface-container-high",
-      "-ds-on-surface, -cr-accent-bg-hover"})
+      "-ds-on-surface, -ds-secondary-container-hover"})
   void textIsReadable(String text, String background) throws IOException {
     double contrast = Stylesheet.load().contrast(text, background);
     assertTrue(contrast >= 4.5, text + " auf " + background + ": " + contrast);

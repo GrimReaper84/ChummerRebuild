@@ -248,7 +248,7 @@ Ergänzungen zur Baseline (Abschnitt E). Designsystem (Farben, Schriften, CSS-Kl
 ### java-code-quality-reviewer
 
 - **Anzeige-Zahlen per Verkettung** statt `utils.Numbers`; Bindestrich „-“ als Minus statt „−“ (Designsystem).
-- **Hex-Farben** in CSS-Regeln, FXML oder `setStyle` statt Variablen; in neuen Regeln `-ds-…`, nicht `-cr-…`.
+- **Hex-Farben** in CSS-Regeln, FXML oder `setStyle` statt der Variablen `-ds-…`.
 - **Eigene Stilklasse oder `new Button`** in neuer Oberfläche, obwohl es einen Baustein gibt (ADR-082).
 - **Gesperrter Knopf ohne Grund** (`setDisable` statt `incrementProblem()`/`:blocked`, ADR-069).
 - **Tab ruft anderen Tab direkt auf** statt über `CharacterTabHost` (ADR-041).

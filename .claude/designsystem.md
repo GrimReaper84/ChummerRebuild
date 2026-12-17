@@ -57,8 +57,7 @@ gleichen Namens; ein Test prüft die Kontraste (4,5:1).
 | Akzent | `primary` (Text, Rand, Icon), `primary-container` (Hauptknopf), `secondary-container` (Auswahl, Hinzufügen) |
 | Hinweis, Fehler, geistiger Schaden | `warning`, `error`, `stun`, je mit `…-container` als Fläche |
 
-Die Namen `-cr-…` sind Verweise für noch nicht umgestellte Seiten und kommen in neuen Regeln nicht vor. Neue
-Control-Typen brauchen eigene Regeln, sonst erscheint das helle Modena-Theme.
+Neue Control-Typen brauchen eigene Regeln, sonst erscheint das helle Modena-Theme.
 
 ## Schriften und Maße
 

@@ -47,9 +47,9 @@ public final class GenerateIcons {
   private static final String DIGIT = "4";
   /** Font Awesome „dragon“ (fa-dragon). */
   private static final String DRAGON = "\uf6d5";
-  /** {@code -cr-accent} aus {@code style.css}. */
+  /** {@code -ds-primary-container} aus {@code style.css}. */
   private static final Color ACCENT = new Color(0x4FD1C5);
-  /** {@code -cr-accent-bg} aus {@code style.css}. */
+  /** Dunkles Petrol, eigener Farbwert der Icons. */
   private static final Color BACKGROUND = new Color(0x1F3A39);
   /** Eckenradius des abgerundeten Quadrats relativ zu seiner Größe. */
   private static final double CORNER = 0.22;

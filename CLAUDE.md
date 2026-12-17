@@ -74,7 +74,7 @@ Package-Wurzel.
 - `NewCharacterDialogController`, `LogEntryDialogController` und die Auswahldialoge in `view.dialog`: modale Dialoge
 
 **Optik:** Neue Oberflächen entstehen aus den Bausteinen in `view.component`, ohne eigene Stilklassen (ADR-082). Alle
-Farben stehen als Variablen am Anfang von `style.css` (`-ds-…`, alte Namen `-cr-…` verweisen darauf); Schriften Inter,
+Farben stehen als Variablen am Anfang von `style.css` (`-ds-…`); Schriften Inter,
 Chakra Petch und JetBrains Mono liegen unter `resources/.../fonts/`. Regeln des Designsystems: Projektregeln Abschnitt 8, „Designsystem“.
 
 **UI-Refresh:** Die Tab-Builder führen `List<Runnable>`-Refresh-Listen für ihre +/−-Zeilen (`refresh()`). Ändert sich
