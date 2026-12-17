@@ -426,6 +426,83 @@
     -fx-text-fill: -ds-on-error-container;
 }
 
+/* Popups erben die Fensterfläche von .root; sie läge sonst eckig hinter den runden Ecken ihres Inhalts. */
+.root.popup {
+    -fx-background-color: transparent;
+}
+
+/* Kurze Meldung unten rechts (Notices); die langen Selektoren überstimmen das Stylesheet von ControlsFX */
+.notification-bar.app-notice > .pane {
+    -fx-background-color: -ds-surface-container-high;
+    -fx-background-insets: 0;
+    -fx-background-radius: 8;
+    -fx-border-color: -ds-outline-variant;
+    -fx-border-radius: 8;
+    -fx-padding: 12 12 12 16;
+    -fx-effect: dropshadow(gaussian, -ds-scrim, 12, 0, 0, 3);
+}
+
+.notification-bar.app-notice > .pane .label {
+    -fx-graphic-text-gap: 10;
+    -fx-font-family: "Inter";
+    -fx-font-size: 13px;
+    -fx-text-fill: -ds-on-surface-variant;
+}
+
+.notification-bar.app-notice > .pane .title {
+    -fx-font-family: "Chakra Petch SemiBold";
+    -fx-font-size: 16px;
+    -fx-font-weight: normal;
+    -fx-text-fill: -ds-on-surface;
+}
+
+.notification-bar.app-notice .ikonli-font-icon {
+    -fx-icon-size: 22;
+}
+
+.notification-bar.app-notice.app-tone-accent > .pane {
+    -fx-border-color: -ds-primary-border;
+}
+
+.notification-bar.app-notice.app-tone-accent .ikonli-font-icon {
+    -fx-icon-color: -ds-primary;
+}
+
+.notification-bar.app-notice.app-tone-warning > .pane {
+    -fx-border-color: -ds-warning-border;
+}
+
+.notification-bar.app-notice.app-tone-warning .ikonli-font-icon {
+    -fx-icon-color: -ds-warning;
+}
+
+.notification-bar.app-notice.app-tone-error > .pane {
+    -fx-border-color: -ds-error-border;
+}
+
+.notification-bar.app-notice.app-tone-error .ikonli-font-icon {
+    -fx-icon-color: -ds-error;
+}
+
+.notification-bar.app-notice > .pane .close-button {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-background-radius: 4;
+}
+
+.notification-bar.app-notice > .pane .close-button:hover,
+.notification-bar.app-notice > .pane .close-button:pressed {
+    -fx-background-color: -ds-surface-container-highest;
+}
+
+.notification-bar.app-notice > .pane .close-button > .graphic {
+    -fx-background-color: -ds-on-surface-variant;
+}
+
+.notification-bar.app-notice > .pane .close-button:hover > .graphic {
+    -fx-background-color: -ds-on-surface;
+}
+
 /* Leerer Bereich (EmptyState) */
 .app-empty-state {
     -fx-padding: 24;
@@ -1778,8 +1855,10 @@
     -fx-text-fill: -cr-text-soft;
 }
 
+/* Die Insets bei Kästchen, Häkchen, Kreis und Punkt heben den 1-px-Versatz des Lichteffekts von Modena auf. */
 .check-box .box {
     -fx-background-color: -ds-surface-container-lowest;
+    -fx-background-insets: 0;
     -fx-border-color: -cr-border-strong;
     -fx-border-radius: 4;
     -fx-background-radius: 4;
@@ -1791,6 +1870,7 @@
 }
 
 .check-box:selected .mark {
+    -fx-background-insets: 0;
     -fx-background-color: -cr-accent;
 }
 
@@ -1806,6 +1886,7 @@
 
 .radio-button .radio {
     -fx-background-color: -ds-surface-container-lowest;
+    -fx-background-insets: 0;
     -fx-border-color: -cr-border-strong;
     -fx-border-radius: 1em;
     -fx-background-radius: 1em;
@@ -1817,6 +1898,7 @@
 }
 
 .radio-button:selected .dot {
+    -fx-background-insets: 0;
     -fx-background-color: -cr-accent;
 }
 

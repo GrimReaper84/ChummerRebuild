@@ -8,10 +8,13 @@ import de.shalorian.chummer.view.component.Banner;
 import de.shalorian.chummer.view.component.Card;
 import de.shalorian.chummer.view.component.ChangeRow;
 import de.shalorian.chummer.view.component.EmptyState;
+import de.shalorian.chummer.view.component.Notices;
 import de.shalorian.chummer.view.component.Tone;
 import java.util.List;
+import java.util.function.Consumer;
 import javafx.scene.Node;
 import javafx.scene.layout.VBox;
+import javafx.stage.Window;
 import org.jspecify.annotations.NonNull;
 
 /** Muster der Anzeige-Bausteine: Texte, Karten, Etiketten, Hinweise. */
@@ -28,6 +31,10 @@ final class DisplaySamples {
             new Badge("Verf. 12V", Tone.WARNING), new Badge("Verf. 20V", Tone.ERROR))),
         GallerySupport.section("Karten", GallerySupport.row(flatCard(), detailCard())),
         GallerySupport.section("Hinweise im Inhalt", banners()),
+        GallerySupport.section("Kurze Meldungen unten rechts", GallerySupport.row(
+            noticeButton("Erfolg", owner -> Notices.inform(owner, "Export", "Der Charakterbogen wurde gespeichert.")),
+            noticeButton("Hinweis", owner -> Notices.warn(owner, "Nuyen", "Das Budget ist überzogen.")),
+            noticeButton("Fehler", owner -> Notices.error(owner, "Fehler", "Die Datei ist nicht lesbar.")))),
         GallerySupport.section("Leerer Bereich", Card.flat("", new EmptyState("Noch keine Waffen",
             "Gekaufte Waffen erscheinen hier.", AppButton.add("Waffe hinzufügen", GallerySupport::nothing)))));
   }
@@ -64,6 +71,12 @@ final class DisplaySamples {
             AppButton.danger("Entfernen", GallerySupport::nothing).compact());
     card.setPrefWidth(384);
     return card;
+  }
+
+  private static @NonNull Node noticeButton(@NonNull String text, @NonNull Consumer<Window> notice) {
+    AppButton button = AppButton.secondary(text, GallerySupport::nothing);
+    button.setOnAction(_ -> notice.accept(button.getScene().getWindow()));
+    return button;
   }
 
   private static @NonNull Node banners() {

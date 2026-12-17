@@ -22,7 +22,7 @@ Löschen. Farbe trägt Bedeutung, nicht Dekoration.
 | Kurzer Wert als Etikett (Verfügbarkeit, Seite) | `Badge` mit `Tone` |
 | Übersichtskarte; Karte eines Gegenstands mit Knöpfen | `Card.flat`, `Card.detail` |
 | Hinweis, solange sein Anlass besteht | `Banner.info`, `.warning`, `.error` |
-| Kurze Meldung nach einer Aktion | `Notices` bzw. `TabServices.warn` |
+| Kurze Meldung nach einer Aktion | `Notices.inform`, `.warn`, `.error` bzw. `TabServices.warn` |
 | Leerer Bereich | `EmptyState` |
 | „Vorher → nachher“ | `ChangeRow` |
 | Stufe mit „−“ und „+“ | `Stepper` mit `StepperState`, bei Kosten über `IncrementWiring` |

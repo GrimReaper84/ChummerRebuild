@@ -21,6 +21,10 @@ public enum Tone {
     this.styleClass = styleClass;
   }
 
+  @NonNull String styleClass() {
+    return styleClass;
+  }
+
   /** Gibt {@code node} diesen Ton und nimmt einen früheren zurück. */
   void applyTo(@NonNull Node node) {
     for (Tone tone : values()) {

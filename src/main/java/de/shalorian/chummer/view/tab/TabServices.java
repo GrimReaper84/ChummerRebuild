@@ -142,13 +142,12 @@ public final class TabServices {
   }
 
   public void showDialogLoadError() {
-    Notices.show(owner.get(), FontAwesomeSolid.EXCLAMATION_CIRCLE, "Fehler",
-        "Der Dialog konnte nicht geöffnet werden.");
+    Notices.error(owner.get(), "Fehler", "Der Dialog konnte nicht geöffnet werden.");
   }
 
   /** Erfolgsmeldung unten rechts, z.B. nach einem Export; auch ohne offenen Charakter nutzbar. */
   public static void inform(@NonNull Window owner, @NonNull String title, @NonNull String text) {
-    Notices.show(owner, FontAwesomeSolid.CHECK_CIRCLE, title, text);
+    Notices.inform(owner, title, text);
   }
 
   /**
