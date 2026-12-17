@@ -1,60 +1,91 @@
 # Designsystem – Chummer-Rebuild
 
-Teil der Projektregeln (`.claude/project-rules.md`, Abschnitt 8). Quelle ist
-`src/main/resources/de/shalorian/chummer/style.css`; diese Zusammenfassung beschreibt die Regeln, die Werte stehen nur
-dort. Ändert sich das Designsystem (ADR-049), beides nachziehen.
+Teil der Projektregeln (`.claude/project-rules.md`, Abschnitt 8), Entscheidung: ADR-082. Die Werte stehen nur in
+`src/main/resources/de/shalorian/chummer/style.css`, das Verhalten in `view.component`; diese Datei sagt, was wofür da
+ist. Die Vorlagen liegen lokal unter `docs/designsystem_neu/`. Alles zum Ansehen: `./gradlew run`, Beta › „Komponenten“.
 
-**Grundsatz:** dunkle Oberfläche in Grau-Blau, **ein** Akzent (Türkis), Orange nur für Hinweise, Rot nur für
-Fehler/Überzug. Farbe trägt Bedeutung, nicht Dekoration.
+**Grundsatz:** Wer eine Oberfläche baut, wählt einen Baustein nach seiner Bedeutung und gibt weder Farbe noch Stilklasse
+an. Dunkle Oberfläche in Grau-Blau, **ein** Akzent (Türkis), Orange nur für Hinweise, Rot nur für Fehler, Überzug und
+Löschen. Farbe trägt Bedeutung, nicht Dekoration.
 
-**Farben:** ausschließlich die Variablen `-cr-…` aus `.root` am Dateianfang, nie Hex-Werte in Regeln, FXML
-oder Java (`setStyle`).
+## Welcher Baustein wofür
 
-| Rolle | Variablen | Einsatz |
-|---|---|---|
-| Flächen | `-cr-bg` < `-cr-surface-alt` < `-cr-surface` < `-cr-raised` < `-cr-hover` | Fenstergrund, Karten, erhöhte Controls, Hover; Tiefe durch Helligkeit, nicht durch Schatten |
-| Linien | `-cr-border`, `-cr-border-strong` | Kartenrahmen, Trennlinien; „strong“ für Controls (Buttons, Eingaben) |
-| Text | `-cr-text` > `-cr-text-soft` > `-cr-muted` > `-cr-faint` | Werte/Titel, normaler Text, Beschriftungen, Nebensächliches |
-| Akzent | `-cr-accent`, `-cr-accent-bg`, `-cr-accent-bg-hover`, `-cr-accent-border` | verstärkte Werte, aktiver Eintrag, Gruppenüberschriften der Seitenleiste; Hintergrund für Primärbutton, Auswahl, gewählter Toggle |
-| Hinweis | `-cr-warn`, `-cr-warn-bg`, `-cr-warn-border`, `-cr-warn-text` | weiche Warnungen, Hinweiskarten |
-| Fehler | `-cr-danger` | BP/Karma überzogen, körperlicher Schaden |
-| Geistig | `-cr-stun` | geistiger Schaden im Zustandsmonitor |
+| Aufgabe | Baustein |
+|---|---|
+| Hauptaktion, höchstens eine je Bereich oder Dialog | `AppButton.primary` |
+| Etwas auf einer Seite hinzufügen | `AppButton.add` |
+| Jede andere Aktion; nebensächliche ohne Fläche | `AppButton.secondary`, `.tertiary` |
+| Entfernen, Löschen | `AppButton.danger` |
+| Enge Stellen, Tabellenzeilen: nur Icon mit Hinweistext | `AppButton.icon(…)`, dazu `.compact()` |
+| Knopf gerade nicht nutzbar | `button.block("Grund")`, nie `setDisable` (ADR-069); der Klick nennt den Grund als Hinweis, in Dialogen unten links |
+| Überschriften, Text, Beschriftung, Zahl | `AppText.pageTitle`, `.headline`, `.section`, `.title`, `.body`, `.small`, `.overline`, `.number`, `.numberSmall` |
+| Kurzer Wert als Etikett (Verfügbarkeit, Seite) | `Badge` mit `Tone` |
+| Übersichtskarte; Karte eines Gegenstands mit Knöpfen | `Card.flat`, `Card.detail` |
+| Hinweis, solange sein Anlass besteht | `Banner.info`, `.warning`, `.error` |
+| Kurze Meldung nach einer Aktion | `Notices` bzw. `TabServices.warn` |
+| Leerer Bereich | `EmptyState` |
+| „Vorher → nachher“ | `ChangeRow` |
+| Stufe mit „−“ und „+“ | `Stepper` mit `StepperState`, bei Kosten über `IncrementWiring` |
+| Feld mit Beschriftung, Hinweis, Fehler | `FormField` um jedes Eingabe-Control, auch `Stepper` und `SegmentedControl` |
+| Suche | `SearchField`, Filterregel `SearchText.matches` |
+| Eine von wenigen Möglichkeiten | `SegmentedControl`, als Filter `.asChips()` |
+| Reiter innerhalb einer Seite | `SubTabs` |
+| Tabelle | `DataGrid` mit `GridColumn`; sehr lange oder sortierbare Listen weiter `TableView` |
+| Meldung, Ja/Nein, Löschfrage, Texteingabe, zwei bis drei Aktionen | `AppDialogs` |
+| Rückfrage mit Auswirkungen oder Häkchen | `ConfirmDialog` |
+| Auswahl aus einer Liste, einzeln oder mehrfach | `SelectionDialog` |
+| Katalog mit Filter, Liste, Einzelheiten | `CatalogDialogLayout`, Filterlogik in `CatalogSelectDialogController` |
+| Jeder andere Dialog | `DialogFrame` in einer `DialogStage`, Breite über `DialogSize` |
 
-JavaFX-Standards sind daran gebunden (`-fx-accent`, `-fx-focus-color`); neue Control-Typen brauchen eigene
-Regeln, sonst erscheint das helle Modena-Theme.
+Textfelder, Auswahllisten, Checkboxen, Radioknöpfe und Spinner bleiben Standard-Controls; `style.css` passt sie an.
+Alle Bausteine außer `SegmentedControl` und `DataGrid` lassen sich in FXML vollständig einstellen.
 
-**Schriften** (liegen unter `resources/.../fonts/`, SIL OFL):
-- **Inter** (Regular/Medium/SemiBold) für allen Fließtext, Grundgröße 13px.
-- **Chakra Petch** (Medium/SemiBold) nur für Überschriften und große Zahlen: Seiten- und Dialogtitel,
-  Charaktername, Gruppen der Seitenleiste, Abschnittstitel, Kennzahlen, Attribut- und Poolwerte.
-- Größenstufen: 24 Seitentitel · 22 Kennzahl · 15–18 Abschnitt/Werte · 13–14 Text · 11–12 Beschriftungen und
-  Kartentitel. Keine neuen Zwischengrößen ohne Grund.
-- Zahlen in Anzeigetexten nur über `utils.Numbers` (`nuyen`, `integer`, `decimal`, `essence`), nie per Verkettung
-  wie `+ " ¥"`; das Format ist eine Anzeige-Einstellung (Standard ohne Tausenderpunkt, Dezimalkomma, ADR-061).
-- **Zeichen und Schreibweisen (Nutzervorgaben 2026-11-19):**
-  - Minus immer „−“ (U+2212): negative Zahlen über `Numbers.integer`, Vorzeichen über `Numbers.signed` („+2“/„−2“),
-    auch in Katalogtexten (PB, Entzug). Der Halbgeviertstrich „–“ ist nur Bis-Strich („20–100“) und Platzhalter für
-    fehlende Werte (`Numbers.NO_VALUE`), nie Minus; „-“ (Bindestrich) nie als Minus in der Anzeige.
-  - Seitenangaben in sichtbaren Texten als „GRW S. n“. Die Quellenspalte der Katalogdetails bleibt „SR4 S. n“.
-  - Satzzeichen: Ist eine Textzeile als Satz formuliert (Hinweis, Warnung, Dialogtext, Problemtext), endet sie mit
-    Punkt. Tooltips sind standardmäßig Stichpunkte ohne Punkt, ebenso kurze Zustandszeilen wie „Kein Einbau möglich“.
-- **Dialoge:** Wurzel `dialog-pane` mit `spacing="14"` und Innenabstand 20/24/20/24; einen Titel im Inhalt
-  (`dialog-title`) nur bei Dialogen mit mehreren Bereichen (Neu, Einstellungen).
+**Einen Baustein ergänzen:** Klasse in `view.component` mit parameterlosem Konstruktor und zu jedem Setter einem Getter
+(sonst kennt FXML die Eigenschaft nicht), Stilklasse `app-…` mit Regeln in `style.css` (ein Test prüft, dass es sie
+gibt), Muster in `view.gallery`, Zeile in der Tabelle oben. Logik ohne Controls in eine eigene Klasse mit Test.
 
-**Bausteine (CSS-Klassen):**
-- Flächen: `.card` (+ `.card-title`, klein, fett, `muted`), `.hint-card` (+ `.hint-card-title`, `.hint-text`)
-  für Hinweise; Radius 8, Innenabstand 14/16.
-- Texte: `.page-title`, `.section-title`, `.key-figure` (+ `.key-figure-accent`, `.key-caption`), `.warn-text`.
-- Buttons: `.btn-primary` (eine Hauptaktion pro Bereich, Petrol mit Akzentrand) und `.btn-secondary`
-  (alles andere); Radius 6, Innenabstand 6/14; deaktiviert mit Deckkraft 0,45. Toggle-Buttons im selben Stil,
-  gewählt = Akzent-Hintergrund. Icon-Buttons über `GridSupport.iconTextButton()` bzw. in Tabellenzeilen `useIcon()`, das Icon übernimmt die
-  Textfarbe.
-- Grids: `MigPane` mit `GridSupport` (`addRowCells`, `preventShrink`, `withRightFiller`), Spalten nach Inhalt.
+## Farben
+
+Nur Variablen `-ds-…` aus `.root`, nie Hex-Werte in Regeln, FXML oder Java. `on-…` ist die Schrift auf der Fläche
+gleichen Namens; ein Test prüft die Kontraste (4,5:1).
+
+| Rolle | Variablen |
+|---|---|
+| Flächen, dunkel nach hell | `surface-container-lowest` (Eingaben), `surface` (Grund), `surface-container-low`, `surface-container` (Karten, Dialoge), `surface-container-high` (Knöpfe), `surface-container-highest` (Hover) |
+| Text | `on-surface`, `on-surface-variant` (gedämpft), `outline` (nebensächlich, gesperrt) |
+| Linien | `outline-variant` |
+| Akzent | `primary` (Text, Rand, Icon), `primary-container` (Hauptknopf), `secondary-container` (Auswahl, Hinzufügen) |
+| Hinweis, Fehler, geistiger Schaden | `warning`, `error`, `stun`, je mit `…-container` als Fläche |
+
+Die Namen `-cr-…` sind Verweise für noch nicht umgestellte Seiten und kommen in neuen Regeln nicht vor. Neue
+Control-Typen brauchen eigene Regeln, sonst erscheint das helle Modena-Theme.
+
+## Schriften und Maße
+
+- **Inter** für Text, **Chakra Petch** für Überschriften, **JetBrains Mono** für Zahlen (SIL OFL, `resources/.../fonts/`).
+- JavaFX findet einen Schnitt nur unter dem Familiennamen der Datei und wertet nur den ersten Namen aus: halbfett ist
+  `"Inter SemiBold"` bzw. `"Chakra Petch SemiBold"`, nicht `-fx-font-weight`. Ein Test prüft die Namen.
+- Größen 28, 22, 16, 14, 13, 12 px; Abstände 4, 8, 12, 16, 24, 32; Radien 4, 6, 8, 12. Keine Zwischengrößen ohne Grund.
+
+## Zahlen, Zeichen, Schreibweisen
+
+- Zahlen in Anzeigetexten nur über `utils.Numbers` (`nuyen`, `integer`, `decimal`, `essence`), nie per Verkettung wie
+  `+ " ¥"`; das Format ist eine Anzeige-Einstellung (Standard ohne Tausenderpunkt, Dezimalkomma, ADR-061).
+- Minus immer „−“ (U+2212): negative Zahlen über `Numbers.integer`, Vorzeichen über `Numbers.signed` („+2“/„−2“), auch
+  in Katalogtexten (PB, Entzug). Der Halbgeviertstrich „–“ ist nur Bis-Strich („20–100“) und Platzhalter für fehlende
+  Werte (`Numbers.NO_VALUE`), nie Minus; „-“ (Bindestrich) nie als Minus in der Anzeige.
+- Seitenangaben in sichtbaren Texten als „GRW S. n“. Die Quellenspalte der Katalogdetails bleibt „SR4 S. n“.
+- Satzzeichen: Ist eine Textzeile als Satz formuliert (Hinweis, Warnung, Dialogtext, Problemtext), endet sie mit
+  Punkt. Tooltips und Sperrgründe sind Stichpunkte ohne Punkt, ebenso kurze Zustandszeilen wie „Kein Einbau möglich“.
+- Knöpfe nennen die Aktion („Gruppe auflösen“ statt „OK“).
+
+## Noch nicht umgestellte Seiten
+
+Bis zu ihrem eigenen Plan nutzen sie die alten Klassen weiter: `.card`, `.hint-card`, `.page-title`, `.section-title`,
+`.key-figure`, `.btn-primary`, `.btn-secondary`, dazu `GridSupport.iconTextButton()`/`useIcon()` und `MigPane` über
+`GridSupport`. `Alert` und `TextInputDialog` laufen über `applyDialogStyle()`. Alte Klassen nicht in neue Oberflächen
+übernehmen.
 
 **Rahmen (ADR-049):** gruppierte Seitenleiste, schmale Kopfzeile, Fußzeile `BP | Nuyen | Essenz` bzw.
 `Karma | Nuyen | Essenz`, Status als Slide-Panel oder statisch; Listen mit Kategorien als Master-Detail
 (Baum links, Details rechts, ADR-035).
-
-**Dialoge:** `Alert`/`TextInputDialog` über `applyDialogStyle()` (Font-Awesome-Icon in Akzentfarbe statt
-Java-Symbol), Hinweise als ControlsFX-Notification.
-

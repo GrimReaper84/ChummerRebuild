@@ -372,6 +372,8 @@
 | Vorlagen im Dialog „Neu“ (Archetypen, Schergengruppen)                | ✅      | 2026-11-19 (ADR-063): eine Auswahl mit Quelle und Seite; 16 GRW-Archetypen (S. 124–139) in der Erschaffung, alle mit genau 400 GP |
 | Beta-Menü und Durchklick-Checkliste                                   | ✅      | 2026-11-19 (ADR-063): nur mit `./gradlew run`; Testfälle über `./gradlew generateSamples`; `docs/beta_checkliste.md` |
 | Gratis-Käufe in der Karriere                                         | ✅      | 2026-11-24 (ADR-071): Haken im Kaufdialog (Karma und Nuyen), Eintrag mit 0 im Protokoll |
+| Komponentenbibliothek und Basisdialoge nach dem neuen Designsystem   | ✅      | 2026-12-17 (ADR-082): `view.component`, Musterseite unter Beta › „Komponenten“; neue Farben und Schriften gelten überall |
+| Rahmen, Seiten und Dialoge auf die Bausteine umstellen               | ⚠️      | 2026-12-17 (ADR-082): folgt schrittweise mit eigenen Plänen, Fertigkeiten dabei mit zwei Subtabs |
 
 ---
 
@@ -414,7 +416,7 @@ Stand 2026-11-19, aus den Tabellen oben gezählt (❌ sind überwiegend bewusst 
 | Initiative             |  4 |  0 |  0 |
 | Zustandsmonitor        |  4 |  0 |  0 |
 | Persistenz             |  9 |  0 |  0 |
-| UI/Bedienbarkeit       | 19 |  0 |  2 |
+| UI/Bedienbarkeit       | 20 |  1 |  2 |
 | NSCs und Critter       |  5 |  0 |  2 |
 
 ---
@@ -467,6 +469,9 @@ hochsetzen, `docs/beta_checkliste.md` (Abschnitte 4a–4i) durchklicken.
 Fahrzeugwaffen, Lagerorte und Eigennamen für Ausrüstung, Waffen, Rüstung und Fahrzeuge (Abschnitte 13/14),
 DIY/Hacked/Schwarzmarkt (Abschnitt 13), Cyberguns (Abschnitt 10, GRW ohne Kosten), Zusatzbände über die
 Regelwerk-Auswahl (ADR-061; Kandidaten: Waffenmodifikationen, Lebensstil-Ausbaustufen, Arsenal-Fahrzeuge).
+
+**Ideen aus den Entwürfen des Designsystems (2026-12-17, nicht entschieden):** Export für virtuelle Spieltische,
+Direktdruck, Verlaufsdiagramm für Karma und Nuyen, weitere Sprachen der Oberfläche.
 
 **Zusatzbände (Ideen vom 2026-11-18):**
 

@@ -1,0 +1,74 @@
+package de.shalorian.chummer.view.gallery;
+
+import de.shalorian.chummer.utils.Numbers;
+import de.shalorian.chummer.view.component.AppButton;
+import de.shalorian.chummer.view.component.AppText;
+import de.shalorian.chummer.view.component.DataGrid;
+import de.shalorian.chummer.view.component.EmptyState;
+import de.shalorian.chummer.view.component.GridColumn;
+import de.shalorian.chummer.view.component.SegmentedControl;
+import de.shalorian.chummer.view.component.Stepper;
+import de.shalorian.chummer.view.component.StepperState;
+import de.shalorian.chummer.view.component.SubTabs;
+import java.util.List;
+import java.util.function.Function;
+import javafx.geometry.Insets;
+import javafx.scene.Node;
+import org.jspecify.annotations.NonNull;
+import org.kordamp.ikonli.fontawesome6.FontAwesomeSolid;
+
+/** Muster der Struktur-Bausteine: Umschalter, Reiter, Tabelle. */
+final class StructureSamples {
+
+  private StructureSamples() {
+  }
+
+  static @NonNull List<Node> sections() {
+    return List.of(
+        GallerySupport.section("Umschalter", GallerySupport.row(
+            new SegmentedControl<>(List.of("Nach Kategorie", "Nach Alphabet"), Function.identity())
+                .withIcons(text -> "Nach Alphabet".equals(text) ? FontAwesomeSolid.SORT_ALPHA_DOWN
+                    : FontAwesomeSolid.LAYER_GROUP),
+            new SegmentedControl<>(List.of("Alle", "Pistolen", "Gewehre", "Nahkampf"), Function.identity())
+                .asChips())),
+        GallerySupport.section("Reiter innerhalb einer Seite", subTabs()),
+        GallerySupport.section("Tabelle", grid()),
+        GallerySupport.section("Tabelle ohne Einträge", new DataGrid<>(columns())
+            .withEmptyState(new EmptyState("Noch keine Fertigkeiten", "Gesteigerte Fertigkeiten erscheinen hier.",
+                AppButton.add("Fertigkeit hinzufügen", GallerySupport::nothing)))));
+  }
+
+  private static @NonNull Node subTabs() {
+    SubTabs tabs = new SubTabs();
+    tabs.addTab("Aktive Fertigkeiten", panel("Inhalt des ersten Reiters über die volle Breite."));
+    tabs.addTab("Wissensfertigkeiten", panel("Inhalt des zweiten Reiters."));
+    return tabs;
+  }
+
+  private static @NonNull Node panel(@NonNull String text) {
+    AppText label = AppText.body(text);
+    label.setPadding(new Insets(16, 0, 0, 0));
+    return label;
+  }
+
+  private static @NonNull Node grid() {
+    DataGrid<SampleSkill> grid = new DataGrid<>(columns()).searchable("Fertigkeit suchen…", SampleSkill::name);
+    grid.show(List.of(new SampleSkill("Spruchzauberei", "MAG", 5, 10), new SampleSkill("Akrobatik", "GES", 0, 2),
+        new SampleSkill("Gebräuche", "CHA", 2, 6)));
+    return grid;
+  }
+
+  private static @NonNull List<GridColumn<SampleSkill>> columns() {
+    return List.of(
+        GridColumn.text("Fertigkeit", SampleSkill::name).growing(),
+        GridColumn.text("Attr.", SampleSkill::attribute),
+        GridColumn.node("Stufe", skill -> {
+          Stepper stepper = new Stepper();
+          stepper.show(StepperState.of(skill.rating(), 0, 6));
+          return stepper;
+        }),
+        GridColumn.number("Pool", skill -> Numbers.integer(skill.pool())),
+        GridColumn.node("", _ -> AppButton.icon(FontAwesomeSolid.TRASH, "Entfernen", GallerySupport::nothing)
+            .compact()));
+  }
+}

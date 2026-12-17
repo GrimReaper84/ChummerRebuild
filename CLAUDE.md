@@ -54,6 +54,9 @@ Package überschaubar bleibt:
   `NpcGroupDocument`, `DocumentState` für ungespeicherte Änderungen, ADR-066)
 - `view.converter`: JavaFX-`StringConverter`
 - `view.grid`: gemeinsame Zeilen-Bausteine (`RowModel`, `RowControls`, `AttributeRowLabel`, `SkillSortMode`)
+- `view.component`: Bausteine des Designsystems (`AppButton`, `AppText`, `Card`, `Stepper`, `DataGrid` …, ADR-082),
+  `view.component.dialog` die Basisdialoge (`AppDialogs`, `ConfirmDialog`, `SelectionDialog`, `DialogFrame` …)
+- `view.gallery`: Musterseite aller Bausteine (Beta › „Komponenten“)
 
 `export.sheet` erzeugt den PDF-Charakterbogen (PDFBox, ADR-067). `model.npc` enthält die Schergengruppen, `model.critter` die Critter (Kataloge, Merkmale), `model.template` die Vorlagen für den Dialog „Neu“ (Archetypen,
 gemeinsame Bauanleitung `CharacterSpec`). `persistence` und `utils` bleiben flach. Neue Klassen kommen in das Unterpaket ihres Fachbereichs, nicht in die
@@ -70,8 +73,9 @@ Package-Wurzel.
   zentral, was neu gebaut wird
 - `NewCharacterDialogController`, `LogEntryDialogController` und die Auswahldialoge in `view.dialog`: modale Dialoge
 
-**Optik:** Alle Farben stehen als Variablen (`-cr-…`) am Anfang von `style.css`; Schriften Inter und Chakra Petch
-liegen unter `resources/.../fonts/` (ADR-049). Regeln des Designsystems: Projektregeln Abschnitt 8, „Designsystem“.
+**Optik:** Neue Oberflächen entstehen aus den Bausteinen in `view.component`, ohne eigene Stilklassen (ADR-082). Alle
+Farben stehen als Variablen am Anfang von `style.css` (`-ds-…`, alte Namen `-cr-…` verweisen darauf); Schriften Inter,
+Chakra Petch und JetBrains Mono liegen unter `resources/.../fonts/`. Regeln des Designsystems: Projektregeln Abschnitt 8, „Designsystem“.
 
 **UI-Refresh:** Die Tab-Builder führen `List<Runnable>`-Refresh-Listen für ihre +/−-Zeilen (`refresh()`). Ändert sich
 ein Wert, der andere Zeilen beeinflusst, meldet der Tab `refreshRows()`, und der Controller ruft `refresh()` aller Tabs.

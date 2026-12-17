@@ -1,6 +1,7 @@
 package de.shalorian.chummer.view.component;
 
 import javafx.css.PseudoClass;
+import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.Tooltip;
 import org.jspecify.annotations.NonNull;
@@ -89,8 +90,8 @@ public class AppButton extends Button {
   }
 
   /**
-   * Sperrt den Knopf sichtbar. Der Grund steht im Tooltip; ein Klick zeigt ihn als Hinweis, statt die Aktion
-   * auszuführen.
+   * Sperrt den Knopf sichtbar. Der Grund steht im Tooltip; ein Klick zeigt ihn als Hinweis (in Dialogen unten
+   * links), statt die Aktion auszuführen.
    *
    * @param reason Stichpunkt ohne Punkt am Ende, z.B. „Nicht genug Nuyen“
    */
@@ -102,13 +103,13 @@ public class AppButton extends Button {
 
   /** Hebt {@link #block} auf; Aktion und Hinweistext gelten wieder. */
   public void unblock() {
+    ProblemDisplay display = problemDisplay();
+    if (blockedReason != null && display != null) {
+      display.showProblem(null);
+    }
     blockedReason = null;
     pseudoClassStateChanged(BLOCKED, false);
     updateTooltip();
-  }
-
-  public boolean isBlocked() {
-    return blockedReason != null;
   }
 
   /** Auslösen per Maus, Tastatur oder als Standardknopf; gesperrt nennt es nur den Grund. */
@@ -118,11 +119,26 @@ public class AppButton extends Button {
       super.fire();
       return;
     }
-    if (!isDisabled()) {
-      String name = getText() == null || getText().isEmpty() ? hint : getText();
+    if (isDisabled()) {
+      return;
+    }
+    ProblemDisplay display = problemDisplay();
+    if (display != null) {
+      display.showProblem(blockedReason + ".");
+    } else {
+      String name = getText() == null || getText().isEmpty() ? getAccessibleText() : getText();
       Notices.warn(getScene() == null ? null : getScene().getWindow(), name == null ? "Gesperrt" : name,
           blockedReason + ".");
     }
+  }
+
+  private @Nullable ProblemDisplay problemDisplay() {
+    for (Parent parent = getParent(); parent != null; parent = parent.getParent()) {
+      if (parent instanceof ProblemDisplay display) {
+        return display;
+      }
+    }
+    return null;
   }
 
   public @NonNull ButtonKind getKind() {
@@ -167,6 +183,8 @@ public class AppButton extends Button {
   private void updateTooltip() {
     String text = blockedReason == null ? hint : blockedReason;
     setTooltip(text == null ? null : new Tooltip(text));
-    setAccessibleText(getText() == null || getText().isEmpty() ? hint : null);
+    if (hint != null && (getText() == null || getText().isEmpty())) {
+      setAccessibleText(hint);
+    }
   }
 }

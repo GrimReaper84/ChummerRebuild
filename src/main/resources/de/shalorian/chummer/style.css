@@ -19,6 +19,7 @@
     -ds-on-surface-variant: #bbc9c7;
     -ds-outline: #869491;
     -ds-outline-variant: #3c4947;
+    -ds-outline-variant-soft: rgba(60, 73, 71, 0.6);
     -ds-primary: #6feee1;
     -ds-on-primary: #003733;
     -ds-primary-container: #4fd1c5;
@@ -26,6 +27,7 @@
     -ds-primary-border: rgba(111, 238, 225, 0.45);
     -ds-secondary-container: #224e49;
     -ds-on-secondary-container: #91beb8;
+    -ds-secondary-container-soft: rgba(34, 78, 73, 0.3);
     -ds-error: #ffb3ae;
     -ds-on-error: #68000b;
     -ds-error-container: #8b191d;
@@ -35,6 +37,7 @@
     -ds-on-warning: #462b00;
     -ds-warning-container: #643f00;
     -ds-on-warning-container: #ffddb5;
+    -ds-warning-border: rgba(255, 185, 87, 0.4);
     -ds-stun: #aec6ff;
     -ds-stun-container: #004397;
     -ds-on-stun-container: #d8e2ff;
@@ -233,11 +236,642 @@
     -fx-cursor: default;
 }
 
+.app-button:blocked:focus-visible {
+    -fx-border-color: -ds-primary;
+}
+
 .app-button:disabled .ikonli-font-icon,
 .app-button:blocked .ikonli-font-icon,
 .app-button:blocked:hover .ikonli-font-icon {
     -fx-icon-color: -ds-outline;
 }
+
+/* Texte (AppText) */
+.app-text {
+    -fx-text-fill: -ds-on-surface;
+}
+
+.app-text-page-title {
+    -fx-font-family: "Chakra Petch";
+    -fx-font-weight: bold;
+    -fx-font-size: 28px;
+}
+
+.app-text-headline {
+    -fx-font-family: "Chakra Petch SemiBold";
+    -fx-font-size: 22px;
+}
+
+.app-text-section {
+    -fx-font-family: "Chakra Petch SemiBold";
+    -fx-font-size: 16px;
+}
+
+.app-text-title {
+    -fx-font-family: "Inter SemiBold";
+    -fx-font-size: 14px;
+}
+
+.app-text-body {
+    -fx-font-size: 13px;
+}
+
+.app-text-small {
+    -fx-font-size: 12px;
+    -fx-text-fill: -ds-on-surface-variant;
+}
+
+.app-text-overline {
+    -fx-font-family: "Inter SemiBold";
+    -fx-font-size: 12px;
+    -fx-text-fill: -ds-on-surface-variant;
+}
+
+.app-text-number {
+    -fx-font-family: "JetBrains Mono SemiBold";
+    -fx-font-size: 13px;
+}
+
+.app-text-number-small {
+    -fx-font-family: "JetBrains Mono Medium";
+    -fx-font-size: 12px;
+    -fx-text-fill: -ds-on-surface-variant;
+}
+
+.app-text.app-tone-neutral {
+    -fx-text-fill: -ds-on-surface;
+}
+
+.app-text.app-tone-accent {
+    -fx-text-fill: -ds-primary;
+}
+
+.app-text.app-tone-warning {
+    -fx-text-fill: -ds-warning;
+}
+
+.app-text.app-tone-error {
+    -fx-text-fill: -ds-error;
+}
+
+/* Etikett (Badge) */
+.app-badge {
+    -fx-font-family: "JetBrains Mono Medium";
+    -fx-font-size: 12px;
+    -fx-padding: 2 8 2 8;
+    -fx-background-radius: 6;
+}
+
+.app-badge.app-tone-neutral {
+    -fx-background-color: -ds-surface-container-highest;
+    -fx-text-fill: -ds-on-surface-variant;
+}
+
+.app-badge.app-tone-accent {
+    -fx-background-color: -ds-surface-container-highest;
+    -fx-text-fill: -ds-primary;
+}
+
+.app-badge.app-tone-warning {
+    -fx-background-color: -ds-warning-container;
+    -fx-text-fill: -ds-on-warning-container;
+}
+
+.app-badge.app-tone-error {
+    -fx-background-color: -ds-error-container;
+    -fx-text-fill: -ds-on-error-container;
+}
+
+/* Karte (Card) */
+.app-card {
+    -fx-background-color: -ds-surface-container-low;
+    -fx-background-radius: 8;
+    -fx-border-color: -ds-outline-variant;
+    -fx-border-radius: 8;
+    -fx-padding: 16;
+    -fx-spacing: 12;
+}
+
+.app-card-detail {
+    -fx-background-color: -ds-surface-container;
+}
+
+.app-card-header {
+    -fx-spacing: 12;
+}
+
+.app-card-detail > .app-card-header {
+    -fx-border-color: -ds-outline-variant;
+    -fx-border-width: 0 0 1 0;
+    -fx-padding: 0 0 12 0;
+}
+
+.app-card-content {
+    -fx-spacing: 8;
+}
+
+.app-card-footer {
+    -fx-spacing: 8;
+    -fx-border-color: -ds-outline-variant;
+    -fx-border-width: 1 0 0 0;
+    -fx-padding: 12 0 0 0;
+}
+
+/* Hinweis im Inhalt (Banner) */
+.app-banner {
+    -fx-background-radius: 6;
+    -fx-border-radius: 6;
+    -fx-padding: 8 12 8 12;
+    -fx-spacing: 8;
+}
+
+.app-banner > .ikonli-font-icon {
+    -fx-icon-size: 14;
+}
+
+.app-banner.app-tone-neutral,
+.app-banner.app-tone-accent {
+    -fx-background-color: -ds-surface-container-high;
+    -fx-border-color: -ds-primary-border;
+}
+
+.app-banner.app-tone-neutral > .ikonli-font-icon,
+.app-banner.app-tone-accent > .ikonli-font-icon {
+    -fx-icon-color: -ds-primary;
+}
+
+.app-banner.app-tone-warning {
+    -fx-background-color: -ds-warning-container;
+    -fx-border-color: -ds-warning-border;
+}
+
+.app-banner.app-tone-warning > .ikonli-font-icon {
+    -fx-icon-color: -ds-warning;
+}
+
+.app-banner.app-tone-warning > .app-text {
+    -fx-text-fill: -ds-on-warning-container;
+}
+
+.app-banner.app-tone-error {
+    -fx-background-color: -ds-error-container;
+    -fx-border-color: -ds-error-border;
+}
+
+.app-banner.app-tone-error > .ikonli-font-icon {
+    -fx-icon-color: -ds-error;
+}
+
+.app-banner.app-tone-error > .app-text {
+    -fx-text-fill: -ds-on-error-container;
+}
+
+/* Leerer Bereich (EmptyState) */
+.app-empty-state {
+    -fx-padding: 24;
+    -fx-spacing: 8;
+}
+
+/* Vorher → nachher (ChangeRow) */
+.app-change-row {
+    -fx-spacing: 8;
+}
+
+/* Stepper */
+.app-stepper {
+    -fx-spacing: 8;
+}
+
+.app-stepper-box {
+    -fx-background-color: -ds-surface-container-low;
+    -fx-background-radius: 6;
+    -fx-border-color: -ds-outline-variant;
+    -fx-border-radius: 6;
+}
+
+.app-stepper-value {
+    -fx-alignment: center;
+    -fx-min-width: 36px;
+    -fx-padding: 0 6 0 6;
+}
+
+.app-stepper-box > .app-button {
+    -fx-min-width: 28px;
+    -fx-min-height: 26px;
+    -fx-max-width: 28px;
+    -fx-max-height: 26px;
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+
+.app-stepper-box > .app-button .ikonli-font-icon {
+    -fx-icon-size: 11;
+    -fx-icon-color: -ds-on-surface;
+}
+
+.app-stepper-box > .app-button:hover {
+    -fx-background-color: -ds-surface-container-high;
+}
+
+.app-stepper-box > .app-button:blocked:hover {
+    -fx-background-color: transparent;
+}
+
+.app-stepper-box > .app-button:hover .ikonli-font-icon {
+    -fx-icon-color: -ds-primary;
+}
+
+.app-stepper-box > .app-button:focus-visible {
+    -fx-border-color: -ds-primary;
+}
+
+.app-stepper-box > .app-button:disabled .ikonli-font-icon,
+.app-stepper-box > .app-button:blocked .ikonli-font-icon,
+.app-stepper-box > .app-button:blocked:hover .ikonli-font-icon {
+    -fx-icon-color: -ds-outline;
+}
+
+.app-stepper:active > .app-stepper-box {
+    -fx-border-color: -ds-primary-border;
+}
+
+.app-stepper:active .app-stepper-value {
+    -fx-text-fill: -ds-primary;
+}
+
+.app-stepper:invalid > .app-stepper-box {
+    -fx-border-color: -ds-error;
+}
+
+.app-stepper:invalid .app-stepper-value {
+    -fx-text-fill: -ds-error;
+}
+
+/* Feld mit Beschriftung (FormField) */
+.app-form-field {
+    -fx-spacing: 4;
+}
+
+.app-form-field-error {
+    -fx-text-fill: -ds-error;
+}
+
+.app-form-field:invalid > .text-field,
+.app-form-field:invalid > .text-area,
+.app-form-field:invalid > .combo-box,
+.app-form-field:invalid > .spinner {
+    -fx-border-color: -ds-error;
+}
+
+/* Suchfeld (SearchField) */
+.app-search-field > .left-pane,
+.app-search-field > .right-pane {
+    -fx-background-color: transparent;
+}
+
+.app-search-field > .left-pane {
+    -fx-padding: 0 0 0 8;
+}
+
+.app-search-field .ikonli-font-icon {
+    -fx-icon-size: 12;
+    -fx-icon-color: -ds-outline;
+}
+
+.app-search-field > .right-pane .app-button {
+    -fx-min-width: 24px;
+    -fx-min-height: 20px;
+    -fx-max-width: 24px;
+    -fx-max-height: 20px;
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+
+.app-search-field > .right-pane .app-button:hover .ikonli-font-icon {
+    -fx-icon-color: -ds-on-surface;
+}
+
+/* Umschalter (SegmentedControl) */
+.app-segments {
+    -fx-background-color: -ds-surface-container-low;
+    -fx-background-radius: 6;
+    -fx-border-color: -ds-outline-variant;
+    -fx-border-radius: 6;
+    -fx-padding: 3;
+    -fx-hgap: 4;
+    -fx-vgap: 4;
+}
+
+.app-segments-chips {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+}
+
+.app-segment {
+    -fx-background-color: transparent;
+    -fx-background-radius: 4;
+    -fx-border-color: transparent;
+    -fx-border-radius: 4;
+    -fx-text-fill: -ds-on-surface-variant;
+    -fx-font-family: "Inter Medium";
+    -fx-padding: 4 12 4 12;
+    -fx-graphic-text-gap: 6;
+    -fx-cursor: hand;
+}
+
+.app-segment .ikonli-font-icon {
+    -fx-icon-size: 12;
+    -fx-icon-color: -ds-on-surface-variant;
+}
+
+.app-segment:hover {
+    -fx-background-color: -ds-surface-container-high;
+    -fx-text-fill: -ds-on-surface;
+}
+
+.app-segments-chips > .app-segment {
+    -fx-background-color: -ds-surface-container-high;
+    -fx-background-radius: 12;
+    -fx-border-color: -ds-outline-variant;
+    -fx-border-radius: 12;
+}
+
+.app-segments > .app-segment:selected {
+    -fx-background-color: -ds-secondary-container;
+    -fx-border-color: -ds-primary-border;
+    -fx-text-fill: -ds-on-secondary-container;
+}
+
+.app-segments > .app-segment:selected .ikonli-font-icon {
+    -fx-icon-color: -ds-on-secondary-container;
+}
+
+.app-segments > .app-segment:focus-visible {
+    -fx-border-color: -ds-primary;
+}
+
+/* Reiter innerhalb einer Seite (SubTabs) */
+.app-sub-tabs {
+    -fx-tab-min-height: 32px;
+    -fx-tab-max-height: 32px;
+}
+
+.app-sub-tabs > .tab-header-area {
+    -fx-padding: 0;
+}
+
+.app-sub-tabs > .tab-header-area > .tab-header-background {
+    -fx-background-color: transparent;
+    -fx-border-color: -ds-outline-variant;
+    -fx-border-width: 0 0 1 0;
+}
+
+.app-sub-tabs > .tab-header-area > .headers-region > .tab {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-background-radius: 6 6 0 0;
+    -fx-border-color: transparent;
+    -fx-border-width: 0 0 2 0;
+    -fx-padding: 0 16 0 16;
+    -fx-cursor: hand;
+}
+
+.app-sub-tabs > .tab-header-area > .headers-region > .tab:hover {
+    -fx-background-color: -ds-surface-container-low;
+}
+
+.app-sub-tabs > .tab-header-area > .headers-region > .tab:selected {
+    -fx-background-color: -ds-secondary-container-soft;
+    -fx-border-color: transparent transparent -ds-primary transparent;
+}
+
+.app-sub-tabs > .tab-header-area > .headers-region > .tab .tab-label {
+    -fx-font-family: "Inter Medium";
+    -fx-text-fill: -ds-on-surface-variant;
+}
+
+.app-sub-tabs > .tab-header-area > .headers-region > .tab:hover .tab-label {
+    -fx-text-fill: -ds-on-surface;
+}
+
+.app-sub-tabs > .tab-header-area > .headers-region > .tab:selected .tab-label {
+    -fx-font-family: "Inter SemiBold";
+    -fx-text-fill: -ds-primary;
+}
+
+.app-sub-tabs > .tab-header-area > .headers-region > .tab > .tab-container > .focus-indicator {
+    -fx-border-color: transparent;
+}
+
+.app-sub-tabs:focus-visible > .tab-header-area > .headers-region > .tab:selected > .tab-container > .focus-indicator {
+    -fx-border-color: -ds-primary;
+    -fx-border-radius: 4;
+    -fx-border-insets: 4 -8 4 -8;
+}
+
+/* Tabelle (DataGrid) */
+.app-grid {
+    -fx-background-color: -ds-surface-container-low;
+    -fx-background-radius: 8;
+    -fx-border-color: -ds-outline-variant;
+    -fx-border-radius: 8;
+    -fx-padding: 1;
+}
+
+.app-grid-toolbar {
+    -fx-background-color: -ds-surface-container;
+    -fx-background-radius: 7 7 0 0;
+    -fx-border-color: -ds-outline-variant;
+    -fx-border-width: 0 0 1 0;
+    -fx-padding: 8 12 8 12;
+    -fx-spacing: 8;
+}
+
+.app-grid-header {
+    -fx-background-color: -ds-surface-container;
+    -fx-background-radius: 7 7 0 0;
+    -fx-border-color: -ds-outline-variant;
+    -fx-border-width: 0 0 1 0;
+}
+
+.app-grid-row {
+    -fx-border-color: -ds-outline-variant-soft;
+    -fx-border-width: 0 0 1 0;
+}
+
+.app-grid-row:row-hover {
+    -fx-background-color: -ds-surface-container-high;
+}
+
+.app-grid-cell {
+    -fx-padding: 8 12 8 12;
+}
+
+.app-grid-no-match {
+    -fx-padding: 12;
+}
+
+/* Dialograhmen (DialogFrame) */
+.app-dialog {
+    -fx-background-color: -ds-surface-container;
+}
+
+.app-dialog-header {
+    -fx-background-color: -ds-surface-container-low;
+    -fx-border-color: -ds-outline-variant;
+    -fx-border-width: 0 0 1 0;
+    -fx-padding: 16 24 16 24;
+    -fx-spacing: 12;
+}
+
+.app-dialog-titles {
+    -fx-spacing: 2;
+}
+
+.app-dialog-icon {
+    -fx-min-width: 36px;
+    -fx-min-height: 36px;
+    -fx-max-width: 36px;
+    -fx-max-height: 36px;
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
+}
+
+.app-dialog-icon > .ikonli-font-icon {
+    -fx-icon-size: 16;
+}
+
+.app-dialog-icon-accent {
+    -fx-background-color: -ds-secondary-container;
+    -fx-border-color: -ds-primary-border;
+}
+
+.app-dialog-icon-accent > .ikonli-font-icon {
+    -fx-icon-color: -ds-primary;
+}
+
+.app-dialog-icon-warning {
+    -fx-background-color: -ds-warning-container;
+    -fx-border-color: -ds-warning-border;
+}
+
+.app-dialog-icon-warning > .ikonli-font-icon {
+    -fx-icon-color: -ds-on-warning-container;
+}
+
+.app-dialog-icon-error {
+    -fx-background-color: -ds-error-container;
+    -fx-border-color: -ds-error-border;
+}
+
+.app-dialog-icon-error > .ikonli-font-icon {
+    -fx-icon-color: -ds-on-error-container;
+}
+
+.app-dialog-content {
+    -fx-padding: 24;
+    -fx-spacing: 12;
+}
+
+.app-dialog-footer {
+    -fx-background-color: -ds-surface-container-low;
+    -fx-border-color: -ds-outline-variant;
+    -fx-border-width: 1 0 0 0;
+    -fx-padding: 12 24 12 24;
+    -fx-spacing: 16;
+}
+
+.app-dialog-actions {
+    -fx-spacing: 8;
+}
+
+/* Auswahlliste (SelectionDialog); .list-view davor, damit die allgemeinen Listenregeln weiter unten nicht gewinnen */
+.list-view.app-selection-list {
+    -fx-background-color: -ds-surface;
+    -fx-border-color: -ds-outline-variant;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-padding: 4;
+}
+
+.list-view.app-selection-list .list-cell,
+.list-view.app-selection-list .list-cell:filled:selected {
+    -fx-background-color: transparent;
+    -fx-background-radius: 6;
+    -fx-border-color: transparent;
+    -fx-border-radius: 6;
+    -fx-padding: 8 12 8 12;
+    -fx-cursor: hand;
+}
+
+.list-view.app-selection-list .list-cell:empty {
+    -fx-cursor: default;
+}
+
+.list-view.app-selection-list .list-cell:filled:hover {
+    -fx-background-color: -ds-surface-container-high;
+}
+
+.list-view.app-selection-list .list-cell:filled:chosen {
+    -fx-background-color: -ds-secondary-container;
+    -fx-border-color: -ds-primary-border;
+}
+
+.list-view.app-selection-list:focused .list-cell:filled:focused {
+    -fx-border-color: -ds-primary;
+}
+
+.list-view.app-selection-list .list-cell:blocked {
+    -fx-opacity: 0.6;
+    -fx-cursor: default;
+}
+
+.list-view.app-selection-list .ikonli-font-icon {
+    -fx-icon-size: 15;
+    -fx-icon-color: -ds-outline;
+}
+
+.list-view.app-selection-list .list-cell:chosen .ikonli-font-icon {
+    -fx-icon-color: -ds-primary;
+}
+
+/* Katalogdialog (CatalogDialogLayout) */
+.app-catalog > .app-dialog-content {
+    -fx-padding: 0;
+    -fx-spacing: 0;
+}
+
+.app-catalog-filters {
+    -fx-background-color: -ds-surface-container-low;
+    -fx-border-color: -ds-outline-variant;
+    -fx-border-width: 0 0 1 0;
+    -fx-padding: 12 24 12 24;
+    -fx-spacing: 8;
+}
+
+.app-catalog-list {
+    -fx-background-color: -ds-surface;
+    -fx-border-color: -ds-outline-variant;
+    -fx-border-width: 0 1 0 0;
+    -fx-padding: 12;
+}
+
+.app-catalog-detail {
+    -fx-background-color: -ds-surface-container-low;
+    -fx-padding: 16;
+    -fx-spacing: 16;
+}
+
+.app-catalog-detail > .app-card {
+    -fx-background-color: -ds-surface-container;
+}
+
+.app-catalog-detail-content {
+    -fx-spacing: 12;
+}
+
+/* ══ Seiten ══════════════════════════════════════════════════════════════════ */
 
 .root-pane {
     -fx-background-color: -cr-bg;
@@ -490,7 +1124,7 @@
 }
 
 .text-field {
-    -fx-background-color: -cr-raised;
+    -fx-background-color: -ds-surface-container-lowest;
     -fx-text-fill: -cr-text;
     -fx-prompt-text-fill: -cr-faint;
     -fx-border-color: -cr-border-strong;
@@ -504,7 +1138,7 @@
 }
 
 .combo-box {
-    -fx-background-color: -cr-raised;
+    -fx-background-color: -ds-surface-container-lowest;
     -fx-border-color: -cr-border-strong;
     -fx-border-radius: 6;
     -fx-background-radius: 6;
@@ -536,7 +1170,7 @@
 /* ── Spinner ─────────────────────────────────────────── */
 
 .spinner {
-    -fx-background-color: -cr-raised;
+    -fx-background-color: -ds-surface-container-lowest;
     -fx-border-color: -cr-border-strong;
     -fx-border-radius: 6;
     -fx-background-radius: 6;
@@ -1082,7 +1716,7 @@
 /* ── TextArea ────────────────────────────────────────── */
 
 .text-area {
-    -fx-background-color: -cr-raised;
+    -fx-background-color: -ds-surface-container-lowest;
     -fx-text-fill: -cr-text;
     -fx-prompt-text-fill: -cr-faint;
     -fx-border-color: -cr-border-strong;
@@ -1091,7 +1725,13 @@
 }
 
 .text-area .content {
-    -fx-background-color: -cr-raised;
+    -fx-background-color: -ds-surface-container-lowest;
+    -fx-background-radius: 5;
+}
+
+.text-area > .scroll-pane,
+.text-area > .scroll-pane > .viewport {
+    -fx-background-color: transparent;
 }
 
 .text-area .text {
@@ -1139,7 +1779,7 @@
 }
 
 .check-box .box {
-    -fx-background-color: -cr-raised;
+    -fx-background-color: -ds-surface-container-lowest;
     -fx-border-color: -cr-border-strong;
     -fx-border-radius: 4;
     -fx-background-radius: 4;
@@ -1156,6 +1796,33 @@
 
 .check-box:hover .box {
     -fx-border-color: -cr-accent-border;
+}
+
+/* ── RadioButton ─────────────────────────────────────── */
+
+.radio-button {
+    -fx-text-fill: -cr-text-soft;
+}
+
+.radio-button .radio {
+    -fx-background-color: -ds-surface-container-lowest;
+    -fx-border-color: -cr-border-strong;
+    -fx-border-radius: 1em;
+    -fx-background-radius: 1em;
+}
+
+.radio-button:selected .radio {
+    -fx-background-color: -cr-accent-bg;
+    -fx-border-color: -cr-accent-border;
+}
+
+.radio-button:selected .dot {
+    -fx-background-color: -cr-accent;
+}
+
+.radio-button:hover .radio,
+.radio-button:focus-visible .radio {
+    -fx-border-color: -cr-accent;
 }
 
 /* ── ListView (Standalone, z.B. Qualitäten-Auswahl) ──── */

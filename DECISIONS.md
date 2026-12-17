@@ -88,7 +88,7 @@ Wirkungssummen liegen in `Implants` (Unterobjekt von `Character`), die Implantat
 **Warum:** Nutzerentscheidungen 2026-11-12 (Kapazität und Einzelkauf, dauerhafte Wirkungen, sperren statt warnen,
 Preise wie im C#, Kommlink mit Einbau); `docs/plaene/archiv/implantate_plan.md`.
 
-### ADR-049: UI-Rework: Seitenleiste, Status-Panel, Kartenstil (2026-11-12) — teilweise überholt durch ADR-065
+### ADR-049: UI-Rework: Seitenleiste, Status-Panel, Kartenstil (2026-11-12) — teilweise überholt durch ADR-065 und ADR-082
 Der Charakterbogen hat statt Tabs eine gruppierte Seitenleiste (Charakter, Magie & Resonanz, Ausrüstung, Netzwerk &
 Protokoll; die Ebene Straßenausrüstung entfällt), eine schmale Kopfzeile (Name, Metatyp, Ressourcen-BP, Abschließen)
 und eine Fußzeile `BP | Nuyen | Essenz` bei der Erschaffung bzw. `Karma | Nuyen | Essenz` in der Karriere. Die
@@ -954,3 +954,22 @@ In `CatalogSelectDialogController` mit deutschem Collator, „Alle“ oben; übe
 ### ADR-037: Fertigkeits-Sortierung als nicht gespeicherter UI-Zustand (2026-08) — überholt durch ADR-069
 ToggleButton-Paar statt ComboBox; der Modus wird nicht gespeichert.
 **Warum (r):** Reine Ansichtssache, kein Charakterzustand.
+
+### ADR-082: Komponentenbibliothek nach dem neuen Designsystem (2026-12-17)
+- **Bausteine statt Stilklassen:** Knöpfe, Texte, Karten, Stepper, Tabellen, Dialoge usw. sind eigene Klassen in
+  `view.component`. Aufrufer wählen die Bedeutung (`AppButton.danger(…)`, `Tone.WARNING`), nie Farbe oder Stilklasse.
+  Beta › „Komponenten“ zeigt alle in jedem Zustand und ist die Vorlage für neue Oberflächen.
+- **Farben:** Die Werte des Designsystems stehen als `-ds-…` in `.root`. Die alten Namen `-cr-…` zeigen darauf, damit
+  alle Seiten sofort die neuen Farben haben; sie entfallen mit der letzten umgestellten Seite. Ein eigenes Präfix,
+  weil `-cr-surface` die Karte meint, `surface` im neuen System aber den Hintergrund.
+- **Schriften:** JetBrains Mono für Zahlen kommt dazu. JavaFX kennt jeden Schnitt nur unter dem Familiennamen der Datei
+  und nimmt nur den ersten Namen einer Liste; „Chakra Petch“ zeigte deshalb bisher still die Systemschrift.
+- **Dialoge bleiben eigene Fenster** (kein Overlay wie in den Vorlagen), daher ohne eigenes Schließen-Kreuz. Bei
+  Löschen und Entfernen liegt Enter auf „Abbrechen“.
+- **Abweichungen von den Vorlagen:** Icons bleiben Font Awesome; der Stepper hat kein Tippfeld, weil jede Stufe einzeln
+  kosten kann; Leerwert „–“ und Tausenderpunkt folgen ADR-061. `DataGrid` nutzt `GridPane` statt `MigPane`, weil nur
+  dort ein Zeilenhintergrund unter den Zellen liegen kann.
+
+Überholt die Farb- und Schriftwerte aus ADR-049; Seitenleiste, Fußzeile und Status-Panel bleiben.
+**Warum:** Nutzerentscheidungen 2026-12-17. Bisher musste jede Stelle das Designsystem kennen, und kleine Abweichungen
+summierten sich.

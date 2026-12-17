@@ -159,6 +159,10 @@ Nur Ergänzungen zur Baseline (Abschnitt D):
 | Critter | `model.critter.CritterTemplate.statblock(...)`, Metatyp `CritterMetatype`, Merkmale `CritterTraits` (ADR-064) |
 | Vorlage im Dialog „Neu“ | `model.template.DocumentTemplate` + Eintrag in `Templates.available(...)` (ADR-063) |
 | Beta-Testfall | Fall in `GenerateSamples` ergänzen, dann `./gradlew generateSamples` (ADR-063) |
+| Knopf, Text, Karte, Etikett, Hinweis, Eingabe, Reiter, Tabelle | Bausteine in `view.component`, Übersicht in `.claude/designsystem.md` (ADR-082) |
+| Stepper in einer +/−-Zeile | `new Stepper().controls(kostenLabel)` an `IncrementWiring.wire(...)` geben |
+| Meldung, Rückfrage, Eingabe, Auswahl | `AppDialogs`, `ConfirmDialog`, `SelectionDialog` (`view.component.dialog`) |
+| Eigener Dialog | `DialogFrame` als Wurzel (Kataloge: `CatalogDialogLayout`), Fenster über `DialogStage` |
 | Zahlen in Anzeigetexten | `utils.Numbers` (`nuyen`, `integer`, `decimal`, `essence`, `signed`, `NO_VALUE`), nie `+ " ¥"` |
 
 ## 8. UI-Konventionen
@@ -166,17 +170,23 @@ Nur Ergänzungen zur Baseline (Abschnitt D):
 Ergänzungen zur Baseline (Abschnitt E). Designsystem (Farben, Schriften, CSS-Klassen, Dialoge):
 **`.claude/designsystem.md`** – vor neuer oder geänderter UI lesen.
 
+- **Neue und umgestellte Oberflächen nur aus Bausteinen** (`view.component`, ADR-082): keine eigenen Stilklassen oder
+  Farben beim Aufrufer. Fehlt ein Baustein oder eine Variante, dort ergänzen und auf der Musterseite
+  (`view.gallery`) zeigen. Noch nicht umgestellte Seiten behalten bis zu ihrem eigenen Plan die alten Klassen.
+
 - **Neue Tabs gegen das alte `*.Designer.cs`** (`frmCreate`/`frmCareer`) abgleichen (ADR-034): Controls, Gruppierung,
   Reihenfolge übernehmen, Pixelpositionen nicht; bewusst verbesserte Muster (getrennte Zeilentypen, +/−-Stepper mit
   `incrementProblem()`, BP/Karma inline) nicht zurückbauen.
 - **Grids:** `MigPane` mit inhaltsbasierten Spalten über `GridSupport` (`addRowCells`, `preventShrink`,
-  `withRightFiller`). Knöpfe nach Ort (ADR-071): in Leisten und Detailbereichen `iconTextButton()`, in
-  Tabellenzeilen nur Icon über `useIcon()`.
+  `withRightFiller`), in neuen Oberflächen `DataGrid`. Knöpfe nach Ort (ADR-071): in Leisten und Detailbereichen Icon
+  mit Text (`AppButton…withIcon`, alt `iconTextButton()`), in Tabellenzeilen nur Icon (`AppButton.icon`, alt
+  `useIcon()`).
 - **Gesperrt immer mit Grund (ADR-069):** gesperrter +-Knopf über `RowModel.incrementProblem()`; `IncrementWiring`
   setzt `:blocked` statt `setDisable`. Nicht wählbare Katalogeinträge bleiben anklickbar, nennen den Grund im Detail,
   „OK“ ist gesperrt. Ganze Tabs dürfen verschwinden, bis ihre Voraussetzung erfüllt ist (Magie, Technomancer).
-- **Hinweise** als ControlsFX-Notification (`Notifications.create()…showWarning()`, ADR-016); `Alert`/
-  `TextInputDialog` über `applyDialogStyle()`.
+- **Hinweise** als ControlsFX-Notification nur über `Notices` bzw. `TabServices.warn` (ADR-016); dauerhafte Hinweise im
+  Inhalt als `Banner`. Neue Rückfragen über `AppDialogs`; bestehende `Alert`/`TextInputDialog` über
+  `applyDialogStyle()`.
 - **Dropdowns mit Kategorien alphabetisch** (ADR-036), zentral in `CatalogSelectDialogController`.
 - **Modi immer mitdenken:** Erschaffung rechnet in BP (oder Karma bei Karma-Erschaffung, ADR-079), Karriere kostet
   Karma/Nuyen mit Bestätigung (`karmaChargeFailed()`); im Spielleiter-Modus kostenlos (ADR-060, ADR-070).
@@ -238,7 +248,8 @@ Ergänzungen zur Baseline (Abschnitt E). Designsystem (Farben, Schriften, CSS-Kl
 ### java-code-quality-reviewer
 
 - **Anzeige-Zahlen per Verkettung** statt `utils.Numbers`; Bindestrich „-“ als Minus statt „−“ (Designsystem).
-- **Hex-Farben** in CSS-Regeln, FXML oder `setStyle` statt `-cr-…`-Variablen.
+- **Hex-Farben** in CSS-Regeln, FXML oder `setStyle` statt Variablen; in neuen Regeln `-ds-…`, nicht `-cr-…`.
+- **Eigene Stilklasse oder `new Button`** in neuer Oberfläche, obwohl es einen Baustein gibt (ADR-082).
 - **Gesperrter Knopf ohne Grund** (`setDisable` statt `incrementProblem()`/`:blocked`, ADR-069).
 - **Tab ruft anderen Tab direkt auf** statt über `CharacterTabHost` (ADR-041).
 - **Katalog-Record ohne `Sourced`** oder Katalogeintrag ohne `<source>`.
