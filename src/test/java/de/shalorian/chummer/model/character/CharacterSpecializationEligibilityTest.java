@@ -1,5 +1,7 @@
 package de.shalorian.chummer.model.character;
 
+import de.shalorian.chummer.model.character.attribute.AttributeType;
+import de.shalorian.chummer.model.character.creation.CreationMethod;
 import de.shalorian.chummer.model.character.metatype.MetatypeDataLoader;
 import de.shalorian.chummer.model.character.skill.KnowledgeSkill;
 import de.shalorian.chummer.model.character.skill.KnowledgeSkillCategory;
@@ -125,5 +127,120 @@ class CharacterSpecializationEligibilityTest {
         c.setCreated(true);
 
         assertTrue(c.canSpecializeKnowledgeSkill(skill));
+    }
+
+    /** Grund genau dann, wenn Regel oder Kosten die Spezialisierung verhindern (ADR-069, ADR-084). */
+    private static void assertProblemMatchesChecks(Character c, Skill s) {
+        boolean allowed = c.canSpecializeSkill(s) && c.canAffordSkillSpecialization(s.getSpecialization());
+        assertEquals(allowed, c.getSkillSpecializationProblem(s) == null, s.getName());
+    }
+
+    @Test
+    void problemIsGivenExactlyWhenActiveSkillIsBlocked() {
+        Character c = mensch("Test");
+        c.raiseGroup("Nahkampf");
+        skill(c, "Projektilwaffen").setRating(1);
+        c.getSkills().forEach(s -> assertProblemMatchesChecks(c, s));
+        c.finalizeCreation(4);
+        c.getSkills().forEach(s -> assertProblemMatchesChecks(c, s));
+        c.setGmMode(true);
+        c.getSkills().forEach(s -> assertProblemMatchesChecks(c, s));
+    }
+
+    @Test
+    void problemNamesTheReasonForActiveSkills() {
+        Character c = mensch("Test");
+        c.raiseGroup("Nahkampf");
+        Skill bogen = skill(c, "Projektilwaffen");
+        assertEquals("Erst ab Wert 1 möglich", c.getSkillSpecializationProblem(bogen));
+        assertTrue(String.valueOf(c.getSkillSpecializationProblem(skill(c, "Klingenwaffen"))).contains("Nahkampf"));
+        assertTrue(String.valueOf(c.getSkillSpecializationProblem(skill(c, "Exotisches Fahrzeug"))).contains("S. 148"));
+        bogen.setRating(1);
+        assertNull(c.getSkillSpecializationProblem(bogen));
+    }
+
+    @Test
+    void problemNamesMissingKarmaInCareerMode() {
+        Character c = mensch("Test");
+        Skill bogen = skill(c, "Projektilwaffen");
+        bogen.setRating(1);
+        c.finalizeCreation(4);
+        assertEquals(0, c.getKarmaTotal());
+        assertEquals("Nicht genug Karma (2 nötig, 0 vorhanden)", c.getSkillSpecializationProblem(bogen));
+    }
+
+    @Test
+    void problemNamesTheReasonForKnowledgeSkills() {
+        Character c = mensch("Test");
+        c.setNativeLanguage("Deutsch");
+        c.addKnowledgeSkill("Magietheorie", KnowledgeSkillCategory.ACADEMIC);
+        KnowledgeSkill theorie = c.getKnowledgeSkills().stream()
+                .filter(k -> k.getName().equals("Magietheorie")).findFirst().orElseThrow();
+        assertEquals("Erst ab Wert 1 möglich", c.getKnowledgeSkillSpecializationProblem(theorie));
+        theorie.setRating(1);
+        assertNull(c.getKnowledgeSkillSpecializationProblem(theorie));
+        KnowledgeSkill native1 = c.getNativeLanguage();
+        assertNotNull(native1);
+        assertNotNull(c.getKnowledgeSkillSpecializationProblem(native1));
+    }
+
+    private static KnowledgeSkill knowledge(Character c, String name, int rating) {
+        c.addKnowledgeSkill(name, KnowledgeSkillCategory.ACADEMIC);
+        KnowledgeSkill added = c.getKnowledgeSkills().stream()
+                .filter(k -> k.getName().equals(name)).findFirst().orElseThrow();
+        added.setRating(rating);
+        return added;
+    }
+
+    private static void spendAllCreationPoints(Character c) {
+        for (AttributeType type : AttributeType.values()) {
+            c.getAttribute(type).setValue(6);
+        }
+        assertTrue(c.getRemainingCreationPoints() <= 0);
+    }
+
+    @Test
+    void problemNamesMissingCreationPoints() {
+        for (CreationMethod method : CreationMethod.values()) {
+            Character c = new Character("Test", MetatypeDataLoader.find("Mensch"), method, 750);
+            Skill bogen = skill(c, "Projektilwaffen");
+            bogen.setRating(1);
+            spendAllCreationPoints(c);
+            assertTrue(String.valueOf(c.getSkillSpecializationProblem(bogen)).contains(method.getUnit()), method.name());
+            bogen.setSpecialization("Bögen");
+            assertNull(c.getSkillSpecializationProblem(bogen)); // Umbenennen kostet bei der Erschaffung nichts
+        }
+    }
+
+    @Test
+    void problemNamesKnowledgePoolLimit() {
+        Character c = mensch("Test"); // INT 1, LOG 1: 6 freie Punkte, höchstens 12
+        KnowledgeSkill erste = knowledge(c, "Geschichte", 6);
+        assertNull(c.getKnowledgeSkillSpecializationProblem(erste));
+        knowledge(c, "Biologie", 6);
+        assertTrue(String.valueOf(c.getKnowledgeSkillSpecializationProblem(erste)).contains("S. 109"));
+    }
+
+    @Test
+    void problemIsGivenExactlyWhenKnowledgeSkillIsBlocked() {
+        for (int second = 0; second <= 6; second++) {
+            Character c = mensch("Test");
+            c.setNativeLanguage("Deutsch");
+            knowledge(c, "Geschichte", 6);
+            knowledge(c, "Biologie", second);
+            assertKnowledgeProblemMatchesChecks(c);
+            c.finalizeCreation(4);
+            assertKnowledgeProblemMatchesChecks(c);
+            c.setGmMode(true);
+            assertKnowledgeProblemMatchesChecks(c);
+        }
+    }
+
+    private static void assertKnowledgeProblemMatchesChecks(Character c) {
+        for (KnowledgeSkill k : c.getKnowledgeSkills()) {
+            boolean allowed = c.canSpecializeKnowledgeSkill(k)
+                    && c.canAffordKnowledgeSkillSpecialization(k.getSpecialization());
+            assertEquals(allowed, c.getKnowledgeSkillSpecializationProblem(k) == null, k.getName());
+        }
     }
 }

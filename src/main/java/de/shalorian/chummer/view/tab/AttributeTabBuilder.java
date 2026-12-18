@@ -15,7 +15,6 @@ import de.shalorian.chummer.view.component.Banner;
 import de.shalorian.chummer.view.component.Card;
 import de.shalorian.chummer.view.component.DataGrid;
 import de.shalorian.chummer.view.component.GridColumn;
-import de.shalorian.chummer.view.component.Stepper;
 import de.shalorian.chummer.view.component.Tone;
 import de.shalorian.chummer.view.grid.RowModel;
 import java.util.ArrayList;
@@ -118,7 +117,8 @@ public final class AttributeTabBuilder {
     refreshAugmented.run();
     AppText cost = AppText.numberSmall("");
     return new AttributeRow(new VBox(AppText.body(type.getDisplayName()), AppText.small(type.getAbbreviation())),
-        wiredStepper(ch, primaryModel(ch, type, attr), cost), augmented, range, cost);
+        wiring.stepper(refreshers, primaryModel(ch, type, attr), ch, LogCategory.ATTRIBUTE, cost),
+        augmented, range, cost);
   }
 
   /** Verstärkter Wert im Akzent, verringerter (Behinderung durch Panzerung) neutral, sonst {@link Numbers#NO_VALUE}. */
@@ -133,15 +133,6 @@ public final class AttributeTabBuilder {
       none.setTooltip(new Tooltip(note));
     }
     return augmented == natural ? none : badge;
-  }
-
-  private @NonNull Stepper wiredStepper(@NonNull Character ch, @NonNull RowModel model, @NonNull AppText cost) {
-    Stepper stepper = new Stepper();
-    wiring.wire(refreshers, stepper.controls(cost), ch.isCreated(), model, ch, LogCategory.ATTRIBUTE);
-    Runnable refreshActive = () -> stepper.setActive(model.value() > model.min());
-    refreshers.add(refreshActive);
-    refreshActive.run();
-    return stepper;
   }
 
   /**
@@ -180,7 +171,8 @@ public final class AttributeTabBuilder {
     VBox name = new VBox(AppText.body(type.getDisplayName()),
         AppText.small("%s · Bereich %d / %d".formatted(type.getAbbreviation(), attr.getLowerBound(), displayMax)));
     HBox.setHgrow(name, Priority.ALWAYS);
-    HBox row = new HBox(12, name, wiredStepper(ch, specialModel(ch, attr, reducedByEssence), cost));
+    HBox row = new HBox(12, name, wiring.stepper(refreshers,
+        specialModel(ch, attr, reducedByEssence), ch, LogCategory.ATTRIBUTE, cost));
     if (wiring.isCostColumnShown()) {
       cost.setMinWidth(Region.USE_PREF_SIZE);
       row.getChildren().add(1, cost);

@@ -15,7 +15,7 @@
         </columnConstraints>
         <Label text="Fertigkeit:" styleClass="field-label"
                GridPane.columnIndex="0" GridPane.rowIndex="0"/>
-        <Label fx:id="baseLabel" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+        <ComboBox fx:id="baseBox" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
         <Label fx:id="targetCaption" text="Waffe:" styleClass="field-label"
                GridPane.columnIndex="0" GridPane.rowIndex="1"/>
         <ComboBox fx:id="targetBox" editable="true" maxWidth="Infinity"

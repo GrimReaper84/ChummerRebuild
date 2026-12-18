@@ -73,7 +73,7 @@ class CharacterSpecializationGroupDecoupleTest {
         Skill klingen = skill(c, "Klingenwaffen");
 
         assertFalse(c.canSpecializeSkill(klingen));
-        // Kein setSkillSpecialization-Aufruf hier — die UI verdrahtet den Button ohnehin nur,
-        // wenn canSpecializeSkill() true liefert (siehe SkillTabBuilder.addSkillRow()).
+        // Kein setSkillSpecialization-Aufruf hier — die UI sperrt den Knopf,
+        // solange getSkillSpecializationProblem() einen Grund nennt (siehe SkillRows).
     }
 }

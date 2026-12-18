@@ -3,6 +3,7 @@ package de.shalorian.chummer.view.component;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import javafx.css.PseudoClass;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -46,10 +47,14 @@ public class DataGrid<T> extends VBox {
   private final @NonNull HBox toolbar = new HBox();
   private final @NonNull SearchField search = new SearchField();
   private final @NonNull AppText count = AppText.small("");
-  private final @NonNull AppText noMatch = AppText.small("Kein Eintrag passt zur Suche.");
+  private final @NonNull AppText noMatch = AppText.small("Kein Eintrag passt zu Suche und Filter.");
   /** Knoten je Zeile, in der Reihenfolge von {@link #rows}. */
   private final @NonNull List<List<Node>> rowNodes = new ArrayList<>();
   private final @NonNull List<T> rows = new ArrayList<>();
+  private @NonNull List<GridSection<T>> sections = List.of();
+  /** Knoten je Zwischenüberschrift, in der Reihenfolge von {@link #sections}; leer ohne Überschrift. */
+  private final @NonNull List<List<Node>> titleNodes = new ArrayList<>();
+  private @NonNull Predicate<T> filter = _ -> true;
   private @Nullable Function<T, String> searchText;
   private @Nullable EmptyState emptyState;
 
@@ -73,7 +78,7 @@ public class DataGrid<T> extends VBox {
     HBox.setHgrow(gap, Priority.ALWAYS);
     toolbar.getChildren().addAll(search, gap, count);
     noMatch.getStyleClass().add("app-grid-no-match");
-    search.textProperty().addListener((_, _, _) -> applySearch());
+    search.textProperty().addListener((_, _, _) -> applyFilter());
     show(List.of());
   }
 
@@ -81,22 +86,38 @@ public class DataGrid<T> extends VBox {
   public @NonNull DataGrid<T> searchable(@NonNull String prompt, @NonNull Function<T, String> text) {
     searchText = text;
     search.setPromptText(prompt);
-    show(List.copyOf(rows));
+    showSections(sections);
     return this;
   }
 
   /** Was ohne Zeilen statt der Tabelle erscheint. */
   public @NonNull DataGrid<T> withEmptyState(@NonNull EmptyState state) {
     emptyState = state;
-    show(List.copyOf(rows));
+    showSections(sections);
     return this;
   }
 
-  /** Ersetzt alle Zeilen; eine eingegebene Suche bleibt. */
+  /**
+   * Blendet Zeilen zusätzlich zur Suche aus, z.B. für einen Schalter außerhalb der Tabelle. Die Regel gilt auch für
+   * später gezeigte Zeilen. Ändert sich, wovon sie abhängt, muss der Aufrufer sie erneut setzen.
+   */
+  public void setFilter(@NonNull Predicate<T> newFilter) {
+    filter = newFilter;
+    applyFilter();
+  }
+
+  /** Ersetzt alle Zeilen; Suche und Filter bleiben. */
   public final void show(@NonNull List<T> newRows) {
+    showSections(List.of(new GridSection<>("", newRows)));
+  }
+
+  /** Wie {@link #show}, mit Zwischenüberschriften; eine Überschrift ohne sichtbare Zeile verschwindet. */
+  public final void showSections(@NonNull List<GridSection<T>> newSections) {
+    sections = List.copyOf(newSections);
     rows.clear();
-    rows.addAll(newRows);
+    sections.forEach(section -> rows.addAll(section.rows()));
     rowNodes.clear();
+    titleNodes.clear();
     grid.getChildren().clear();
     getChildren().clear();
     if (rows.isEmpty() && emptyState != null) {
@@ -104,14 +125,18 @@ public class DataGrid<T> extends VBox {
       return;
     }
     addHeader();
-    for (int i = 0; i < rows.size(); i++) {
-      rowNodes.add(addRow(rows.get(i), i + 1));
+    int gridRow = 1;
+    for (GridSection<T> section : sections) {
+      titleNodes.add(section.title().isEmpty() ? List.of() : addTitle(section.title(), gridRow++));
+      for (T row : section.rows()) {
+        rowNodes.add(addRow(row, gridRow++));
+      }
     }
     if (searchText != null) {
       getChildren().add(toolbar);
     }
     getChildren().addAll(grid, noMatch);
-    applySearch();
+    applyFilter();
   }
 
   private void addHeader() {
@@ -119,9 +144,19 @@ public class DataGrid<T> extends VBox {
     for (int i = 0; i < columns.size(); i++) {
       GridColumn<T> column = columns.get(i);
       if (!column.header().isEmpty()) {
-        addCell(AppText.overline(column.header()), column, i, 0);
+        AppText header = AppText.overline(column.header());
+        header.setMinWidth(Region.USE_PREF_SIZE);
+        addCell(header, column, i, 0);
       }
     }
+  }
+
+  private @NonNull List<Node> addTitle(@NonNull String title, int index) {
+    Region background = addBackground("app-grid-section", index);
+    HBox cell = new HBox(AppText.overline(title));
+    cell.getStyleClass().add("app-grid-cell");
+    grid.add(cell, 0, index, columns.size(), 1);
+    return List.of(background, cell);
   }
 
   private @NonNull List<Node> addRow(@NonNull T row, int index) {
@@ -163,19 +198,36 @@ public class DataGrid<T> extends VBox {
     return cell;
   }
 
-  private void applySearch() {
+  private void applyFilter() {
+    if (rowNodes.isEmpty()) {
+      return;
+    }
     int visible = 0;
-    for (int i = 0; i < rowNodes.size(); i++) {
-      boolean matches = searchText == null || SearchText.matches(searchText.apply(rows.get(i)), search.getText());
-      for (Node node : rowNodes.get(i)) {
-        node.setVisible(matches);
-        node.setManaged(matches);
+    int index = 0;
+    for (int i = 0; i < sections.size(); i++) {
+      int visibleBefore = visible;
+      for (T row : sections.get(i).rows()) {
+        boolean matches = matches(row);
+        showNodes(rowNodes.get(index++), matches);
+        visible += matches ? 1 : 0;
       }
-      visible += matches ? 1 : 0;
+      showNodes(titleNodes.get(i), visible > visibleBefore);
     }
     count.setText("%d von %d".formatted(visible, rows.size()));
     boolean nothingFound = visible == 0 && !rows.isEmpty();
     noMatch.setVisible(nothingFound);
     noMatch.setManaged(nothingFound);
+  }
+
+  private boolean matches(@NonNull T row) {
+    return filter.test(row)
+        && (searchText == null || SearchText.matches(searchText.apply(row), search.getText()));
+  }
+
+  private static void showNodes(@NonNull List<Node> nodes, boolean shown) {
+    for (Node node : nodes) {
+      node.setVisible(shown);
+      node.setManaged(shown);
+    }
   }
 }

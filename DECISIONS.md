@@ -451,7 +451,7 @@ Dateien: Anteil 0.
 **Warum:** Beta-Befunde Lauf 3 und Nutzerentscheidungen 2026-11-23/24 (E1–E9). Das C#-Original erlaubt das Aufrüsten
 faktisch über RK-Gruppen (nur das stärkste Gasventil zählt). `docs/plaene/archiv/beta_lauf3_befunde_plan.md`.
 
-### ADR-072: Fertigkeiten-Tab vertikal geteilt, Fertigkeitsgruppen klappbar (2026-11-28)
+### ADR-072: Fertigkeiten-Tab vertikal geteilt, Fertigkeitsgruppen klappbar (2026-11-28) — Teilung und Umsetzung des Klappens überholt durch ADR-084
 - **Teilung:** links Sortierung und aktive Fertigkeiten, rechts Wissensfertigkeiten über die volle Höhe (vorher fest
   220 px unten). Beide Spalten stehen linksbündig in Inhaltsbreite, freier Raum erst rechts daneben
   (`view.grid.ContentWidthColumns`). Reicht die Breite nicht, teilen sie 2/3 zu 1/3, keine Spalte bekommt mehr als
@@ -978,3 +978,16 @@ summierten sich.
 Die vier Attributproben (GRW S. 166/167) stehen als Karte neben den Sonderattributen und nicht mehr im Status. Sie folgen
 weiter Schaden, Schild, Implantaten und Gaben. Überholt ADR-065 in diesem Punkt; sie stehen weiterhin nur an einer Stelle.
 **Warum:** Nutzerentscheidung 2026-12-17 beim Umbau der Seite: Beim Steigern sieht man sofort, wie sich die Proben ändern.
+
+### ADR-084: Seite „Fertigkeiten“ mit zwei Subtabs, Suche und „Nur gelernte“ (2026-12-17)
+- **Subtabs:** „Aktive Fertigkeiten & Gruppen“ und „Wissensfertigkeiten & Sprachen“ über die volle Breite statt zweier
+  Spalten nebeneinander. Überholt ADR-072 in diesem Punkt; `ContentWidthColumns` entfällt.
+- **Tabelle:** ein `DataGrid` mit Zwischenüberschriften, Attribut und Kategorie klein unter dem Namen, weil eigene Spalten
+  bei kleinster Fensterbreite nicht passen. Gruppen bleiben klappbar und gemerkt; Zuklappen, Suche und Schalter blenden
+  Zeilen über einen gemeinsamen Filter aus (`SkillRowFilter`). Solange gesucht wird, zählt das Zuklappen nicht.
+- **„Nur gelernte“:** bei der Erschaffung zunächst aus, in der Karriere an; eine Umstellung merkt sich das Programm je
+  Modus für alle Charaktere. Eine auf 0 gesenkte Zeile bleibt stehen, bis der Filter neu gilt.
+- **Gesperrt mit Grund:** Mitglieder gekoppelter Gruppen zeigen Schloss und Wert, der Grund steht im Tooltip; auch der Knopf
+  der Spezialisierung nennt seinen Grund (Ergänzung zu ADR-069).
+
+**Warum:** Nutzerentscheidungen 2026-12-17: Nebeneinander war für beide Listen zu wenig Platz.

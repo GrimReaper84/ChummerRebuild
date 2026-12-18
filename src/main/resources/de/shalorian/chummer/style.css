@@ -595,6 +595,17 @@
     -fx-text-fill: -ds-error;
 }
 
+/* Gesperrter Wert (LockedValue) */
+.app-locked-value {
+    -fx-spacing: 8;
+    -fx-padding: 4 8 4 8;
+}
+
+.app-locked-value .ikonli-font-icon {
+    -fx-icon-size: 11;
+    -fx-icon-color: -ds-outline;
+}
+
 /* Feld mit Beschriftung (FormField) */
 .app-form-field {
     -fx-spacing: 4;
@@ -790,6 +801,12 @@
 
 .app-grid-row:row-hover {
     -fx-background-color: -ds-surface-container-high;
+}
+
+.app-grid-section {
+    -fx-background-color: -ds-surface-container;
+    -fx-border-color: -ds-outline-variant-soft;
+    -fx-border-width: 0 0 1 0;
 }
 
 .app-grid-cell {
@@ -1558,64 +1575,6 @@
 .attr-bp {
     -fx-font-size: 12px;
     -fx-text-fill: -ds-on-surface-variant;
-}
-
-/* ── Skill-Gruppen-Header ───────────────────────────── */
-
-.skill-group-header {
-    -fx-font-size: 12px;
-    -fx-font-family: "Inter SemiBold";
-    -fx-text-fill: -ds-on-surface-variant;
-    -fx-padding: 8 0 2 0;
-}
-
-.skill-group-header-coupled {
-    -fx-font-size: 12px;
-    -fx-font-family: "Inter SemiBold";
-    -fx-text-fill: -ds-on-surface;
-    -fx-padding: 8 0 2 0;
-}
-
-.attr-name-coupled {
-    -fx-font-size: 13px;
-    -fx-text-fill: -ds-on-surface-variant;
-    -fx-padding: 0 0 0 10;
-}
-
-/* Klapp-Knopf vor dem Namen einer Fertigkeitsgruppe (ADR-072): nur das Pfeil-Icon, ohne Knopffläche. Innenabstand
-   oben/unten wie .skill-group-header, damit Pfeil und Name auf einer Höhe stehen. */
-.btn-collapse {
-    -fx-background-color: transparent;
-    -fx-border-color: transparent;
-    -fx-text-fill: -ds-on-surface-variant;
-    -fx-padding: 8 4 2 0;
-    -fx-cursor: hand;
-}
-
-.btn-collapse .ikonli-font-icon {
-    -fx-icon-size: 12;
-}
-
-.btn-collapse:hover {
-    -fx-background-color: transparent;
-    -fx-text-fill: -ds-on-surface;
-}
-
-.btn-decouple {
-    -fx-background-color: -ds-surface-container-high;
-    -fx-text-fill: -ds-on-surface-variant;
-    -fx-border-color: -ds-outline-variant;
-    -fx-border-radius: 6;
-    -fx-background-radius: 6;
-    -fx-font-size: 11px;
-    -fx-padding: 1 7 1 7;
-    -fx-cursor: hand;
-}
-
-.btn-decouple:hover {
-    -fx-background-color: -ds-surface-container-highest;
-    -fx-text-fill: -ds-error;
-    -fx-border-color: -ds-error;
 }
 
 /* ── Charakter abschließen ───────────────────────────── */

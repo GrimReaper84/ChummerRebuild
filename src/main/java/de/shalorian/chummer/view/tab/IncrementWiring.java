@@ -3,6 +3,7 @@ package de.shalorian.chummer.view.tab;
 import de.shalorian.chummer.model.character.Character;
 import de.shalorian.chummer.model.character.LogCategory;
 import de.shalorian.chummer.utils.Numbers;
+import de.shalorian.chummer.view.component.Stepper;
 import de.shalorian.chummer.view.grid.RowControls;
 import de.shalorian.chummer.view.grid.RowModel;
 import java.util.List;
@@ -56,9 +57,8 @@ public final class IncrementWiring {
 
   /**
    * Verdrahtet eine +/−-Zeile (Refresh-Runnable, Klick-Handler, BP- bzw. Karma-Kostenprüfung inkl. Bestätigungsdialog im Karrieremodus) für
-   * {@code AttributeTabBuilder.wiredStepper}, {@code SkillTabBuilder.addGroupHeaderRow} und
-   * {@code SkillTabBuilder.addSkillRow} einheitlich. {@code minus} wird im Karrieremodus nur unsichtbar; den Platz
-   * gibt {@code hidemode 3} des umgebenden {@code MigPane} bzw. der {@code Stepper} selbst frei.
+   * {@link #stepper} und die Zeilen mit {@link RowControls#create()} einheitlich. {@code minus} wird im
+   * Karrieremodus nur unsichtbar; den Platz gibt {@code hidemode 3} des umgebenden {@code MigPane} bzw. der {@code Stepper} selbst frei.
    */
   public void wire(@NonNull List<Runnable> refresherList,
       @NonNull RowControls controls, boolean career, @NonNull RowModel model,
@@ -71,6 +71,21 @@ public final class IncrementWiring {
     } else {
       wireCreationIncrementable(refresherList, controls, model, character);
     }
+  }
+
+  /**
+   * Neuer {@link Stepper}, verdrahtet wie mit {@link #wire}; über dem Mindestwert hervorgehoben.
+   *
+   * @param cost Anzeige der Kosten in einer eigenen Spalte
+   */
+  public @NonNull Stepper stepper(@NonNull List<Runnable> refresherList, @NonNull RowModel model,
+      @NonNull Character character, @NonNull LogCategory category, @NonNull Label cost) {
+    Stepper stepper = new Stepper();
+    wire(refresherList, stepper.controls(cost), character.isCreated(), model, character, category);
+    Runnable refreshActive = () -> stepper.setActive(model.value() > model.min());
+    refresherList.add(refreshActive);
+    refreshActive.run();
+    return stepper;
   }
 
   private void wireCareerIncrementable(@NonNull List<Runnable> refresherList,
@@ -213,17 +228,6 @@ public final class IncrementWiring {
       }
     });
     refresh.run();
-  }
-
-  /**
-   * Sperrt eine Zeile dauerhaft mit {@code reason}, z.B. eine Fertigkeit einer noch gekoppelten Gruppe: + ist gesperrt
-   * mit Tooltip und zeigt beim Klick den Grund, − bleibt deaktiviert. Den Wert setzt der Aufrufer.
-   */
-  public void wireLocked(@NonNull RowControls controls, @NonNull String reason) {
-    applyCostColumn(controls);
-    controls.minus().setDisable(true);
-    block(controls.plus(), reason);
-    controls.plus().setOnAction(_ -> warnIfBlocked(reason));
   }
 
   private static @NonNull String maxText(@NonNull RowModel model) {

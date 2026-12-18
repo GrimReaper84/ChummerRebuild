@@ -8,6 +8,8 @@ import de.shalorian.chummer.view.component.Card;
 import de.shalorian.chummer.view.component.DataGrid;
 import de.shalorian.chummer.view.component.EmptyState;
 import de.shalorian.chummer.view.component.GridColumn;
+import de.shalorian.chummer.view.component.GridSection;
+import de.shalorian.chummer.view.component.LockedValue;
 import de.shalorian.chummer.view.component.SegmentedControl;
 import de.shalorian.chummer.view.component.StatTile;
 import de.shalorian.chummer.view.component.Stepper;
@@ -38,11 +40,18 @@ final class StructureSamples {
             Card.flat("Zwei"), Card.flat("Drei"), Card.flat("Vier"))),
         GallerySupport.section("Berechnete Werte", new AdaptiveGrid(145, 4, statTile("Selbstbeherrschung", "WIL + CHA", 8),
             statTile("Heben und Tragen", "STR + KON", 12))),
+        GallerySupport.section("Gesperrter Wert", lockedValue()),
         GallerySupport.section("Reiter innerhalb einer Seite", subTabs()),
         GallerySupport.section("Tabelle", grid()),
         GallerySupport.section("Tabelle ohne Einträge", new DataGrid<>(columns())
             .withEmptyState(new EmptyState("Noch keine Fertigkeiten", "Gesteigerte Fertigkeiten erscheinen hier.",
                 AppButton.add("Fertigkeit hinzufügen", GallerySupport::nothing)))));
+  }
+
+  private static @NonNull Node lockedValue() {
+    LockedValue value = new LockedValue("Teil der Gruppe Schusswaffen: erst auskoppeln");
+    value.show(Numbers.integer(3));
+    return value;
   }
 
   private static @NonNull Node statTile(@NonNull String label, @NonNull String origin, int value) {
@@ -66,8 +75,10 @@ final class StructureSamples {
 
   private static @NonNull Node grid() {
     DataGrid<SampleSkill> grid = new DataGrid<>(columns()).searchable("Fertigkeit suchen…", SampleSkill::name);
-    grid.show(List.of(new SampleSkill("Spruchzauberei", "MAG", 5, 10), new SampleSkill("Akrobatik", "GES", 0, 2),
-        new SampleSkill("Gebräuche", "CHA", 2, 6)));
+    grid.showSections(List.of(
+        new GridSection<>("Magie", List.of(new SampleSkill("Spruchzauberei", "MAG", 5, 10))),
+        new GridSection<>("Sozial", List.of(new SampleSkill("Führung", "CHA", 0, 2),
+            new SampleSkill("Gebräuche", "CHA", 2, 6)))));
     return grid;
   }
 

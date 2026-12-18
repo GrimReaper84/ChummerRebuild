@@ -121,9 +121,8 @@ public final class TechnomancerTabBuilder {
   }
 
   /**
-   * Baut das Komplexe-Formen-Grid inkl. Kopfzeile (Zeile 0) — Spaltenlayout analog
-   * {@code SkillTabBuilder.buildSkillGrid()}, aber ohne Spezialisierungs-Spalten (Komplexe Formen kennen keine
-   * Spezialisierung).
+   * Baut das Komplexe-Formen-Grid inkl. Kopfzeile (Zeile 0) — ohne Spalten für Spezialisierungen, weil Komplexe Formen
+   * keine kennen.
    */
   private @NonNull MigPane buildComplexFormGrid() {
     MigPane grid = new MigPane(MIGPANE_HIDEMODE_3,

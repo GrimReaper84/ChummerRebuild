@@ -45,7 +45,7 @@ Package überschaubar bleibt:
   Status-Panel (`SlidePanel`, `FloatingButtonPosition`), Fußzeile (`FooterText`)
 - `view.tab`: ein Builder je Bereich des Charakterbogens (Rüstung: `ArmorTabBuilder`), dazu
   `StatusOverviewBuilder`/`StatusHints` (`AttributeTabBuilder`, `SkillTabBuilder` mit
-  `KnowledgeSkillSection`, `QualityTabBuilder`, `ContactTabBuilder`, `BiographyTabBuilder`, `MagicTabBuilder`,
+  `ActiveSkillSection` und `KnowledgeSkillSection`, `QualityTabBuilder`, `ContactTabBuilder`, `BiographyTabBuilder`, `MagicTabBuilder`,
   `TechnomancerTabBuilder`, `CyberwareTabBuilder`, `StreetGearTabBuilder`, `WeaponTabBuilder`, `GearTabBuilder`,
   `VehicleTabBuilder`, `LogTabBuilder`), ihre Anzeigewerte (`WeaponDetails`, `GearDetails`, `VehicleDetails`) und die
   gemeinsamen Bausteine `CharacterTabHost`, `TabServices`, `IncrementWiring`

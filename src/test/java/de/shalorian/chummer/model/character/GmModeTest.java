@@ -115,7 +115,7 @@ class GmModeTest {
     Skill whip = c.addExoticSkill(ExoticSkills.MELEE, "Monofilamentpeitsche");
     Skill spellcasting = skill(c, "Spruchzauberei");
     c.setCreated(true);
-    assertEquals("Im Karrieremodus wird nur gesteigert.", c.getExoticSkillRemovalProblem(whip));
+    assertEquals("Im Karrieremodus wird nur gesteigert", c.getExoticSkillRemovalProblem(whip));
     assertFalse(c.canRaiseSkill(spellcasting)); // Mundaner
     c.setGmMode(true);
     assertNull(c.getExoticSkillRemovalProblem(whip));

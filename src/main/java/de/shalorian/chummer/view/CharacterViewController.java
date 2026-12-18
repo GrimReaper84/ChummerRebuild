@@ -57,10 +57,9 @@ import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextInputDialog;
-import javafx.scene.control.ToggleButton;
-import javafx.scene.control.ToggleGroup;
 import javafx.scene.control.Tooltip;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
@@ -89,7 +88,7 @@ public class CharacterViewController implements CharacterTabHost {
   @FXML
   private ScrollPane skillsScroll;
   @FXML
-  private ScrollPane knowledgeScroll;
+  private FlowPane skillToolbar;
   @FXML
   private VBox skillsContainer;
   @FXML
@@ -183,12 +182,6 @@ public class CharacterViewController implements CharacterTabHost {
   private VBox vehicleContainer;
   @FXML
   private VBox knowledgeSkillsContainer;
-  @FXML
-  private ToggleGroup skillSortToggleGroup;
-  @FXML
-  private ToggleButton sortByCategoryBtn;
-  @FXML
-  private ToggleButton sortByAlphabetBtn;
   private @Nullable Character character;
   private @NonNull Consumer<Character> onCharacterReplaced = _ -> { };
   private final @NonNull TabServices services =
@@ -235,8 +228,8 @@ public class CharacterViewController implements CharacterTabHost {
   @FXML
   public void initialize() {
     attributeTab = new AttributeTabBuilder(attributeGridHost, wiring, this);
-    skillTab = new SkillTabBuilder(skillsScroll, knowledgeScroll, skillsContainer, knowledgeSkillsContainer,
-        skillSortToggleGroup, sortByAlphabetBtn, sortByCategoryBtn, this, wiring);
+    skillTab = new SkillTabBuilder(skillToolbar, skillsScroll, skillsContainer, knowledgeSkillsContainer, this,
+        wiring);
     qualityTab = new QualityTabBuilder(qualitiesContainer, this);
     contactTab = new ContactTabBuilder(contactsContainer, this, wiring);
     cheatSheetTab = new CheatSheetTabBuilder(cheatSheetContainer);

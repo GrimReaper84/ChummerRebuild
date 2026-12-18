@@ -11,13 +11,13 @@ import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Dialog „Exotische Fertigkeit hinzufügen“: Die Grundfertigkeit steht fest, das Ziel (Waffe bzw. Fahrzeug) kommt aus
- * den Vorschlägen oder als Freitext (GRW S. 148, 155). Die Prüfung macht {@link Character#getExoticSkillProblem}.
+ * Dialog „Exotische Fertigkeit hinzufügen“: Zur gewählten Art kommt das Ziel (Waffe bzw. Fahrzeug) aus den
+ * Vorschlägen oder als Freitext (GRW S. 148, 155). Die Prüfung macht {@link Character#getExoticSkillProblem}.
  */
 public class ExoticSkillAddDialogController {
 
   @FXML
-  private Label baseLabel;
+  private ComboBox<String> baseBox;
   @FXML
   private Label targetCaption;
   @FXML
@@ -29,11 +29,11 @@ public class ExoticSkillAddDialogController {
 
   private @Nullable Stage stage;
   private @Nullable Character character;
-  private @NonNull String base = "";
   private @Nullable ExoticSkillAddResult result;
 
   @FXML
   public void initialize() {
+    baseBox.valueProperty().addListener((_, _, base) -> showBase(base));
     targetBox.getEditor().textProperty().addListener((_, _, _) -> errorLabel.setText(""));
   }
 
@@ -41,13 +41,17 @@ public class ExoticSkillAddDialogController {
     this.stage = stage;
   }
 
-  /** Charakter und Grundfertigkeit; füllt Vorschläge und Hinweis. */
-  public void setup(@NonNull Character character, @NonNull String base) {
+  public void setup(@NonNull Character character) {
     this.character = character;
-    this.base = base;
-    baseLabel.setText(base);
+    baseBox.getItems().setAll(ExoticSkills.RANGED, ExoticSkills.MELEE, ExoticSkills.VEHICLE);
+    baseBox.getSelectionModel().selectFirst();
+  }
+
+  /** Füllt Vorschläge und Hinweis zur gewählten Art. */
+  private void showBase(@NonNull String base) {
     boolean vehicle = ExoticSkills.VEHICLE.equals(base);
     targetCaption.setText(vehicle ? "Fahrzeug:" : "Waffe:");
+    targetBox.getEditor().clear();
     targetBox.getItems().setAll(ExoticSkills.targetSuggestions(base));
     hintLabel.setText(vehicle
         ? "Je exotischem Fahrzeug eine eigene Fertigkeit, z.B. Jetpack oder Unterwasserschlitten (GRW S. 155)."
@@ -60,6 +64,7 @@ public class ExoticSkillAddDialogController {
     if (character == null) {
       return;
     }
+    String base = baseBox.getValue();
     String problem = character.getExoticSkillProblem(base, target);
     if (problem != null) {
       errorLabel.setText(problem);

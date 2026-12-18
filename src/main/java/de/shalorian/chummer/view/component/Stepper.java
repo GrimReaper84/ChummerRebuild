@@ -37,6 +37,8 @@ public class Stepper extends HBox {
   public Stepper() {
     getStyleClass().add("app-stepper");
     setAlignment(Pos.CENTER_LEFT);
+    // sonst zieht eine hohe Tabellenzeile den Rahmen in die Länge
+    setFillHeight(false);
     setMaxWidth(Region.USE_PREF_SIZE);
     value.getStyleClass().add("app-stepper-value");
     error.setWrapText(false);

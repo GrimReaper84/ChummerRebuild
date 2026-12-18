@@ -119,6 +119,7 @@ public class Character {
   public static final int MAX_GROUP_RATING_AT_CREATION = 4;
   /** Grund für die 6/5-Regel der Erschaffung (aktive und Wissensfertigkeiten). */
   private static final String SIX_FIVE_RULE = "Bei der Erschaffung eine Fertigkeit auf 6 oder zwei auf 5 (GRW S. 108)";
+  private static final String KNOWLEDGE_POOL_LIMIT = "Höchstens doppelt so viele Wissenspunkte wie frei (GRW S. 109)";
   private static final int KNOWLEDGE_SKILL_BP_PER_OVERFLOW_POINT = 2;
   private static final int ACTIVE_SKILL_SPECIALIZATION_BP = 2;
   private static final int MIN_RATING_FOR_SPECIALIZATION = 1;
@@ -875,7 +876,7 @@ public class Character {
       return "Keine Exotik-Instanz: " + skill.getName();
     }
     if (created && !gmMode) {
-      return "Im Karrieremodus wird nur gesteigert.";
+      return "Im Karrieremodus wird nur gesteigert";
     }
     return getSelectedQualities().stream()
         .filter(q -> q.choice().equals(skill.getName()))
@@ -1076,6 +1077,45 @@ public class Character {
   public boolean canSpecializeSkill(@NonNull Skill skill) {
     return !skill.isExotic() && skill.getRating() >= MIN_RATING_FOR_SPECIALIZATION
         && (created || !isCoupledGroupMember(skill));
+  }
+
+  /**
+   * Grund, warum die Spezialisierung dieser aktiven Fertigkeit gerade nicht gesetzt werden kann, sonst {@code null}
+   * (ADR-069): die Regeln aus {@link #canSpecializeSkill}, danach die Kosten aus {@link #canAffordSkillSpecialization}.
+   */
+  public @Nullable String getSkillSpecializationProblem(@NonNull Skill skill) {
+    if (skill.isExotic()) {
+      return "Exotische Fertigkeiten haben keine Spezialisierung (GRW S. 148)";
+    }
+    if (skill.getRating() < MIN_RATING_FOR_SPECIALIZATION) {
+      return "Erst ab Wert %d möglich".formatted(MIN_RATING_FOR_SPECIALIZATION);
+    }
+    if (!canSpecializeSkill(skill)) {
+      return "Teil der Gruppe %s: bei der Erschaffung keine Spezialisierung".formatted(skill.getGroupName());
+    }
+    return canAffordSkillSpecialization(skill.getSpecialization()) ? null
+        : specializationCostProblem(getActiveSkillSpecializationBpCost());
+  }
+
+  /** Wie {@link #getSkillSpecializationProblem} für Wissensfertigkeiten. */
+  public @Nullable String getKnowledgeSkillSpecializationProblem(@NonNull KnowledgeSkill skill) {
+    if (skill.isNativeLanguage()) {
+      return "Muttersprachen haben keine Spezialisierung";
+    }
+    if (skill.getRating() < MIN_RATING_FOR_SPECIALIZATION) {
+      return "Erst ab Wert %d möglich".formatted(MIN_RATING_FOR_SPECIALIZATION);
+    }
+    if (!canSpecializeKnowledgeSkill(skill)) {
+      return KNOWLEDGE_POOL_LIMIT;
+    }
+    return canAffordKnowledgeSkillSpecialization(skill.getSpecialization()) ? null
+        : specializationCostProblem(getKnowledgeSkillSpecializationBP());
+  }
+
+  private @Nullable String specializationCostProblem(int bpCost) {
+    return created
+        ? "Nicht genug Karma (%d nötig, %d vorhanden)".formatted(getSpecializationKarmaCost(), getKarmaTotal())
+        : getCreationShortfallProblem(creationCost(bpCost, KarmaCreationCosts.SPECIALIZATION));
   }
 
   /**
@@ -2462,7 +2502,7 @@ public class Character {
     int contribution = isKnowledgeSkillCostDoubled(skill.getCategory()) ? 2 : 1;
     // die Verdopplungsgrenze gehört zum Wissenspool des GRW; die Karma-Erschaffung kennt sie nicht (RK S. 45)
     if (!isKarmaCreation() && getKnowledgeSkillPointsUsed() + contribution > getKnowledgeSkillPointPool() * 2) {
-      return "Höchstens doppelt so viele Wissenspunkte wie frei (GRW S. 109)";
+      return KNOWLEDGE_POOL_LIMIT;
     }
     if (newValue <= 4) {
       return null;

@@ -79,7 +79,7 @@
 | Exotische Fertigkeiten (je Waffe bzw. Fahrzeug) | ✅ | 2026-11-15 (ADR-059): Instanz je Ziel, ohne Spezialisierung, Waffenpool nutzt die passende Instanz (S. 148, 155, 365) |
 | Kampf-Aktionsfertigkeiten nach GRW                               | ✅      | **Korrigiert 2026-09-28** (GRW S. 147/148, am Bild geprüft): Gruppen Nahkampf (Klingenwaffen, Knüppel, Waffenloser Kampf) und Feuerwaffen (Gewehre, Pistolen, Schnellfeuerwaffen), dazu Ausweichen (REA), Exotische Fern-/Nahkampfwaffe, Projektilwaffen, Schwere Waffen, Wurfwaffen. Entfernt: Klingen, Automatikwaffen, Langwaffen, Schrotflinten (keine GRW-Fertigkeit), Bogenschießen, Gruppe "Schusswaffen". "Sprengstoff" → technische Fertigkeit "Sprengstoffe" (GRW S. 154). Alte Speicherdateien: Werte umbenannter Fertigkeiten werden beim Laden übersprungen |
 | Übrige Fertigkeitsbereiche nach GRW (Körperlich, Sozial, Technisch, Fahrzeug, Resonanz) | ✅ | **Korrigiert 2026-10-09** (GRW S. 146–154, Tabellen und Kategorien am Bild geprüft): `skills.xml` enthält jetzt exakt die 73 Aktionsfertigkeiten der GRW-Tabelle "Fertigkeiten und damit verbundene Attribute" mit den 13 GRW-Gruppen (Athletik, Beschwören, Biotech, Cracken, Einfluss, Elektronik, Feuerwaffen, Heimlichkeit, Hexerei, Mechanik, Nahkampf, Natur, Tasken). Fahrzeugfertigkeiten ohne Gruppe (GRW: "Fertigkeitsgruppe: Keine"; alte Gruppe "Pilotieren" entfernt), Geschütze GES statt LOG. Neue Kategorie Resonanz (Gruppe Tasken, nur Technomancer, GRW S. 151). Abgesichert durch `SkillDataLoaderTest.matchesGrwSkillTableExactly`. Alte Speicherdateien: Werte umbenannter Fertigkeiten werden beim Laden übersprungen |
-| Tab-Layout: vertikale Teilung zu den Wissensfertigkeiten, klappbare Fertigkeitsgruppen | ✅ | 2026-11-28 (ADR-072): beide Spalten in Inhaltsbreite, zu schmal 2/3 zu 1/3; zugeklappte Gruppen global gemerkt, Alphabet-Ansicht untereinander; Kostenspalte aller +/−-Zeilen in den Einstellungen ausblendbar |
+| Seitenlayout: zwei Subtabs, Suche, „Nur gelernte“, klappbare Fertigkeitsgruppen | ✅ | 2026-12-17 (ADR-084, vorher ADR-072): aktive Fertigkeiten und Wissensfertigkeiten je über die volle Breite; zugeklappte Gruppen global gemerkt, Alphabet-Ansicht untereinander; Kostenspalte aller +/−-Zeilen in den Einstellungen ausblendbar |
 | Fertigkeitsfilter (QoL)                                          | ❌      | Idee 2026-11-28, später; Erkenntnisse unter „QoL-Ideen“ am Ende der Roadmap |
 
 ---
@@ -373,7 +373,7 @@
 | Beta-Menü und Durchklick-Checkliste                                   | ✅      | 2026-11-19 (ADR-063): nur mit `./gradlew run`; Testfälle über `./gradlew generateSamples`; `docs/beta_checkliste.md` |
 | Gratis-Käufe in der Karriere                                         | ✅      | 2026-11-24 (ADR-071): Haken im Kaufdialog (Karma und Nuyen), Eintrag mit 0 im Protokoll |
 | Komponentenbibliothek und Basisdialoge nach dem neuen Designsystem   | ✅      | 2026-12-17 (ADR-082): `view.component`, Musterseite unter Beta › „Komponenten“; neue Farben und Schriften gelten überall |
-| Rahmen, Seiten und Dialoge auf die Bausteine umstellen               | ⚠️      | 2026-12-17 (ADR-082): schrittweise mit eigenen Plänen; umgestellt: Biografie, Attribute. Fertigkeiten bekommen zwei Subtabs |
+| Rahmen, Seiten und Dialoge auf die Bausteine umstellen               | ⚠️      | 2026-12-17 (ADR-082): schrittweise mit eigenen Plänen; umgestellt: Biografie, Attribute, Fertigkeiten |
 
 ---
 
@@ -503,7 +503,8 @@ Direktdruck, Verlaufsdiagramm für Karma und Nuyen, weitere Sprachen der Oberfl�
 
 **QoL-Ideen (2026-11-28):**
 
-- **Fertigkeitsfilter im Fertigkeiten-Tab** (Vorbild C#: `cboSkillFilter`, `frmCreate.cs` Aufbau ab Z. 1088, Logik
+- **Fertigkeitsfilter im Fertigkeiten-Tab**, Rest: „nur gelernte“ und die Suche gibt es seit ADR-084, offen sind „nur mit
+  Pool“ und weitere Kriterien (Vorbild C#: `cboSkillFilter`, `frmCreate.cs` Aufbau ab Z. 1088, Logik
   ab Z. 14468, gleich in `frmCareer.cs`): ein Auswahlfeld, das nur die aktiven Fertigkeiten filtert (Gruppenliste und
   Wissensfertigkeiten bleiben), in Erschaffung und Karriere; C# merkt sich die Wahl nicht. Kriterien dort: alle ·
   eigener Wert > 0 · Gesamtwert > 0 (Würfelpool inkl. Improvisieren mit Attribut − 1, bei uns
