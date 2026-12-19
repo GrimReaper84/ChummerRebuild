@@ -991,3 +991,16 @@ weiter Schaden, Schild, Implantaten und Gaben. Überholt ADR-065 in diesem Punkt
   der Spezialisierung nennt seinen Grund (Ergänzung zu ADR-069).
 
 **Warum:** Nutzerentscheidungen 2026-12-17: Nebeneinander war für beide Listen zu wenig Platz.
+
+### ADR-085: Seite „Gaben & Handicaps“ mit Beschreibung je Eintrag (2026-12-19)
+- **Karten statt Listen:** je eine Karte „Gaben“ und „Handicaps“ mit Tabelle (Name, Kosten, Entfernen). Seite und
+  Kurzbeschreibung stehen klein unter dem Namen statt in eigener Spalte wie in der Vorlage, weil diese im schmalen Fenster
+  zu hohe Zeilen ergäbe. Angeborene Gaben tragen das Etikett „Metatyp“, die abgeleitete Zeile Feind „Kontakte“.
+- **Grenze im Kartenkopf:** nur bei der Erschaffung „n von 35 BP“ bzw. „n von 70 Karma“, darüber mit „Grenze
+  überschritten“; keine Summen im Seitenkopf.
+- **Nicht entfernbar heißt gesperrter Knopf mit Grund** (ADR-069) statt eines Schlosses ohne Knopf: angeboren, Feind,
+  metagenetisch in der Karriere.
+- **Seitenangaben nach Regelwerk:** `Sourced.pageReference` schreibt „GRW S. n“ bzw. „RK S. n“; vorher nannten Seite und
+  Auswahldialog auch RK-Gaben „GRW S.“.
+
+**Warum:** Nutzerentscheidungen 2026-12-18, `docs/plaene/archiv/gaben_handicaps_seite_plan.md`.

@@ -373,7 +373,7 @@
 | Beta-Menü und Durchklick-Checkliste                                   | ✅      | 2026-11-19 (ADR-063): nur mit `./gradlew run`; Testfälle über `./gradlew generateSamples`; `docs/beta_checkliste.md` |
 | Gratis-Käufe in der Karriere                                         | ✅      | 2026-11-24 (ADR-071): Haken im Kaufdialog (Karma und Nuyen), Eintrag mit 0 im Protokoll |
 | Komponentenbibliothek und Basisdialoge nach dem neuen Designsystem   | ✅      | 2026-12-17 (ADR-082): `view.component`, Musterseite unter Beta › „Komponenten“; neue Farben und Schriften gelten überall |
-| Rahmen, Seiten und Dialoge auf die Bausteine umstellen               | ⚠️      | 2026-12-17 (ADR-082): schrittweise mit eigenen Plänen; umgestellt: Biografie, Attribute, Fertigkeiten |
+| Rahmen, Seiten und Dialoge auf die Bausteine umstellen               | ⚠️      | 2026-12-17 (ADR-082): schrittweise mit eigenen Plänen; umgestellt: Biografie, Attribute, Fertigkeiten, Gaben & Handicaps |
 
 ---
 

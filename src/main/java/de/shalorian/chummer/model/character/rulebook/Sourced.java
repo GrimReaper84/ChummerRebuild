@@ -9,4 +9,22 @@ import org.jspecify.annotations.NonNull;
 public interface Sourced {
 
   @NonNull String source();
+
+  /**
+   * Seitenangabe für die Anzeige, mit den Buchkürzeln der übrigen Texte: „GRW S. 118“ für das Grundregelwerk, „RK S. 110“
+   * für das Runner-Kompendium, sonst das Kürzel aus {@code books.xml}.
+   *
+   * @return leer, wenn {@code page} keine Seite ist (0 oder kleiner)
+   */
+  default @NonNull String pageReference(int page) {
+    if (page <= 0) {
+      return "";
+    }
+    String book = switch (source()) {
+      case "", "SR4" -> "GRW";
+      case "RC" -> "RK";
+      default -> source();
+    };
+    return book + " S. " + page;
+  }
 }

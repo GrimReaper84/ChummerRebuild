@@ -112,7 +112,7 @@ public class QualitySelectDialogController
 
   @Override
   protected @NonNull String details(@NonNull QualityData q, @NonNull String choice) {
-    String text = (q.page() > 0 ? "GRW S. %d. ".formatted(q.page()) : "") + q.note();
+    String text = (q.page() > 0 ? q.pageReference(q.page()) + ". " : "") + q.note();
     MentorData mentor = q.selection() == QualitySelection.MENTOR ? MentorDataLoader.findByChoice(choice) : null;
     return mentor == null ? text : text + "\n" + mentor.name() + " (S. " + mentor.page() + "): "
         + mentor.describe(choice);

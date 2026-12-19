@@ -3389,8 +3389,7 @@ public class Character {
       return null;
     }
     QualityData data = QualityDataLoader.findByName(gift);
-    return data == null ? "Aus der Gabe " + gift : "Aus der Gabe %s (%s S. %d)".formatted(gift,
-        RUNNER_COMPENDIUM.equals(data.source()) ? "RK" : "GRW", data.page());
+    return data == null ? "Aus der Gabe " + gift : "Aus der Gabe %s (%s)".formatted(gift, data.pageReference(data.page()));
   }
 
   /**

@@ -1488,12 +1488,6 @@
     -fx-text-fill: -ds-on-surface;
 }
 
-.quality-metatype {
-    -fx-font-size: 13px;
-    -fx-text-fill: -ds-on-surface-variant;
-    -fx-font-style: italic;
-}
-
 .attr-abbr {
     -fx-font-size: 12px;
     -fx-text-fill: -ds-on-surface-variant;
