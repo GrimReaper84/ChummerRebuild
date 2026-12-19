@@ -186,6 +186,8 @@ public class DataGrid<T> extends VBox {
     }
     HBox cell = new HBox(content);
     cell.getStyleClass().add("app-grid-cell");
+    // sonst steht ein einzeiliger Name oben, während Stepper und Knöpfe der Zeile mittig stehen
+    cell.setFillHeight(false);
     cell.setAlignment(switch (column.alignment()) {
       case LEFT -> Pos.CENTER_LEFT;
       case CENTER -> Pos.CENTER;

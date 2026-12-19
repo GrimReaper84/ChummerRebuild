@@ -14,6 +14,7 @@ public enum CharacterSection {
   ATTRIBUTES("Attribute", SectionGroup.CHARACTER),
   SKILLS("Fertigkeiten", SectionGroup.CHARACTER),
   QUALITIES("Gaben & Handicaps", SectionGroup.CHARACTER),
+  CONTACTS("Kontakte & Ruf", SectionGroup.CHARACTER),
   CHEAT_SHEET("Cheat-Sheet", SectionGroup.CHARACTER),
   MAGIC("Magie", SectionGroup.MAGIC_RESONANCE),
   ADEPT("Adeptenkräfte", SectionGroup.MAGIC_RESONANCE),
@@ -26,8 +27,7 @@ public enum CharacterSection {
   WEAPONS("Waffen", SectionGroup.EQUIPMENT),
   GEAR("Ausrüstung", SectionGroup.EQUIPMENT),
   VEHICLES("Fahrzeuge & Drohnen", SectionGroup.EQUIPMENT),
-  CONTACTS("Kontakte", SectionGroup.NETWORK),
-  LOG("Protokoll", SectionGroup.NETWORK);
+  LOG("Protokoll", SectionGroup.HISTORY);
 
   /** Bereich, der beim Öffnen gewählt ist und auf den ausgewichen wird, wenn der gewählte wegfällt. */
   public static final CharacterSection DEFAULT = ATTRIBUTES;

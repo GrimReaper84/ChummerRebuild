@@ -60,7 +60,7 @@ final class QualityCard extends Card {
     refresh();
   }
 
-  /** Zieht Grenze und Zeilen nach, z.B. die Kosten des Feinds, wenn sich Feinde unter Kontakte ändern. */
+  /** Zieht Grenze und Zeilen nach, z.B. die Kosten des Feinds, wenn sich Feinde unter Kontakte & Ruf ändern. */
   void refresh() {
     setSubtitle(limitText());
     grid.show(entries());
@@ -98,14 +98,14 @@ final class QualityCard extends Card {
   }
 
   /**
-   * Abgeleitete Zeile Feind (RK S. 110): Ihr Wert ergibt sich aus den Feinden unter Kontakte und wird dort geändert,
+   * Abgeleitete Zeile Feind (RK S. 110): Ihr Wert ergibt sich aus den Feinden unter Kontakte &amp; Ruf und wird dort geändert,
    * deshalb ist Entfernen gesperrt.
    */
   private @NonNull QualityEntry enemyEntry() {
     String rule = "Je Feind Connection plus Feindschaftsstufe, zusammen höchstens %s; +1 Schlechter Ruf je Feind"
         .formatted(character.qualityPointsText(Character.MAX_ENEMY_BONUS));
     return new QualityEntry("Feind", "Kontakte", describe("RK S. 110", rule),
-        character.qualityPointsText(character.getEnemyBonus()), null, "Ergibt sich aus den Feinden unter Kontakte");
+        character.qualityPointsText(character.getEnemyBonus()), null, "Ergibt sich aus den Feinden unter Kontakte & Ruf");
   }
 
   private static @NonNull String describe(@NonNull String page, @NonNull String note) {

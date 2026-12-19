@@ -2,6 +2,7 @@ package de.shalorian.chummer.model.character.reputation;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -95,5 +96,18 @@ class ReputationTest {
     assertEquals(0, c.getNotoriety().value());
     assertFalse(c.canBurnStreetCred());
     assertThrows(IllegalStateException.class, c::burnStreetCred);
+  }
+
+  @Test
+  void burnProblemNamesTheReason() {
+    Character c = character();
+    karma(c, 10); // Straßenruf 1
+    c.getReputation().setNotorietyBonus(1);
+    assertEquals("Mindestens 2 Straßenruf nötig (GRW S. 308)", c.getStreetCredBurnProblem());
+    karma(c, 10); // Straßenruf 2
+    assertNull(c.getStreetCredBurnProblem());
+    c.getReputation().setNotorietyBonus(0);
+    assertEquals("Kein Schlechter Ruf zum Abbauen (GRW S. 308)", c.getStreetCredBurnProblem());
+    assertFalse(c.canBurnStreetCred());
   }
 }

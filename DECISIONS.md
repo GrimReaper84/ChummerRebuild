@@ -558,7 +558,7 @@ erweiterbar. Nutzerentscheidungen 2026-11-29, `docs/plaene/archiv/rk_paket2_meta
 **Warum:** Paket 3 des Runner-Kompendiums. Nutzerentscheidungen 2026-11-29,
 `docs/plaene/archiv/rk_paket3_wechselbaelger_drakes_plan.md`.
 
-### ADR-076: Gruppen- und virtuelle Connections, Feinde (2026-11-29)
+### ADR-076: Gruppen- und virtuelle Connections, Feinde (2026-11-29, teilweise ersetzt durch ADR-086)
 - **Art und Modifikatoren (RK S. 132, 137):** `Contact` hat eine Art (`ContactKind`: Person, Gruppe, virtuell).
   Gruppen haben die vier Modifikatoren aus `GroupModifier` (Mitglieder, Einfluss, Magie, Matrix), virtuelle nur
   Mitglieder und Matrix und dazu eine Netzwerkart (nur Angabe). Die BP rechnen nach der modifizierten Stufe
@@ -1004,3 +1004,21 @@ weiter Schaden, Schild, Implantaten und Gaben. Überholt ADR-065 in diesem Punkt
   Auswahldialog auch RK-Gaben „GRW S.“.
 
 **Warum:** Nutzerentscheidungen 2026-12-18, `docs/plaene/archiv/gaben_handicaps_seite_plan.md`.
+
+### ADR-086: Seite „Kontakte & Ruf“, Art und Modifikatoren im Dialog (2026-12-20)
+- **Seitenleiste:** „Kontakte & Ruf“ statt „Kontakte“, damit der Ruf zu finden ist, und in der Gruppe „Charakter“
+  nach „Gaben & Handicaps“ (Nutzerwunsch). Die letzte Gruppe heißt nur noch „Verlauf“ (Protokoll).
+- **Drei Karten:** Kontakte und Feinde als Tabellen mit Steppern, Ruf mit Herleitung und den Punkten der Spielleitung.
+  Unter dem Namen steht „Kosten: n BP“, die Gesamtkosten des Kontakts statt der Kosten des nächsten Schritts; in der
+  Karriere fehlt die Zeile, weil Connections dort nichts kosten. Feinde zeigen dort „Bonus: n BP“. Keine eigene
+  Spalte, weil sonst lange Namen bei 800 px Fensterbreite mitten im Wort brachen (Nutzerentscheidung).
+- **Art und Modifikatoren im Dialog „Kontakt bearbeiten“** (Ergänzung zu ADR-076): in der Zeile nur als Text unter dem
+  Namen, samt modifizierter Stufe; der Stepper zeigt die Grundstufe. So bleibt dem Namen im schmalen Fenster Platz. Der
+  eigene Modifikatoren-Dialog entfällt. Der Dialog passt seine Höhe beim Wechsel der Art an, damit die Knöpfe
+  sichtbar bleiben. Herkunft aus einer Gabe steht ebenfalls als Text unter dem Namen.
+- **Feinde in der Karriere ohne Spielleiter-Modus** (ersetzt die Sperre aus ADR-076): Die Spielenden tragen Feinde
+  ehrlich selbst ein; die Grenze von 35 BP Handicaps gilt nur bei der Erschaffung, die von 14 für die Connection immer.
+- **Opfern gesperrt mit Grund** statt ausgegraut (ADR-069), über `Character.getStreetCredBurnProblem`.
+- **Tabellenzellen vertikal mittig:** Einzeilige Namen stehen auf Höhe der Stepper und Knöpfe (`DataGrid`).
+
+**Warum:** Nutzerentscheidung 2026-12-20, `docs/plaene/archiv/kontakte_seite_plan.md`.

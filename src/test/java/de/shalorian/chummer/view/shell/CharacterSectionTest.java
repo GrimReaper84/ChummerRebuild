@@ -15,7 +15,8 @@ class CharacterSectionTest {
 
   @Test
   void characterGroupStartsWithStatus() {
-    assertEquals(List.of("Status", "Biografie", "Attribute", "Fertigkeiten", "Gaben & Handicaps", "Cheat-Sheet"),
+    assertEquals(List.of("Status", "Biografie", "Attribute", "Fertigkeiten", "Gaben & Handicaps", "Kontakte & Ruf",
+        "Cheat-Sheet"),
         titles(SectionGroup.CHARACTER));
   }
 
@@ -24,7 +25,7 @@ class CharacterSectionTest {
     assertEquals(List.of("Magie", "Adeptenkräfte", "Technomancer", "Initiation"), titles(SectionGroup.MAGIC_RESONANCE));
     assertEquals(List.of("Cyber- & Bioware", "Lebensstil", "Rüstung", "Waffen", "Ausrüstung", "Fahrzeuge & Drohnen"),
         titles(SectionGroup.EQUIPMENT));
-    assertEquals(List.of("Kontakte", "Protokoll"), titles(SectionGroup.NETWORK));
+    assertEquals(List.of("Protokoll"), titles(SectionGroup.HISTORY));
   }
 
   @Test

@@ -303,7 +303,7 @@
 | Karma/Nuyen-Log mit Datum                                             | ✅      |                                                               |
 | Undo für Log-Einträge                                                 | ✅      | 2026-11-15 (ADR-058): letzter Schritt, beliebig oft, über den gemerkten Stand vor der Buchung; nur in der laufenden Sitzung |
 | Expense-Typen (z.B. ImproveAttribute, AddQuality …)                   | ✅      | 2026-11-15 (ADR-058): zehn Arten (`LogCategory`, auch „Kontakt“) als Spalte „Art“, gespeichert; alte Einträge „Manuell“ |
-| Ruf: Straßenruf, Schlechter Ruf, Prominenz | ✅ | 2026-11-15 (ADR-059): im Tab Kontakte, Spielleiter-Punkte und Opfern im Karrieremodus (S. 308/309) |
+| Ruf: Straßenruf, Schlechter Ruf, Prominenz | ✅ | 2026-11-15 (ADR-059): auf der Seite „Kontakte & Ruf“ (ADR-086), Spielleiter-Punkte und Opfern im Karrieremodus (S. 308/309) |
 | Adept, Zauberer, Magieradept, Technomancer nicht nachträglich wählbar (S. 313) | ✅ | 2026-11-15 (ADR-059); per Regel-Einstellung „Spätes Erwachen“ aufhebbar (ADR-061) |
 
 ---
@@ -373,7 +373,7 @@
 | Beta-Menü und Durchklick-Checkliste                                   | ✅      | 2026-11-19 (ADR-063): nur mit `./gradlew run`; Testfälle über `./gradlew generateSamples`; `docs/beta_checkliste.md` |
 | Gratis-Käufe in der Karriere                                         | ✅      | 2026-11-24 (ADR-071): Haken im Kaufdialog (Karma und Nuyen), Eintrag mit 0 im Protokoll |
 | Komponentenbibliothek und Basisdialoge nach dem neuen Designsystem   | ✅      | 2026-12-17 (ADR-082): `view.component`, Musterseite unter Beta › „Komponenten“; neue Farben und Schriften gelten überall |
-| Rahmen, Seiten und Dialoge auf die Bausteine umstellen               | ⚠️      | 2026-12-17 (ADR-082): schrittweise mit eigenen Plänen; umgestellt: Biografie, Attribute, Fertigkeiten, Gaben & Handicaps |
+| Rahmen, Seiten und Dialoge auf die Bausteine umstellen               | ⚠️      | 2026-12-17 (ADR-082): schrittweise mit eigenen Plänen; umgestellt: Biografie, Attribute, Fertigkeiten, Gaben & Handicaps, Kontakte & Ruf |
 
 ---
 

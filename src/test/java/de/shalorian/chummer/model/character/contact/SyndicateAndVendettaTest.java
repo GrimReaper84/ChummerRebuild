@@ -41,6 +41,7 @@ class SyndicateAndVendettaTest {
     assertEquals(8, syndicate.getModifiedConnection());
     assertEquals(4, syndicate.getLoyalty());
     assertEquals(before, c.getContactCreationCost());
+    assertEquals(0, c.getContactCreationCost(syndicate));
     assertEquals("Aus der Gabe Mafiasoldat (RK S. 106)", c.getContactLockReason(syndicate));
 
     CharacterQuality soldier = c.getSelectedQualities().getFirst();

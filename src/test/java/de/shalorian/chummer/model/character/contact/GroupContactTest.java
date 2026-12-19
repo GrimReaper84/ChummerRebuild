@@ -105,6 +105,8 @@ class GroupContactTest {
     assertEquals("Connection mit Modifikatoren höchstens 14 (RK S. 132)", c.getEnemyModifierProblem(enemy, 4));
     assertNull(c.getEnemyModifierProblem(enemy, 2));
     c.setCreated(true);
-    assertEquals("Feinde in der Karriere nur im Spielleiter-Modus", c.getEnemyModifierProblem(enemy, 1));
+    // in der Karriere frei (ADR-086), die Grenze von 14 gilt weiter
+    assertNull(c.getEnemyModifierProblem(enemy, 1));
+    assertEquals("Connection mit Modifikatoren höchstens 14 (RK S. 132)", c.getEnemyModifierProblem(enemy, 4));
   }
 }

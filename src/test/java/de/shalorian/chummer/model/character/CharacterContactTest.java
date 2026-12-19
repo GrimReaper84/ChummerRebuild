@@ -1,5 +1,6 @@
 package de.shalorian.chummer.model.character;
 
+import de.shalorian.chummer.model.character.creation.CreationMethod;
 import de.shalorian.chummer.model.character.metatype.MetatypeDataLoader;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
@@ -112,5 +113,37 @@ class CharacterContactTest {
         contact.setLoyalty(6);
 
         assertEquals(karmaBefore, c.getKarmaTotal());
+    }
+
+    @Test
+    void costOfOneContactInBothCreationMethods() {
+        Character bp = mensch("Test");
+        bp.addContact("Sam", null);
+        Contact sam = bp.getContacts().getFirst();
+        sam.setConnection(3);
+        sam.setLoyalty(2);
+        assertEquals(5, bp.getContactCreationCost(sam)); // GRW S. 112: 1 BP je Punkt
+
+        Character karma = new Character("Test", MetatypeDataLoader.find("Mensch"), CreationMethod.KARMA, 750);
+        karma.addContact("Sam", null);
+        Contact other = karma.getContacts().getFirst();
+        other.setConnection(3);
+        other.setLoyalty(2);
+        assertEquals(10, karma.getContactCreationCost(other)); // RK S. 46: 2 Karma je Punkt
+    }
+
+    @Test
+    void costOfOneContactRespectsGmShareAndSumMatches() {
+        Character c = mensch("Test");
+        c.addContact("Sam", null);
+        c.addContact("Johnson", null);
+        Contact sam = c.getContacts().getFirst();
+        sam.setConnection(4);
+        sam.setGmFreeBp(3);
+        Contact johnson = c.getContacts().get(1);
+        johnson.setGmFreeBp(9);
+        assertEquals(2, c.getContactCreationCost(sam));
+        assertEquals(0, c.getContactCreationCost(johnson)); // nie negativ
+        assertEquals(c.getContactCreationCost(sam) + c.getContactCreationCost(johnson), c.getContactCreationCost());
     }
 }

@@ -3447,15 +3447,12 @@ public class Character {
 
   /**
    * Warum Feinde nicht so geändert werden dürfen, dass ihr Bonus um {@code extra} steigt (neuer Feind: 2), oder
-   * {@code null}: in der Karriere nur im Spielleiter-Modus (Handicaps baut die Spielleitung ab), bei der Erschaffung
-   * höchstens 35 GP aus Handicaps (GRW S. 118). Mit {@code extra} 0 prüft das nur den Modus.
+   * {@code null}: bei der Erschaffung höchstens 35 GP aus Handicaps (GRW S. 118). In der Karriere trägt die Spielerin
+   * bzw. der Spieler Feinde frei ein, ohne Spielleiter-Modus (Nutzerentscheidung, ADR-086); die Grenze gilt dort nicht.
    */
   public @Nullable String getEnemyChangeProblem(int extra) {
-    if (gmMode) {
+    if (gmMode || created) {
       return null;
-    }
-    if (created) {
-      return "Feinde in der Karriere nur im Spielleiter-Modus";
     }
     int added = Math.min(MAX_ENEMY_BONUS, enemyBonusSum(extra)) - getEnemyBonus();
     return added > 0 && getNegativeQualityBP() + added > MAX_NEGATIVE_QUALITY_BP
@@ -3956,10 +3953,17 @@ public class Character {
    * × 2 Karma (RK S. 46), ohne Freibetrag. Im Karrieremodus bleiben Connections kostenlos änderbar (GRW).
    */
   public int getContactCreationCost() {
-    return contacts.stream()
-        .filter(c -> c.getGrantedBy() == null)
-        .mapToInt(c -> Math.max(0, c.getRatingPoints() * getContactPointCreationCost() - c.getGmFreeBp()))
-        .sum();
+    return contacts.stream().mapToInt(this::getContactCreationCost).sum();
+  }
+
+  /**
+   * Erschaffungskosten eines Kontakts: (Connection + Loyalität samt Gruppen-Modifikatoren) × 1 BP (GRW S. 112) bzw.
+   * × 2 Karma (RK S. 46), abzüglich des Gratis-Anteils der Spielleitung (ADR-070); Kontakte aus Gaben kosten nichts
+   * (Mafiasoldat, RK S. 106).
+   */
+  public int getContactCreationCost(@NonNull Contact contact) {
+    return contact.getGrantedBy() != null ? 0
+        : Math.max(0, contact.getRatingPoints() * getContactPointCreationCost() - contact.getGmFreeBp());
   }
 
   /** Alle Zauber: je 3 BP (GRW S. 112) bzw. 5 Karma (RK S. 45). */
@@ -4376,7 +4380,18 @@ public class Character {
 
   /** Ob 2 Straßenruf geopfert werden können: genug Straßenruf und Schlechter Ruf über 0 (S. 308). */
   public boolean canBurnStreetCred() {
-    return getStreetCred().value() >= Reputation.STREET_CRED_PER_NOTORIETY && getNotoriety().value() > 0;
+    return getStreetCredBurnProblem() == null;
+  }
+
+  /**
+   * Warum gerade kein Straßenruf geopfert werden kann, oder {@code null}: Es braucht mindestens 2 Punkte Straßenruf und
+   * einen Schlechten Ruf, der sinken kann (GRW S. 308).
+   */
+  public @Nullable String getStreetCredBurnProblem() {
+    if (getStreetCred().value() < Reputation.STREET_CRED_PER_NOTORIETY) {
+      return "Mindestens %d Straßenruf nötig (GRW S. 308)".formatted(Reputation.STREET_CRED_PER_NOTORIETY);
+    }
+    return getNotoriety().value() > 0 ? null : "Kein Schlechter Ruf zum Abbauen (GRW S. 308)";
   }
 
   /**

@@ -88,6 +88,19 @@ public final class IncrementWiring {
     return stepper;
   }
 
+  /**
+   * Neuer {@link Stepper} ohne Kosten, verdrahtet wie mit {@link #wireFree}; über dem Mindestwert hervorgehoben. Für
+   * Kontakte in der Karriere und Feinde.
+   */
+  public @NonNull Stepper freeStepper(@NonNull List<Runnable> refresherList, @NonNull RowModel model) {
+    Stepper stepper = new Stepper();
+    wireWithoutCost(refresherList, stepper.controls(new Label()), model, "");
+    Runnable refreshActive = () -> stepper.setActive(model.value() > model.min());
+    refresherList.add(refreshActive);
+    refreshActive.run();
+    return stepper;
+  }
+
   private void wireCareerIncrementable(@NonNull List<Runnable> refresherList,
       @NonNull RowControls controls, @NonNull RowModel model, @NonNull Character character,
       @NonNull LogCategory category) {
@@ -182,8 +195,8 @@ public final class IncrementWiring {
 
   /**
    * Verdrahtet eine +/−-Zeile ohne jegliche BP-/Karma-Kosten und ohne Bestätigung — für Werte, die in beiden Richtungen jederzeit frei änderbar
-   * bleiben sollen. Aktuell nur für Kontakt-Ratings im Karrieremodus genutzt (siehe {@code docs/kontakte_plan.md}: das SR4-Grundregelwerk kennt
-   * keinen Karma-Kauf für Connections). Bewusst getrennt von {@link #wireCareerIncrementable}, das strukturell einen Karma-Preis voraussetzt und das
+   * bleiben sollen, z.B. Kontakt-Stufen in der Karriere: Das SR4-Grundregelwerk kennt keinen Karma-Kauf für
+   * Connections. Bewusst getrennt von {@link #wireCareerIncrementable}, das strukturell einen Karma-Preis voraussetzt und das
    * Minus-Control ausblendet — beides passt hier nicht.
    */
   public void wireFree(@NonNull List<Runnable> refresherList,

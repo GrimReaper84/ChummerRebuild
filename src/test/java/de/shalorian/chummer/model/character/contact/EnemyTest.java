@@ -58,14 +58,16 @@ class EnemyTest {
     assertEquals(6, c.getEnemyBonus());
   }
 
-  /** Grenze der 35 GP Handicaps bei der Erschaffung; in der Karriere nur im Spielleiter-Modus. */
+  /** In der Karriere frei, auch über der Grenze der Erschaffung (ADR-086). */
   @Test
   void changeProblems() {
     assertNull(c.getEnemyChangeProblem(2));
+    c.addQuality(Objects.requireNonNull(QualityDataLoader.findByName("Unglück")), false);
+    enemy(6, 6);
+    assertEquals("Höchstens 35 BP aus Handicaps bei der Erschaffung", c.getEnemyChangeProblem(4));
     c.setCreated(true);
-    assertEquals("Feinde in der Karriere nur im Spielleiter-Modus", c.getEnemyChangeProblem(0));
-    c.setGmMode(true);
-    assertNull(c.getEnemyChangeProblem(2));
+    assertNull(c.getEnemyChangeProblem(0));
+    assertNull(c.getEnemyChangeProblem(4));
   }
 
   @Test

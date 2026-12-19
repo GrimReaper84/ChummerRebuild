@@ -7,7 +7,7 @@ public enum SectionGroup {
   CHARACTER("Charakter"),
   MAGIC_RESONANCE("Magie & Resonanz"),
   EQUIPMENT("Ausrüstung"),
-  NETWORK("Netzwerk & Protokoll");
+  HISTORY("Verlauf");
 
   private final @NonNull String title;
 
