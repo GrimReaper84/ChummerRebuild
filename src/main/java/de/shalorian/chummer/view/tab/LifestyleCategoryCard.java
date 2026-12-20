@@ -7,7 +7,6 @@ import de.shalorian.chummer.model.character.lifestyle.Lifestyle;
 import de.shalorian.chummer.model.character.lifestyle.LifestyleCategory;
 import de.shalorian.chummer.model.character.lifestyle.LifestyleGrade;
 import de.shalorian.chummer.model.character.lifestyle.LifestyleHotel;
-import de.shalorian.chummer.model.character.lifestyle.LifestylePoints;
 import de.shalorian.chummer.utils.Numbers;
 import de.shalorian.chummer.view.component.AppButton;
 import de.shalorian.chummer.view.component.AppText;
@@ -38,11 +37,10 @@ import org.kordamp.ikonli.fontawesome6.FontAwesomeSolid;
 /**
  * Karte „Kategorien“ des erweiterten Lebensstils (RK S. 160–166): je Kategorie Stufe, LP und permanenter Kauf (S. 167),
  * im Kopf die Hotel-Vorlage (S. 166). Bei der Erschaffung wirkt jede Wahl sofort; in der Karriere ändert sie den
- * {@link LifestyleDraft}, unten stehen dessen Summe und „Lebensstil ändern“, das den ersten Monat bucht.
+ * {@link LifestyleDraft}; dessen Summe und „Lebensstil ändern“ stehen am Ende der Karte „Lebensstilgaben“.
  */
 final class LifestyleCategoryCard extends Card {
 
-  private static final String NO_CHANGE = "Noch nichts geändert";
   private static final double GRADE_WIDTH = 160;
 
   private final @NonNull Character character;
@@ -76,7 +74,8 @@ final class LifestyleCategoryCard extends Card {
     grid.show(List.of(LifestyleCategory.values()));
     getContent().add(grid);
     if (draft != null) {
-      addChange(draft);
+      // Summe und „Lebensstil ändern“ stehen am Ende der Karte „Lebensstilgaben“, nach beiden Teilen des Entwurfs
+      getContent().add(AppText.small("Änderungen gelten erst mit „Lebensstil ändern“ unten."));
     }
   }
 
@@ -116,9 +115,8 @@ final class LifestyleCategoryCard extends Card {
   }
 
   private @NonNull Node grade(@NonNull LifestyleCategory category) {
-    String problem = lock != null ? lock : lifestyle.getCategoryChangeProblem(category);
-    if (problem != null) {
-      LockedValue locked = new LockedValue(problem);
+    if (lock != null) {
+      LockedValue locked = new LockedValue(lock);
       locked.show(gradeOf(category).getDisplayName());
       return locked;
     }
@@ -160,7 +158,7 @@ final class LifestyleCategoryCard extends Card {
     if (bought == null) {
       int price = lifestyle.getCategoryPrice(category);
       return blocked(AppButton.icon(FontAwesomeSolid.KEY, "Permanent kaufen: %s; danach zählen ihre LP nicht mehr zu"
-          .formatted(Numbers.nuyen(price)) + " den Monatskosten (RK S. 167)", () -> actions.buy(
+          .formatted(Numbers.nuyen(price)) + " den Monatskosten (RK S. 167)", () -> actions.buy(lifestyle,
               "Lebensstil „%s“: %s permanent gekauft".formatted(lifestyle.getName(), category.getDisplayName()), price,
               () -> lifestyle.buyPermanentCategory(category))).compact(),
           lifestyle.getCategoryPermanentProblem(category));
@@ -175,25 +173,5 @@ final class LifestyleCategoryCard extends Card {
     HBox box = new HBox(6, new Badge("gekauft", Tone.NEUTRAL), action);
     box.setAlignment(Pos.CENTER_LEFT);
     return box;
-  }
-
-  /** Summe des Entwurfs und „Lebensstil ändern“ (gesperrt, solange nichts geändert ist). */
-  private void addChange(@NonNull LifestyleDraft changes) {
-    AppText sum = AppText.small("");
-    AppButton change = AppButton.secondary("Lebensstil ändern", () -> actions.changeAdvanced(lifestyle, changes));
-    Runnable refresh = () -> {
-      int points = changes.points();
-      int monthly = changes.monthlyCost();
-      sum.setText("Neu: %s LP = %s im Monat (%s)".formatted(Numbers.integer(points), Numbers.nuyen(monthly),
-          LifestylePoints.levelFor(points).getDisplayName()));
-      if (changes.isUnchanged()) {
-        change.block(NO_CHANGE);
-      } else {
-        change.unblock();
-      }
-    };
-    refreshers.add(refresh);
-    refresh.run();
-    getActions().addAll(sum, change);
   }
 }

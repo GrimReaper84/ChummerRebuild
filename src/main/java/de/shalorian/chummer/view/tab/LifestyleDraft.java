@@ -4,6 +4,7 @@ import de.shalorian.chummer.model.character.lifestyle.Lifestyle;
 import de.shalorian.chummer.model.character.lifestyle.LifestyleCategory;
 import de.shalorian.chummer.model.character.lifestyle.LifestyleGrade;
 import de.shalorian.chummer.model.character.lifestyle.LifestyleQualityData;
+import de.shalorian.chummer.model.character.lifestyle.LifestyleUpgrade;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -71,8 +72,14 @@ final class LifestyleDraft {
     return Lifestyle.pointsOf(grades, qualities);
   }
 
+  /** Aufpreis und Kaufpreise gekaufter Teile, wenn der Entwurf übernommen wird (ADR-089). */
+  @NonNull LifestyleUpgrade upgrade() {
+    return lifestyle.upgradeOfAdvanced(grades, qualities);
+  }
+
+  /** Monatskosten des Entwurfs; ganz permanent 0. */
   int monthlyCost() {
-    return lifestyle.monthlyCostOf(grades, qualities);
+    return lifestyle.isPermanent() ? 0 : lifestyle.monthlyCostOf(grades, qualities);
   }
 
   /** Ob der Entwurf noch dem Lebensstil entspricht; dann gibt es nichts zu buchen. */

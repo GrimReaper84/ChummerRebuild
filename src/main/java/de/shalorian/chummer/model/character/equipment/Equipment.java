@@ -878,6 +878,7 @@ public class Equipment {
   public int getSpentNuyen() {
     return getCyberwareNuyenCost() + getArmorNuyenCost() + getWeaponNuyenCost()
         + getGearNuyenCost() + getVehicleNuyenCost()
-        + lifestyles.stream().mapToInt(l -> charged(l.getNuyenCost(), l.getGmFreeNuyen())).sum();
+        + lifestyles.stream()
+            .mapToInt(l -> charged(l.getNuyenCost(), l.getGmFreeNuyen() + l.getFreePurchaseNuyen())).sum();
   }
 }

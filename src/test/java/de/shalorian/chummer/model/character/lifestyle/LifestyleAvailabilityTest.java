@@ -108,14 +108,17 @@ class LifestyleAvailabilityTest {
     assertEquals(LifestyleGrade.LOW, motel.getGrade(LifestyleCategory.ENTERTAINMENT));
   }
 
-  /** Eine permanent gekaufte Kategorie sperrt die Vorlage (RK S. 167); einfach gibt es keine Vorlagen. */
+  /**
+   * Vorlagen gibt es nur erweitert; eine gekaufte Kategorie sperrt sie nicht mehr, ihr Preis folgt beim Ausbau
+   * (ADR-089, Preise in {@code LifestylePermanentUpgradeTest}).
+   */
   @Test
-  void hotelBlockedByPermanentCategory() {
+  void hotelOnlyForAdvanced() {
     Lifestyle lifestyle = advanced(LifestyleGrade.LOW);
     lifestyle.buyPermanentCategory(LifestyleCategory.COMFORT);
-    assertNotNull(lifestyle.getHotelProblem());
-    assertThrows(IllegalStateException.class, () -> lifestyle.applyHotel(LifestyleHotel.HOTEL));
+    assertNull(lifestyle.getHotelProblem());
     assertNotNull(new Lifestyle().getHotelProblem());
+    assertThrows(IllegalStateException.class, () -> new Lifestyle().applyHotel(LifestyleHotel.HOTEL));
   }
 
   /** Fahrzeuge (RK S. 168): unter 20 Kategorie-LP keine, ab 20 eins, ab 25 zwei mit Chauffeur. */

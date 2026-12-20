@@ -43,17 +43,14 @@ class PermanentLifestyleTest {
     assertEquals("Bezahlt der Treuhandfonds (RK S. 107)", lifestyle.getPermanentProblem());
   }
 
-  /** RK S. 167: Ein permanenter Lebensstil lässt sich nicht steigern; nach dem Verkauf wieder frei. */
+  /** Nach dem Verkauf ist der Lebensstil wieder monatlich (ändern lässt er sich auch vorher, ADR-089). */
   @Test
-  void permanentIsLockedUntilSold() {
+  void saleReturnsToMonthlyPayment() {
     Lifestyle lifestyle = new Lifestyle(LifestyleLevel.MIDDLE, 1);
-    assertNull(lifestyle.getChangeProblem());
     lifestyle.buyPermanent();
-    assertEquals("Permanent gekauft, erst verkaufen (RK S. 167)", lifestyle.getChangeProblem());
-    assertEquals("Permanent gekauft, erst verkaufen (RK S. 167)",
-        lifestyle.getCategoryChangeProblem(LifestyleCategory.COMFORT));
+    assertTrue(lifestyle.isOwned());
     lifestyle.sell();
-    assertNull(lifestyle.getChangeProblem());
+    assertFalse(lifestyle.isOwned());
     assertFalse(lifestyle.isPermanent());
     assertEquals(1, lifestyle.getMonths(), "Annahme Plan 5b: ein bezahlter Monat");
     assertEquals(5_000, lifestyle.getMonthlyCost());
@@ -125,13 +122,10 @@ class PermanentLifestyleTest {
   }
 
   @Test
-  void boughtCategoryIsLockedAndSellable() {
+  void boughtCategoryIsSellable() {
     Lifestyle lifestyle = highAdvanced();
     lifestyle.buyPermanentCategory(LifestyleCategory.ENTERTAINMENT);
-    assertEquals("Permanent gekauft, erst verkaufen (RK S. 167)",
-        lifestyle.getCategoryChangeProblem(LifestyleCategory.ENTERTAINMENT));
-    assertNull(lifestyle.getCategoryChangeProblem(LifestyleCategory.COMFORT));
-    assertNull(lifestyle.getChangeProblem(), "der Rest bleibt änderbar");
+    assertTrue(lifestyle.isOwned());
     assertEquals("Bereits permanent gekauft",
         lifestyle.getCategoryPermanentProblem(LifestyleCategory.ENTERTAINMENT));
     assertNull(lifestyle.getCategorySaleProblem(LifestyleCategory.ENTERTAINMENT));
@@ -217,22 +211,17 @@ class PermanentLifestyleTest {
     assertEquals("Erst Schulden tilgen (GRW S. 312, RK S. 168)", lifestyle.getPermanentProblem());
   }
 
-  /** RK S. 167: Das Modell selbst verweigert Stufenwechsel und Änderungen gekaufter Kategorien. */
+  /** Ändert sich nur eine laufende Kategorie, bleibt der Preis der gekauften gleich (ADR-089). */
   @Test
-  void modelRejectsChangesOfPermanentParts() {
-    Lifestyle whole = new Lifestyle(LifestyleLevel.MIDDLE, 1);
-    whole.buyPermanent();
-    assertThrows(IllegalStateException.class, () -> whole.changeLevel(LifestyleLevel.HIGH));
-
+  void runningChangeKeepsBoughtPrice() {
     Lifestyle partial = highAdvanced();
     partial.buyPermanentCategory(LifestyleCategory.ENTERTAINMENT);
     Map<LifestyleCategory, LifestyleGrade> grades = partial.getGrades();
-    grades.put(LifestyleCategory.ENTERTAINMENT, LifestyleGrade.LUXURY);
-    assertThrows(IllegalStateException.class, () -> partial.changeAdvanced(grades, List.of()));
-    grades.put(LifestyleCategory.ENTERTAINMENT, LifestyleGrade.HIGH);
     grades.put(LifestyleCategory.COMFORT, LifestyleGrade.LUXURY);
+    assertEquals(0, partial.upgradeOfAdvanced(grades, List.of()).surcharge());
     partial.changeAdvanced(grades, List.of());
     assertEquals(LifestyleGrade.LUXURY, partial.getGrade(LifestyleCategory.COMFORT));
+    assertEquals(Map.of(LifestyleCategory.ENTERTAINMENT, 200_000), partial.getPermanentCategories());
   }
 
   @Test

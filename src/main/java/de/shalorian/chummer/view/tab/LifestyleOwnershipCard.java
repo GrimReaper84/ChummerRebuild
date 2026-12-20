@@ -63,11 +63,14 @@ final class LifestyleOwnershipCard extends Card {
               lifestyle.getSaleProblem())
           : AppButton.secondary("Kauf zurücknehmen", () -> actions.cancel(lifestyle::cancelPermanent))
               .withIcon(FontAwesomeSolid.UNDO);
+      int free = lifestyle.getFreePurchaseNuyen();
+      String freeText = free > 0 ? "; davon gratis " + Numbers.nuyen(free) : "";
       return field("Permanent", LifestyleParts.row(AppText.body("gekauft für " + Numbers.nuyen(price)), action),
-          character.isCreated() ? "Verkaufen: Würfelsumme × 10 % des Preises (GRW S. 312)" : "");
+          (character.isCreated() ? "Verkaufen: Würfelsumme × 10 % des Preises (GRW S. 312)"
+              : "Ausbau kostet 100 × die Differenz der Monatskosten (Hausregel)") + freeText);
     }
     int price = lifestyle.getPermanentPrice();
-    AppButton buy = blocked(AppButton.secondary("Permanent kaufen", () -> actions.buy(
+    AppButton buy = blocked(AppButton.secondary("Permanent kaufen", () -> actions.buy(lifestyle,
         "Lebensstil „%s“ permanent gekauft".formatted(lifestyle.getName()), price, lifestyle::buyPermanent))
         .withIcon(FontAwesomeSolid.KEY), lifestyle.getPermanentProblem());
     return field("Permanent", LifestyleParts.row(AppText.body(Numbers.nuyen(price)), buy),

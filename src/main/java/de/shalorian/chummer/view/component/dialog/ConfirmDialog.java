@@ -38,6 +38,9 @@ public final class ConfirmDialog {
   private @NonNull String source = "";
   private @NonNull String status = "";
   private @Nullable String acknowledgement;
+  private @Nullable String option;
+  private @NonNull String optionText = "";
+  private boolean optionSelected;
 
   /**
    * Noch ohne Fenster; {@link #show} öffnet es.
@@ -96,6 +99,21 @@ public final class ConfirmDialog {
     return this;
   }
 
+  /**
+   * Ein freier Haken, z.B. „Gratis“: Er sperrt nichts, ersetzt aber den Text durch {@code textWhenSelected}, solange er
+   * gesetzt ist. Nach {@link #show} liefert {@link #isOptionSelected()} seinen Stand.
+   */
+  public @NonNull ConfirmDialog withOption(@NonNull String label, @NonNull String textWhenSelected) {
+    option = label;
+    optionText = textWhenSelected;
+    return this;
+  }
+
+  /** Ob der Haken aus {@link #withOption} beim Bestätigen gesetzt war; ohne Bestätigung {@code false}. */
+  public boolean isOptionSelected() {
+    return optionSelected;
+  }
+
   /** Öffnet den Dialog und wartet; {@code true} nur, wenn bestätigt wurde. */
   public boolean show(@Nullable Window owner) {
     AtomicBoolean confirmed = new AtomicBoolean();
@@ -106,6 +124,9 @@ public final class ConfirmDialog {
       stage.close();
     }, stage::close);
     stage.showAndWait();
+    if (!confirmed.get()) {
+      optionSelected = false;
+    }
     return confirmed.get();
   }
 
@@ -119,8 +140,9 @@ public final class ConfirmDialog {
     frame.setOverline(overline);
     frame.setTitle(title);
     frame.setStatus(status);
-    if (!text.isEmpty()) {
-      frame.getContent().add(AppText.body(text));
+    AppText body = AppText.body(text);
+    if (!text.isEmpty() || option != null) {
+      frame.getContent().add(body);
     }
     if (!changes.isEmpty()) {
       Card card = Card.flat("Auswirkung", changes.toArray(ChangeRow[]::new));
@@ -145,6 +167,15 @@ public final class ConfirmDialog {
         } else {
           confirm.block("Zuerst das Häkchen setzen");
         }
+      });
+      frame.getContent().add(check);
+    }
+    if (option != null) {
+      CheckBox check = new CheckBox(option);
+      check.setWrapText(true);
+      check.selectedProperty().subscribe(selected -> {
+        optionSelected = selected;
+        body.setText(selected ? optionText : text);
       });
       frame.getContent().add(check);
     }

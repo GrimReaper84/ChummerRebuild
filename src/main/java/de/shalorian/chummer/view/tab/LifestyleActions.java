@@ -9,8 +9,11 @@ import de.shalorian.chummer.model.character.lifestyle.LifestyleHotel;
 import de.shalorian.chummer.model.character.lifestyle.LifestyleLevel;
 import de.shalorian.chummer.model.character.lifestyle.LifestyleQualityData;
 import de.shalorian.chummer.model.character.lifestyle.LifestyleQualityDataLoader;
+import de.shalorian.chummer.model.character.lifestyle.LifestyleUpgrade;
 import de.shalorian.chummer.model.character.lifestyle.MissedPaymentResult;
 import de.shalorian.chummer.utils.Numbers;
+import de.shalorian.chummer.view.component.ChangeRow;
+import de.shalorian.chummer.view.component.Tone;
 import de.shalorian.chummer.view.component.dialog.AppDialogs;
 import de.shalorian.chummer.view.component.dialog.Selection;
 import de.shalorian.chummer.view.component.dialog.SelectionDialog;
@@ -18,7 +21,10 @@ import de.shalorian.chummer.view.dialog.DialogHandle;
 import de.shalorian.chummer.view.dialog.LifestyleArrearsDialogController;
 import de.shalorian.chummer.view.dialog.LifestyleSaleDialogController;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Consumer;
@@ -107,24 +113,37 @@ final class LifestyleActions {
 
   // ── Erschaffung ───────────────────────────────────────────
 
-  /** Wechselt zwischen einfachem und erweitertem Lebensstil; zurück zum einfachen fragt nach, wenn Gaben entfallen. */
+  /**
+   * Wechselt zwischen einfachem und erweitertem Lebensstil. Zurück zum einfachen fragt nach, wenn Gaben oder einzeln
+   * gekaufte Kategorien entfallen; ein ganz permanenter Kaufpreis folgt dem neuen Wert (ADR-089).
+   */
   void setAdvanced(@NonNull Lifestyle lifestyle, boolean advanced) {
     if (advanced == lifestyle.isAdvanced()) {
       return;
     }
-    if (!advanced && !lifestyle.getQualities().isEmpty() && !host.services().confirmYesNo(TITLE,
-        "Zurück zum einfachen Lebensstil?", "Die Lebensstilgaben und -handicaps entfallen.")) {
+    if (advanced) {
+      lifestyle.setAdvanced(true);
       onChanged.run();
       return;
     }
-    lifestyle.setAdvanced(advanced);
-    onChanged.run();
+    List<String> lost = new ArrayList<>();
+    if (!lifestyle.getQualities().isEmpty()) {
+      lost.add("Die Lebensstilgaben und -handicaps entfallen.");
+    }
+    if (!lifestyle.getPermanentCategories().isEmpty()) {
+      lost.add("Die einzeln gekauften Kategorien entfallen samt Kaufpreis.");
+    }
+    if (!lost.isEmpty() && !host.services().confirmYesNo(TITLE, "Zurück zum einfachen Lebensstil?",
+        String.join(" ", lost))) {
+      onChanged.run();
+      return;
+    }
+    rebuy(lifestyle, lifestyle.upgradeOfSimple(), () -> lifestyle.setAdvanced(false));
   }
 
   void setLevel(@NonNull Lifestyle lifestyle, @NonNull LifestyleLevel level) {
     if (level != lifestyle.getLevel()) {
-      lifestyle.setLevel(level);
-      onChanged.run();
+      rebuy(lifestyle, lifestyle.upgradeOfLevel(level), () -> lifestyle.setLevel(level));
     }
   }
 
@@ -138,18 +157,52 @@ final class LifestyleActions {
 
   void setGrade(@NonNull Lifestyle lifestyle, @NonNull LifestyleCategory category, @NonNull LifestyleGrade grade) {
     if (grade != lifestyle.getGrade(category)) {
-      lifestyle.setGrade(category, grade);
-      onChanged.run();
+      Map<LifestyleCategory, LifestyleGrade> grades = lifestyle.getGrades();
+      grades.put(category, grade);
+      rebuy(lifestyle, lifestyle.upgradeOfAdvanced(grades, lifestyle.getQualities()),
+          () -> lifestyle.setGrade(category, grade));
     }
   }
 
   void applyHotel(@NonNull Lifestyle lifestyle, @NonNull LifestyleHotel hotel) {
-    lifestyle.applyHotel(hotel);
-    onChanged.run();
+    Map<LifestyleCategory, LifestyleGrade> grades = lifestyle.getGrades();
+    grades.putAll(hotel.grades());
+    rebuy(lifestyle, lifestyle.upgradeOfAdvanced(grades, lifestyle.getQualities()), () -> lifestyle.applyHotel(hotel));
   }
 
   void removeQuality(@NonNull Lifestyle lifestyle, @NonNull LifestyleQualityData quality) {
-    lifestyle.removeQuality(quality);
+    List<LifestyleQualityData> qualities = new ArrayList<>(lifestyle.getQualities());
+    qualities.remove(quality);
+    rebuy(lifestyle, lifestyle.upgradeOfAdvanced(lifestyle.getGrades(), qualities),
+        () -> lifestyle.removeQuality(quality));
+  }
+
+  /**
+   * Erschaffung: wendet eine Änderung an und lässt gekaufte Teile folgen (ADR-089). Kostet sie einen Aufpreis, fragt
+   * erst die Kaufrückfrage mit dem Haken „Gratis“; Abbrechen baut die Seite neu, damit die Auswahl zurückspringt.
+   */
+  private void rebuy(@NonNull Lifestyle lifestyle, @NonNull LifestyleUpgrade upgrade, @NonNull Runnable change) {
+    String problem = lifestyle.getUpgradeProblem(upgrade);
+    if (problem != null) {
+      host.services().warn(TITLE, problem);
+      onChanged.run();
+      return;
+    }
+    SpendChoice choice = SpendChoice.PAY;
+    if (upgrade.surcharge() > 0) {
+      choice = host.services().confirmCreationPurchase(character, "Lebensstil „%s“ ausbauen?".formatted(lifestyle.getName()),
+          "Ausbauen", upgrade.surcharge(), new ChangeRow("Kaufpreis", Numbers.nuyen(lifestyle.getPurchasedTotal()),
+              Numbers.nuyen(upgrade.purchasedTotal()), Tone.ACCENT));
+      if (choice == SpendChoice.CANCEL) {
+        onChanged.run();
+        return;
+      }
+    }
+    change.run();
+    lifestyle.applyUpgrade(upgrade);
+    if (choice == SpendChoice.FREE) {
+      lifestyle.addFreePurchase(upgrade.surcharge());
+    }
     onChanged.run();
   }
 
@@ -177,8 +230,10 @@ final class LifestyleActions {
         draft.addQuality(quality);
         afterDraft.run();
       } else {
-        lifestyle.addQuality(quality);
-        onChanged.run();
+        List<LifestyleQualityData> qualities = new ArrayList<>(lifestyle.getQualities());
+        qualities.add(quality);
+        rebuy(lifestyle, lifestyle.upgradeOfAdvanced(lifestyle.getGrades(), qualities),
+            () -> lifestyle.addQuality(quality));
       }
     });
   }
@@ -196,8 +251,22 @@ final class LifestyleActions {
     }
   }
 
-  /** Neue Stufe des einfachen Lebensstils; bucht ihren ersten Monat, eine kostenlose Stufe ohne Betrag. */
+  /**
+   * Neue Stufe des einfachen Lebensstils; bucht ihren ersten Monat, eine kostenlose Stufe ohne Betrag. Ein permanenter
+   * Lebensstil bucht stattdessen den Aufpreis bzw. beim Senken einen Eintrag ohne Betrag (ADR-089).
+   */
   void changeLevel(@NonNull Lifestyle lifestyle, @NonNull LifestyleLevel target) {
+    if (lifestyle.isPermanent()) {
+      LifestyleUpgrade upgrade = lifestyle.upgradeOfLevel(target);
+      String label = "Lebensstil %s%s → %s, permanent %s".formatted(label(lifestyle),
+          lifestyle.getLevel().getDisplayName(), target.getDisplayName(),
+          upgrade.surcharge() > 0 ? "ausgebaut" : "gesenkt") + interestText();
+      if (chargeUpgrade(lifestyle, upgrade, label)) {
+        character.changeLifestyleLevel(lifestyle, target);
+        onChanged.run();
+      }
+      return;
+    }
     int cost = lifestyle.monthlyCostOf(target);
     String label = "Lebensstil " + label(lifestyle) + target.getDisplayName() + " (1. Monat)" + interestText();
     if (cost == 0) {
@@ -217,8 +286,16 @@ final class LifestyleActions {
       host.services().warn(TITLE, "Noch nichts geändert.");
       return;
     }
-    int cost = draft.monthlyCost();
-    String label = "Lebensstil geändert, %s LP (1. Monat)".formatted(Numbers.integer(draft.points()));
+    LifestyleUpgrade upgrade = draft.upgrade();
+    String problem = lifestyle.getUpgradeProblem(upgrade);
+    if (problem != null) {
+      host.services().warn(TITLE, problem);
+      return;
+    }
+    int cost = draft.monthlyCost() + upgrade.surcharge();
+    String label = "Lebensstil geändert, %s LP%s%s".formatted(Numbers.integer(draft.points()),
+        lifestyle.isPermanent() ? "" : " (1. Monat)",
+        upgrade.surcharge() > 0 ? ", Aufpreis " + Numbers.nuyen(upgrade.surcharge()) : "");
     if (cost == 0) {
       host.services().bookNuyen(character, LogCategory.LIFESTYLE, label, 0);
     } else if (host.services().nuyenChargeFailed(character, LogCategory.LIFESTYLE, label, cost)) {
@@ -229,20 +306,56 @@ final class LifestyleActions {
   }
 
   /**
-   * Setzt die Mitbewohner. In der Karriere ändert das die Kosten ab dem nächsten Monat; ein Log-Eintrag ohne Betrag hält
-   * die Änderung fest.
+   * Setzt die Mitbewohner. In der Karriere ändert das die Kosten ab dem nächsten Monat; ein Log-Eintrag hält die
+   * Änderung fest, auf Gekauftem mit dem Aufpreis (ADR-089). Bei der Erschaffung wie jede Änderung über
+   * {@link #rebuy}.
    */
   void changeRoommates(@NonNull Lifestyle lifestyle, int delta) {
     int roommates = lifestyle.getRoommates() + delta;
     if (roommates < 0) {
       return;
     }
-    if (character.isCreated()) {
-      host.services().bookNuyen(character, LogCategory.LIFESTYLE, "Lebensstil: Mitbewohner %d → %d"
-          .formatted(lifestyle.getRoommates(), roommates), 0);
+    LifestyleUpgrade upgrade = lifestyle.upgradeOfRoommates(roommates);
+    if (!character.isCreated()) {
+      rebuy(lifestyle, upgrade, () -> lifestyle.setRoommates(roommates));
+      return;
     }
-    lifestyle.setRoommates(roommates);
+    String label = "Lebensstil %sMitbewohner %d → %d".formatted(label(lifestyle), lifestyle.getRoommates(), roommates)
+        + (upgrade.surcharge() > 0 ? ", Aufpreis für Gekauftes" : "");
+    if (chargeUpgrade(lifestyle, upgrade, label)) {
+      lifestyle.changeRoommates(roommates);
+      onChanged.run();
+    }
+  }
+
+  /** Karriere: stellt einen einfachen Lebensstil ohne Kosten auf erweitert um (RK S. 160, Hausregel ADR-089). */
+  void switchToAdvanced(@NonNull Lifestyle lifestyle) {
+    if (!AppDialogs.confirm(host.services().owner(), "Auf erweitert umstellen?",
+        "Die fünf Kategorien übernehmen die Stufe %s, die Kosten bleiben gleich. Zurück zum einfachen Lebensstil geht in"
+            .formatted(lifestyle.getLevel().getDisplayName()) + " der Karriere nicht.", "Umstellen")) {
+      return;
+    }
+    bookCareerNote("Lebensstil %sauf erweitert umgestellt".formatted(label(lifestyle)));
+    character.switchLifestyleToAdvanced(lifestyle);
     onChanged.run();
+  }
+
+  /**
+   * Karriere: bucht den Aufpreis einer Änderung (Kaufdialog mit Haken „Gratis“) bzw. ohne Aufpreis einen Eintrag ohne
+   * Betrag; {@code false}, wenn abgebrochen oder gesperrt.
+   */
+  private boolean chargeUpgrade(@NonNull Lifestyle lifestyle, @NonNull LifestyleUpgrade upgrade,
+      @NonNull String label) {
+    String problem = lifestyle.getUpgradeProblem(upgrade);
+    if (problem != null) {
+      host.services().warn(TITLE, problem);
+      return false;
+    }
+    if (upgrade.surcharge() == 0) {
+      host.services().bookNuyen(character, LogCategory.LIFESTYLE, label, 0);
+      return true;
+    }
+    return !host.services().nuyenChargeFailed(character, LogCategory.LIFESTYLE, label, upgrade.surcharge());
   }
 
   /**
@@ -329,19 +442,28 @@ final class LifestyleActions {
   // ── Permanenter Kauf (GRW S. 312, RK S. 167) ─────────────
 
   /**
-   * Kauft: bei der Erschaffung nach Rückfrage mit Preis (zählt gegen das Ressourcengeld), in der Karriere über die
-   * Buchung vor der Änderung.
+   * Kauft: bei der Erschaffung nach Rückfrage mit Preis (zählt gegen das Ressourcengeld, mit dem Haken „Gratis“ nicht,
+   * ADR-089), in der Karriere über die Buchung vor der Änderung (dort mit dem Haken „Gratis“ aus ADR-071).
    */
-  void buy(@NonNull String label, int price, @NonNull Runnable apply) {
+  void buy(@NonNull Lifestyle lifestyle, @NonNull String label, int price, @NonNull Runnable apply) {
+    boolean free = false;
     if (character.isCreated()) {
       if (host.services().nuyenChargeFailed(character, LogCategory.LIFESTYLE, label, price)) {
         return;
       }
-    } else if (!host.services().confirmYesNo(TITLE, label.replace("gekauft", "kaufen") + "?",
-        "Preis: %s aus dem Ressourcengeld.".formatted(Numbers.nuyen(price)))) {
-      return;
+    } else {
+      SpendChoice choice = host.services().confirmCreationPurchase(character, label.replace("gekauft", "kaufen") + "?",
+          "Kaufen", price, new ChangeRow("Kaufpreis", Numbers.nuyen(lifestyle.getPurchasedTotal()),
+              Numbers.nuyen(lifestyle.getPurchasedTotal() + price), Tone.ACCENT));
+      if (choice == SpendChoice.CANCEL) {
+        return;
+      }
+      free = choice == SpendChoice.FREE;
     }
     apply.run();
+    if (free) {
+      lifestyle.addFreePurchase(price);
+    }
     onChanged.run();
   }
 

@@ -49,6 +49,27 @@ class AdvancedLifestyleCharacterTest {
     assertEquals("Ein Treuhandfonds legt den Lebensstil fest (RK S. 107)", c.getLifestyleLockReason(lifestyle()));
   }
 
+  /**
+   * Karriere: Umstellen auf erweitert nur mit dem RK und ohne Treuhandfonds; die Kategorien übernehmen die Stufe, die
+   * Kosten bleiben gleich (RK S. 160), ein permanenter Kauf bleibt (Hausregel ADR-089).
+   */
+  @Test
+  void switchToAdvancedKeepsCostsAndPurchase() {
+    lifestyle().setLevel(LifestyleLevel.MIDDLE);
+    assertEquals("Erweiterter Lebensstil nur mit dem Runner-Kompendium (RK S. 160)",
+        c.getLifestyleAdvancedSwitchProblem(lifestyle()));
+    c.getRuleOptions().setBookEnabled("RC", true);
+    lifestyle().buyPermanent();
+    assertNull(c.getLifestyleAdvancedSwitchProblem(lifestyle()));
+    c.switchLifestyleToAdvanced(lifestyle());
+    assertTrue(lifestyle().isAdvanced());
+    assertEquals(LifestyleGrade.MIDDLE, lifestyle().getGrade(LifestyleCategory.COMFORT));
+    assertEquals(5_000, lifestyle().getValueMonthlyCost());
+    assertTrue(lifestyle().isPermanent());
+    assertEquals(500_000, lifestyle().getPurchasePrice());
+    assertEquals("Bereits erweitert", c.getLifestyleAdvancedSwitchProblem(lifestyle()));
+  }
+
   /** GRW S. 114: Startkapital nach der entsprechenden GRW-Stufe; 12 LP würfeln wie Unterschicht. */
   @Test
   void startingCapitalUsesDerivedLevel() {

@@ -1346,10 +1346,39 @@ public class Character {
 
   /**
    * Warum Modus, Kategorien und Lebensstilgaben gerade fest sind, oder {@code null}: ein Treuhandfonds legt den
-   * Hauptlebensstil auf seiner Stufe fest (RK S. 107), ein permanent gekaufter lässt sich nicht steigern (RK S. 167).
+   * Hauptlebensstil auf seiner Stufe fest (RK S. 107). Permanent Gekauftes ist änderbar, mit Aufpreis (ADR-089).
    */
   public @Nullable String getLifestyleLockReason(@NonNull Lifestyle lifestyle) {
-    return lifestyle.isFunded() ? "Ein Treuhandfonds legt den Lebensstil fest (RK S. 107)" : lifestyle.getChangeProblem();
+    return lifestyle.isFunded() ? "Ein Treuhandfonds legt den Lebensstil fest (RK S. 107)" : null;
+  }
+
+  /**
+   * Warum sich der Lebensstil in der Karriere nicht auf erweitert umstellen lässt, oder {@code null}: nur mit dem
+   * Runner-Kompendium (RK S. 160), nicht doppelt und nicht, solange ein Treuhandfonds ihn festlegt.
+   */
+  public @Nullable String getLifestyleAdvancedSwitchProblem(@NonNull Lifestyle lifestyle) {
+    if (!ruleOptions.isBookEnabled(RUNNER_COMPENDIUM)) {
+      return "Erweiterter Lebensstil nur mit dem Runner-Kompendium (RK S. 160)";
+    }
+    if (lifestyle.isAdvanced()) {
+      return "Bereits erweitert";
+    }
+    return getLifestyleLockReason(lifestyle);
+  }
+
+  /**
+   * Stellt den Lebensstil auf erweitert um (Hausregel ADR-089, auch in der Karriere): die fünf Kategorien übernehmen die
+   * bisherige Stufe, die Kosten bleiben gleich (RK S. 160). Ein Rückweg ist in der Karriere nicht vorgesehen, weil dabei
+   * Lebensstilgaben verloren gingen. Gebucht wird beim Aufrufer (Eintrag ohne Betrag).
+   *
+   * @throws IllegalStateException mit dem Grund aus {@link #getLifestyleAdvancedSwitchProblem}
+   */
+  public void switchLifestyleToAdvanced(@NonNull Lifestyle lifestyle) {
+    String problem = getLifestyleAdvancedSwitchProblem(lifestyle);
+    if (problem != null) {
+      throw new IllegalStateException(problem);
+    }
+    lifestyle.setAdvanced(true);
   }
 
   // --- Mehrere Lebensstile (RK S. 167) ---

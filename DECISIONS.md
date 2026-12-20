@@ -580,7 +580,7 @@ erweiterbar. Nutzerentscheidungen 2026-11-29, `docs/plaene/archiv/rk_paket2_meta
 **Warum:** Paket 4 des Runner-Kompendiums. Nutzerentscheidungen 2026-11-29,
 `docs/plaene/archiv/rk_paket4_connections_plan.md`.
 
-### ADR-077: Erweiterter Lebensstil, Lebensstilgaben, Mitbewohner (2026-11-29)
+### ADR-077: Erweiterter Lebensstil, Lebensstilgaben, Mitbewohner (2026-11-29) — teilweise überholt durch ADR-089
 - **Einfach oder erweitert:** Mit aktivem Runner-Kompendium ist der Lebensstil je Charakter einfach (GRW-Stufe) oder
   erweitert (RK S. 160–166).
   - Erweitert gibt es fünf Kategorien (`LifestyleCategory`) mit Stufen (`LifestyleGrade`, Wohngegend zusätzlich
@@ -614,7 +614,7 @@ erweiterbar. Nutzerentscheidungen 2026-11-29, `docs/plaene/archiv/rk_paket2_meta
 **Warum:** Paket 5a des Runner-Kompendiums (Version 1.1). Nutzerentscheidungen 2026-11-29,
 `docs/plaene/archiv/rk_paket5a_erweiterter_lebensstil_plan.md`; mehrere Lebensstile und permanenter Kauf folgen mit 5b.
 
-### ADR-078: Mehrere Lebensstile, permanenter Kauf ganz und teilweise (2026-12-07)
+### ADR-078: Mehrere Lebensstile, permanenter Kauf ganz und teilweise (2026-12-07) — teilweise überholt durch ADR-089
 - **Permanenter Kauf (GRW S. 312, für alle):** Der ganze Lebensstil kostet einmal 100 Monatskosten, danach keine Monate
   mehr (Monate, „Monat bezahlen“ und „Aussetzen“ gesperrt mit Grund). Der Kaufpreis wird beim Kauf gemerkt; spätere
   Prozente (Ogermagen) ändern ihn nicht. Bei der Erschaffung zählt er gegen das Ressourcengeld und lässt sich
@@ -1044,3 +1044,21 @@ weiter Schaden, Schild, Implantaten und Gaben. Überholt ADR-065 in diesem Punkt
 - **Rechenwege als Text** unter dem Wert (Verfügbarkeit, Gaben-Einfluss) statt im Tooltip; Legalität als Umschalter.
 
 **Warum:** Nutzerentscheidungen 2026-12-20, `docs/plaene/archiv/lebensstil_seite_plan.md`.
+
+### ADR-089: Permanente Lebensstile ausbauen, Gratis-Erwerb, erweitert in der Karriere (2026-12-20)
+- **Ausbau gegen Aufpreis (Hausregel):** Das Buch regelt das Ändern gekaufter Lebensstile nicht (GRW S. 312, RK S. 167
+  geprüft). Stufe, Kategorien, Lebensstilgaben und Mitbewohner bleiben änderbar. Ganz permanent ändert sich der
+  Kaufpreis um 100 × die Differenz der Monatskosten aller LP (`Lifestyle.getValueMonthlyCost()`); bezahlt wird nur ein
+  Anstieg, Senken erstattet nichts. Eine einzeln gekaufte Kategorie bekommt beim Stufenwechsel ihren Preis nach RK
+  S. 167 aus dem neuen Stand, bezahlt wird der Anstieg. Die Sperre „erst verkaufen“ aus ADR-078 entfällt. Wie ein Kauf
+  ist ein Aufpreis bei offenen Schulden gesperrt. Vorschau und Buchung nutzen dieselbe `LifestyleUpgrade`.
+- **Gratis-Erwerb:** In der Karriere hat der Kaufdialog den Haken „Gratis“ schon (ADR-071), jetzt auch für Aufpreise.
+  Bei der Erschaffung fragen permanenter Kauf, Teilkauf und Ausbau mit `ConfirmDialog.withOption` und dem Haken
+  „Gratis (z.B. besetzt oder erbeutet)“; der Betrag landet in `Lifestyle.freePurchaseNuyen` (gespeichert), zählt nicht
+  ins Restgeld und ist auf die Kaufpreise begrenzt. Der Kaufpreis bleibt der volle Wert, auch für den Verkauf.
+- **Erweitert in der Karriere:** Ein einfacher Lebensstil lässt sich mit dem RK ohne Kosten auf erweitert umstellen
+  (Kategorien auf der bisherigen Stufe, RK S. 160), mit einem Protokolleintrag ohne Betrag; zurück geht in der
+  Karriere nicht, weil dabei Lebensstilgaben verloren gingen.
+
+**Warum:** Nutzerentscheidungen 2026-12-20 (besetzte Häuser und eroberte Gang-Basen als kostenloser Kauf, Ausbau
+statt Verkauf mit Verlust), `docs/plaene/archiv/lebensstil_ausbau_plan.md`.

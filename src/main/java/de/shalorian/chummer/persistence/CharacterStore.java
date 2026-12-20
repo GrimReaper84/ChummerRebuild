@@ -833,6 +833,7 @@ public class CharacterStore {
         lifestyle.getMissedMonths(), lifestyle.getDebt());
     entry.name = lifestyle.getName();
     entry.gmFreeNuyen = lifestyle.getGmFreeNuyen();
+    entry.freePurchaseNuyen = lifestyle.getFreePurchaseNuyen();
     entry.roommates = lifestyle.getRoommates();
     entry.illegal = lifestyle.isIllegal();
     entry.permanent = lifestyle.isPermanent();
@@ -898,6 +899,7 @@ public class CharacterStore {
       }
     });
     lifestyle.restorePermanent(entry.permanent, entry.purchasePrice, bought);
+    lifestyle.restoreFreePurchase(entry.freePurchaseNuyen);
     return lifestyle;
   }
 

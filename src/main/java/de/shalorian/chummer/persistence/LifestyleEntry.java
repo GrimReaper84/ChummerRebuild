@@ -21,6 +21,8 @@ class LifestyleEntry {
 
   /** Gratis-Anteil aus dem Spielleiter-Modus (ADR-070); fehlt in älteren Dateien, dann 0. */
   public int gmFreeNuyen;
+  /** Gratis übernommener Anteil der Kaufpreise bei der Erschaffung (ADR-089); fehlt in älteren Dateien, dann 0. */
+  public int freePurchaseNuyen;
 
   /** {@code LifestyleLevel}-Enum-Name, z.B. {@code "MIDDLE"}. */
   public @NonNull String level = "STREET";

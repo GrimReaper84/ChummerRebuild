@@ -6,7 +6,6 @@ import java.util.Collections;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
@@ -21,7 +20,8 @@ import org.jspecify.annotations.Nullable;
  * danach fallen keine Monatskosten mehr an. Ab Mittelschicht lässt er sich wieder verkaufen; der Erlös ist die
  * Würfelsumme × 10 % des Kaufpreises (2W6, ohne Handicap SIN-Mensch oder in Eile 1W6). Erweitert lassen sich auch einzelne
  * Kategorien kaufen (RK S. 167): Preis ist ihr Anteil an den LP × Monatskosten × 100, danach kosten nur noch die übrigen
- * LP. Permanent Gekauftes lässt sich nicht steigern, nur verkaufen und neu kaufen (RK S. 167).
+ * LP. Das Buch regelt nicht, wie sich Gekauftes ändern lässt; als Hausregel (ADR-089) kostet ein Ausbau 100 × den Anstieg
+ * der Monatskosten, Senken erstattet nichts, und die gemerkten Kaufpreise folgen ({@link LifestyleUpgrade}).
  *
  * <p>Mit dem Runner-Kompendium kann er <b>erweitert</b> sein (RK S. 160–172): fünf Kategorien mit Stufen und
  * Lebensstilgaben ergeben Lebensstilpunkte, die über {@link LifestylePoints} die Kosten bestimmen. {@link #getLevel()}
@@ -48,7 +48,6 @@ public class Lifestyle {
   /** Name eines neuen Charakters für seinen ersten Lebensstil. */
   public static final String DEFAULT_NAME = "Wohnung";
 
-  private static final String PERMANENT_LOCK = "Permanent gekauft, erst verkaufen (RK S. 167)";
   private static final String FUNDED_LOCK = "Bezahlt der Treuhandfonds (RK S. 107)";
 
   /** Gratis-Anteil (Nuyen) aus dem Spielleiter-Modus bei der Erschaffung, ADR-070; zählt nicht ins Restgeld. */
@@ -73,6 +72,11 @@ public class Lifestyle {
   private int purchasePrice;
   /** Permanent gekaufte Kategorien mit ihrem Kaufpreis (RK S. 167). */
   private final Map<LifestyleCategory, Integer> permanentCategories = new EnumMap<>(LifestyleCategory.class);
+  /**
+   * Gratis übernommener Anteil der Kaufpreise bei der Erschaffung (besetzt, erbeutet; ADR-089); zählt nicht ins
+   * Restgeld und ist nie größer als die Summe der Kaufpreise.
+   */
+  private int freePurchaseNuyen;
   /** Nicht legal oder ohne SIN erworben, z.B. ein Unterschlupf (RK S. 167); bestimmt die Verfügbarkeit. */
   private boolean illegal;
 
@@ -132,7 +136,9 @@ public class Lifestyle {
 
   /**
    * Wechselt den Modus. Nach erweitert stehen alle Kategorien auf der bisherigen Stufe, was dieselben Kosten ergibt
-   * (RK S. 160); zurück nach einfach gilt {@link LifestylePoints#levelFor}, Lebensstilgaben entfallen.
+   * (RK S. 160); zurück nach einfach gilt {@link LifestylePoints#levelFor}, Lebensstilgaben und einzeln gekaufte
+   * Kategorien entfallen. Den Kaufpreis eines ganz permanenten Lebensstils passt {@link #upgradeOfSimple()} mit
+   * {@link #applyUpgrade} an (ADR-089).
    */
   public void setAdvanced(boolean advanced) {
     if (advanced == this.advanced) {
@@ -146,6 +152,7 @@ public class Lifestyle {
       qualities.clear();
       gradesBeforeArrears = null;
       permanentCategories.clear();
+      clampFreePurchase();
     }
     this.advanced = advanced;
   }
@@ -288,8 +295,12 @@ public class Lifestyle {
     if (funded) {
       return 0;
     }
-    int purchased = purchasePrice + permanentCategories.values().stream().mapToInt(Integer::intValue).sum();
-    return purchased + getMonthlyCost() * months;
+    return getPurchasedTotal() + getMonthlyCost() * months;
+  }
+
+  /** Summe aller Kaufpreise: ganzer Lebensstil plus einzeln gekaufte Kategorien. */
+  public int getPurchasedTotal() {
+    return purchasePrice + permanentCategories.values().stream().mapToInt(Integer::intValue).sum();
   }
 
   /**
@@ -343,7 +354,11 @@ public class Lifestyle {
    * addieren sich (Annahme Plan 5a). Auf ganze ¥ abgerundet.
    */
   private int withPercent(int baseCost) {
-    return baseCost * (100 + costPercent + PERCENT_PER_ROOMMATE * roommates) / 100;
+    return withPercent(baseCost, roommates);
+  }
+
+  private int withPercent(int baseCost, int withRoommates) {
+    return baseCost * (100 + costPercent + PERCENT_PER_ROOMMATE * withRoommates) / 100;
   }
 
   /** Setzt die Kostenänderung in Prozent; nur aus den Gaben des Charakters abgeleitet. */
@@ -375,37 +390,55 @@ public class Lifestyle {
 
   /**
    * Wechselt im Karrieremodus auf eine andere Stufe; der erste Monat der neuen Stufe ist bezahlt (Monate = 1), ein
-   * Rückstand entfällt damit.
+   * Rückstand entfällt damit. Ein permanenter Lebensstil hat keine Monate; sein Kaufpreis folgt
+   * {@link #upgradeOfLevel} (den Aufpreis bucht der Aufrufer).
    *
-   * @throws IllegalStateException wenn der Lebensstil permanent gekauft ist (RK S. 167)
+   * @throws IllegalStateException mit dem Grund aus {@link #getUpgradeProblem}
    */
   public void changeLevel(@NonNull LifestyleLevel newLevel) {
-    requireChangeable();
+    LifestyleUpgrade upgrade = upgradeOfLevel(newLevel);
+    requireUpgradable(upgrade);
     level = newLevel;
-    months = MIN_MONTHS;
-    missedMonths = 0;
+    applyUpgrade(upgrade);
+    if (!permanent) {
+      months = MIN_MONTHS;
+      missedMonths = 0;
+    }
   }
 
   /**
    * Ändert im Karrieremodus den erweiterten Lebensstil (Kategorien und Lebensstilgaben) wie einen Stufenwechsel: der
-   * erste Monat ist bezahlt, ein gemerkter Stand vor einem Verzug entfällt.
+   * erste Monat ist bezahlt, ein gemerkter Stand vor einem Verzug entfällt. Gekaufte Teile folgen
+   * {@link #upgradeOfAdvanced} (den Aufpreis bucht der Aufrufer); ganz permanent bleiben die Monate.
    *
-   * @throws IllegalStateException wenn der Lebensstil oder eine geänderte Kategorie permanent gekauft ist (RK S. 167)
+   * @throws IllegalStateException mit dem Grund aus {@link #getUpgradeProblem}
    */
   public void changeAdvanced(@NonNull Map<LifestyleCategory, LifestyleGrade> newGrades,
       @NonNull List<LifestyleQualityData> newQualities) {
-    requireChangeable();
-    for (LifestyleCategory category : permanentCategories.keySet()) {
-      if (newGrades.get(category) != getGrade(category)) {
-        throw new IllegalStateException(category.getDisplayName() + ": " + PERMANENT_LOCK);
-      }
-    }
+    LifestyleUpgrade upgrade = upgradeOfAdvanced(newGrades, newQualities);
+    requireUpgradable(upgrade);
     grades.clear();
     grades.putAll(newGrades);
     qualities.clear();
     qualities.addAll(newQualities);
-    months = MIN_MONTHS;
+    applyUpgrade(upgrade);
+    if (!permanent) {
+      months = MIN_MONTHS;
+    }
     gradesBeforeArrears = null;
+  }
+
+  /**
+   * Setzt die Mitbewohner und lässt gekaufte Teile {@link #upgradeOfRoommates} folgen (den Aufpreis bucht der
+   * Aufrufer).
+   *
+   * @throws IllegalStateException mit dem Grund aus {@link #getUpgradeProblem}
+   */
+  public void changeRoommates(int newRoommates) {
+    LifestyleUpgrade upgrade = upgradeOfRoommates(newRoommates);
+    requireUpgradable(upgrade);
+    setRoommates(newRoommates);
+    applyUpgrade(upgrade);
   }
 
   /**
@@ -553,24 +586,130 @@ public class Lifestyle {
     return purchasePrice;
   }
 
+  /** Ob der Lebensstil ganz oder in einzelnen Kategorien permanent gekauft ist. */
+  public boolean isOwned() {
+    return permanent || !permanentCategories.isEmpty();
+  }
+
+  // --- Ausbau des Gekauften (Hausregel, ADR-089; Preise nach GRW S. 312 und RK S. 167) ---
+
   /**
-   * Warum Stufe, Kategorien, Lebensstilgaben, Mitbewohner und Monate gerade nicht änderbar sind, oder {@code null}: ein
-   * permanenter Lebensstil lässt sich nicht steigern, nur verkaufen und neu kaufen (RK S. 167).
+   * Monatskosten aller LP samt Prozenten, als wäre nichts gekauft: der Wert, nach dem sich Kauf- und Aufpreise richten
+   * (GRW S. 312) und die Verfügbarkeit ihr Intervall (GRW S. 358).
    */
-  public @Nullable String getChangeProblem() {
-    return permanent ? PERMANENT_LOCK : null;
+  public int getValueMonthlyCost() {
+    return advanced ? withPercent(LifestylePoints.costOf(getPoints())) : monthlyCostOf(level);
   }
 
-  /** Wie {@link #getChangeProblem()}, zusätzlich gesperrt, wenn die Kategorie permanent gekauft ist. */
-  public @Nullable String getCategoryChangeProblem(@NonNull LifestyleCategory category) {
-    return permanent || permanentCategories.containsKey(category) ? PERMANENT_LOCK : null;
+  /** Aufpreis und Kaufpreise, wenn der einfache Lebensstil auf {@code target} wechselt. */
+  public @NonNull LifestyleUpgrade upgradeOfLevel(@NonNull LifestyleLevel target) {
+    return upgrade(withPercent(target.getMonthlyCost()), grades, getPoints());
   }
 
-  private void requireChangeable() {
-    String problem = getChangeProblem();
+  /** Aufpreis und Kaufpreise, wenn der erweiterte Lebensstil diese Kategorien und Lebensstilgaben bekommt. */
+  public @NonNull LifestyleUpgrade upgradeOfAdvanced(@NonNull Map<LifestyleCategory, LifestyleGrade> targetGrades,
+      @NonNull List<LifestyleQualityData> targetQualities) {
+    int points = pointsOf(targetGrades, targetQualities);
+    return upgrade(withPercent(LifestylePoints.costOf(points)), targetGrades, points);
+  }
+
+  /**
+   * Aufpreis und Kaufpreise beim Wechsel zurück zum einfachen Lebensstil: Stufe nach {@link LifestylePoints#levelFor}
+   * ohne Lebensstilgaben; einzeln gekaufte Kategorien entfallen.
+   */
+  public @NonNull LifestyleUpgrade upgradeOfSimple() {
+    LifestyleUpgrade upgrade = upgrade(withPercent(getLevel().getMonthlyCost()), grades, getPoints());
+    return new LifestyleUpgrade(permanent ? upgrade.surcharge() : 0, upgrade.purchasePrice(), Map.of());
+  }
+
+  /** Aufpreis und Kaufpreise mit so vielen Mitbewohnern (je +10 %, GRW S. 312). */
+  public @NonNull LifestyleUpgrade upgradeOfRoommates(int targetRoommates) {
+    int base = advanced ? LifestylePoints.costOf(getPoints()) : level.getMonthlyCost();
+    return upgrade(withPercent(base, targetRoommates), grades, getPoints());
+  }
+
+  /**
+   * Ganz permanent: der Kaufpreis ändert sich um 100 × die Differenz der Wert-Monatskosten (nicht unter 0), bezahlt wird
+   * nur ein Anstieg. Einzeln gekaufte Kategorien mit neuer Stufe bekommen ihren Preis nach RK S. 167 aus dem neuen
+   * Stand; bezahlt wird, was er steigt.
+   */
+  private @NonNull LifestyleUpgrade upgrade(int targetValueMonthly, @NonNull Map<LifestyleCategory, LifestyleGrade> targetGrades,
+      int targetPoints) {
+    int surcharge = 0;
+    int price = purchasePrice;
+    if (permanent) {
+      long delta = ((long) targetValueMonthly - getValueMonthlyCost()) * PERMANENT_MONTHS;
+      price = Math.toIntExact(Math.max(0, purchasePrice + delta));
+      surcharge = Math.toIntExact(Math.max(0, delta));
+    }
+    Map<LifestyleCategory, Integer> categories = new EnumMap<>(LifestyleCategory.class);
+    for (Map.Entry<LifestyleCategory, Integer> bought : permanentCategories.entrySet()) {
+      LifestyleGrade target = targetGrades.get(bought.getKey());
+      if (target == null || target == getGrade(bought.getKey())) {
+        categories.put(bought.getKey(), bought.getValue());
+        continue;
+      }
+      int newPrice = targetPoints == 0 ? 0 : Math.toIntExact(
+          (long) targetValueMonthly * PERMANENT_MONTHS * target.getPoints() / targetPoints);
+      categories.put(bought.getKey(), newPrice);
+      surcharge += Math.max(0, newPrice - bought.getValue());
+    }
+    return new LifestyleUpgrade(surcharge, price, categories);
+  }
+
+  /**
+   * Warum diese Änderung nicht geht, oder {@code null}: Ein Aufpreis ist wie ein Kauf gesperrt, solange ein
+   * Treuhandfonds zahlt oder Schulden offen sind (sonst bezahlte er die gesenkten Stufen, RK S. 168).
+   */
+  public @Nullable String getUpgradeProblem(@NonNull LifestyleUpgrade upgrade) {
+    return upgrade.surcharge() > 0 ? purchaseBlocker() : null;
+  }
+
+  private void requireUpgradable(@NonNull LifestyleUpgrade upgrade) {
+    String problem = getUpgradeProblem(upgrade);
     if (problem != null) {
       throw new IllegalStateException(problem);
     }
+  }
+
+  /**
+   * Übernimmt die Kaufpreise einer Vorschau, nachdem der Lebensstil geändert ist (bei der Erschaffung ruft die
+   * Oberfläche das nach dem jeweiligen Setter).
+   */
+  public void applyUpgrade(@NonNull LifestyleUpgrade upgrade) {
+    int before = getPurchasedTotal();
+    if (permanent) {
+      purchasePrice = upgrade.purchasePrice();
+    }
+    if (!permanentCategories.isEmpty()) {
+      permanentCategories.putAll(upgrade.categoryPrices());
+    }
+    int after = getPurchasedTotal();
+    if (after < before) {
+      // Senken nimmt den Gratis-Anteil anteilig mit, damit bezahlte Teile bezahlt bleiben
+      freePurchaseNuyen = Math.toIntExact((long) freePurchaseNuyen * after / before);
+    }
+    clampFreePurchase();
+  }
+
+  /** Gratis übernommener Anteil der Kaufpreise bei der Erschaffung (ADR-089). */
+  public int getFreePurchaseNuyen() {
+    return freePurchaseNuyen;
+  }
+
+  /** Schreibt einen gratis übernommenen Kauf oder Aufpreis gut; begrenzt auf die Summe der Kaufpreise. */
+  public void addFreePurchase(int nuyen) {
+    restoreFreePurchase(freePurchaseNuyen + nuyen);
+  }
+
+  /** Setzt den Gratis-Anteil aus einer Speicherdatei (nicht unter 0, nicht über die Kaufpreise). */
+  public void restoreFreePurchase(int nuyen) {
+    freePurchaseNuyen = Math.max(0, nuyen);
+    clampFreePurchase();
+  }
+
+  private void clampFreePurchase() {
+    freePurchaseNuyen = Math.min(freePurchaseNuyen, getPurchasedTotal());
   }
 
   /**
@@ -627,7 +766,7 @@ public class Lifestyle {
     if (problem != null) {
       throw new IllegalStateException(problem);
     }
-    purchasePrice = getPermanentPrice() + permanentCategories.values().stream().mapToInt(Integer::intValue).sum();
+    purchasePrice = getPermanentPrice() + getPurchasedTotal();
     permanentCategories.clear();
     permanent = true;
     months = MIN_MONTHS;
@@ -641,6 +780,7 @@ public class Lifestyle {
     permanent = false;
     purchasePrice = 0;
     months = MIN_MONTHS;
+    clampFreePurchase();
   }
 
   /** Warum der ganze Lebensstil nicht verkauft werden kann, oder {@code null}: nur permanent und ab Mittelschicht. */
@@ -728,6 +868,7 @@ public class Lifestyle {
   /** Nimmt den Kauf einer Kategorie bei der Erschaffung zurück (dort ist nichts gebucht). */
   public void cancelPermanentCategory(@NonNull LifestyleCategory category) {
     permanentCategories.remove(category);
+    clampFreePurchase();
   }
 
   /**
@@ -754,6 +895,7 @@ public class Lifestyle {
       throw new IllegalStateException(problem);
     }
     permanentCategories.remove(category);
+    clampFreePurchase();
   }
 
   /** Stellt den permanenten Kauf aus einer Speicherdatei wieder her (ohne Prüfungen, negative Preise werden zu 0). */
@@ -817,17 +959,12 @@ public class Lifestyle {
 
   /** Intervall der Verfügbarkeitsprobe nach dem Monatspreis aller LP (GRW S. 358, RK S. 167). */
   public @NonNull AvailabilityInterval getAvailabilityInterval() {
-    return AvailabilityInterval.of(fullMonthlyCost());
+    return AvailabilityInterval.of(getValueMonthlyCost());
   }
 
   /** Preis je Tag zu diesen Monatskosten (RK S. 166: ein Dreißigstel, abgerundet). */
   public static int dailyCostOf(int monthlyCost) {
     return monthlyCost / DAYS_PER_MONTH;
-  }
-
-  /** Monatskosten aller LP samt Prozenten, auch wenn Teile permanent gekauft sind. */
-  private int fullMonthlyCost() {
-    return advanced ? withPercent(LifestylePoints.costOf(getPoints())) : monthlyCostOf(level);
   }
 
   /**
@@ -846,16 +983,9 @@ public class Lifestyle {
     return vehicles + (permanent ? ", mit dem permanenten Kauf auch die Fahrzeuge selbst" : "") + " (RK S. 168)";
   }
 
-  /**
-   * Warum sich diese Hotel-Vorlage nicht anwenden lässt, oder {@code null}: nur erweitert und nur, wenn keine der
-   * vier Kategorien permanent gekauft ist (RK S. 167).
-   */
+  /** Warum sich eine Hotel-Vorlage nicht anwenden lässt, oder {@code null}: nur erweitert (RK S. 166). */
   public @Nullable String getHotelProblem() {
-    if (!advanced) {
-      return "Nur im erweiterten Lebensstil (RK S. 166)";
-    }
-    return LifestyleHotel.CATEGORIES.stream().map(this::getCategoryChangeProblem)
-        .filter(Objects::nonNull).findFirst().orElse(null);
+    return advanced ? null : "Nur im erweiterten Lebensstil (RK S. 166)";
   }
 
   /**

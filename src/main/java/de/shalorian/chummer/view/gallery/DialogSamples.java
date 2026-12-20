@@ -62,6 +62,10 @@ final class DialogSamples {
             .warning()
             .withText("Die Verfügbarkeit liegt über dem erlaubten Wert.")
             .show(owner()))),
+        AppButton.secondary("Bestätigung mit Option", () -> show(new ConfirmDialog("Muster kaufen?", "Kaufen")
+            .withText("Preis: " + Numbers.nuyen(50000) + " aus dem Ressourcengeld.")
+            .withOption("Gratis (z.B. besetzt oder erbeutet)", "Zählt nicht gegen das Ressourcengeld.")
+            .show(owner()))),
         AppButton.secondary("Einzelauswahl", () -> show(describe(single().show(owner())))),
         AppButton.secondary("Mehrfachauswahl", () -> show(describe(multiple().show(owner())))),
         AppButton.secondary("Katalog", this::openCatalog)};

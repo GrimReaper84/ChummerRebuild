@@ -6,7 +6,10 @@ import de.shalorian.chummer.model.character.LogCategory;
 import de.shalorian.chummer.model.character.LogEntry;
 import de.shalorian.chummer.model.character.equipment.Equipment;
 import de.shalorian.chummer.model.character.option.RuleOptions;
+import de.shalorian.chummer.utils.Numbers;
+import de.shalorian.chummer.view.component.ChangeRow;
 import de.shalorian.chummer.view.component.Notices;
+import de.shalorian.chummer.view.component.dialog.ConfirmDialog;
 import de.shalorian.chummer.view.dialog.CatalogSelectDialogController;
 import de.shalorian.chummer.view.dialog.DialogButtons;
 import de.shalorian.chummer.view.dialog.DialogHandle;
@@ -163,6 +166,30 @@ public final class TabServices {
     button.pseudoClassStateChanged(BLOCKED, true);
     button.setTooltip(new Tooltip(reason));
     button.setOnAction(_ -> warn(title, reason + "."));
+  }
+
+  /**
+   * Rückfrage vor einem Kauf bei der Erschaffung (zählt gegen das Ressourcengeld) mit dem Haken „Gratis“ für besetzte
+   * oder erbeutete Unterkünfte (ADR-089). Im Spielleiter-Modus ohne Rückfrage bezahlt: dessen Gratis-Anteile
+   * (ADR-070) übernehmen das.
+   *
+   * @param title   Frage, z.B. „Lebensstil ausbauen?“
+   * @param confirm Knopftext, z.B. „Ausbauen“
+   * @param change  Zeile „vorher → nachher“, z.B. der Kaufpreis
+   */
+  public @NonNull SpendChoice confirmCreationPurchase(@NonNull Character c, @NonNull String title,
+      @NonNull String confirm, int price, @NonNull ChangeRow change) {
+    if (c.isGmMode()) {
+      return SpendChoice.PAY;
+    }
+    ConfirmDialog dialog = new ConfirmDialog(title, confirm)
+        .withText("Preis: %s aus dem Ressourcengeld.".formatted(Numbers.nuyen(price)))
+        .withChange(change)
+        .withOption("Gratis (z.B. besetzt oder erbeutet)", "Zählt nicht gegen das Ressourcengeld.");
+    if (!dialog.show(owner())) {
+      return SpendChoice.CANCEL;
+    }
+    return dialog.isOptionSelected() ? SpendChoice.FREE : SpendChoice.PAY;
   }
 
   /** Weicher Hinweis unten rechts (Projektregeln Abschnitt 8). */

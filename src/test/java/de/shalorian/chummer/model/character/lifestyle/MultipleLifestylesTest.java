@@ -197,6 +197,25 @@ class MultipleLifestylesTest {
     assertEquals(0, loadedHome.getMonthlyCost());
   }
 
+  /**
+   * Erschaffung: ein gratis übernommener Kauf (besetzt, erbeutet, ADR-089) zählt nicht gegen das Ressourcengeld,
+   * bleibt beim Speichern erhalten und behält seinen vollen Kaufpreis.
+   */
+  @Test
+  void freePurchaseIsNotChargedAndSurvivesSaving() {
+    c.getRuleOptions().setBookEnabled("RC", true);
+    Lifestyle hideout = c.addLifestyle("Unterschlupf");
+    hideout.setLevel(LifestyleLevel.MIDDLE);
+    int before = c.getRemainingNuyen();
+    hideout.buyPermanent();
+    hideout.addFreePurchase(hideout.getPurchasePrice());
+    assertEquals(before + 5_000, c.getRemainingNuyen(), "auch der eine Monat entfällt, gratis zählt nichts");
+
+    Lifestyle loaded = CharacterStore.restore(CharacterStore.snapshot(c)).getEquipment().getLifestyles().get(1);
+    assertEquals(500_000, loaded.getPurchasePrice());
+    assertEquals(500_000, loaded.getFreePurchaseNuyen());
+  }
+
   /** Datei vor ADR-078 mit nur einem Feld {@code lifestyle}: wird der einzige Hauptlebensstil. */
   @Test
   void oldFileLoadsAsMainLifestyle(@TempDir Path dir) throws IOException {
