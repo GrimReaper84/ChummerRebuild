@@ -27,4 +27,9 @@ public interface Sourced {
     };
     return book + " S. " + page;
   }
+
+  /** Wie {@link #pageReference(int)} für Kataloge, die die Seite als Text führen; leer, wenn sie keine Zahl ist. */
+  default @NonNull String pageReference(@NonNull String page) {
+    return page.matches("\\d+") ? pageReference(Integer.parseInt(page)) : "";
+  }
 }

@@ -34,7 +34,8 @@ Löschen. Farbe trägt Bedeutung, nicht Dekoration.
 | Suche | `SearchField`, Filterregel `SearchText.matches` |
 | Eine von wenigen Möglichkeiten | `SegmentedControl`, als Filter `.asChips()` |
 | Reiter innerhalb einer Seite | `SubTabs` |
-| Tabelle | `DataGrid` mit `GridColumn`, Zwischenüberschriften mit `showSections`, Filter von außen mit `setFilter`; sehr lange oder sortierbare Listen weiter `TableView` |
+| Tabelle | `DataGrid` mit `GridColumn`, Zwischenüberschriften mit `showSections`, Filter von außen mit `setFilter`, Einzelheiten je Zeile mit `expandable`; sehr lange oder sortierbare Listen weiter `TableView` |
+| Liste nach Kategorien, Einzelheiten des gewählten Eintrags daneben (ADR-035) | `MasterDetail` mit `showSections`, `setFilter`, `selectedProperty` |
 | Meldung, Ja/Nein, Löschfrage, Texteingabe, zwei bis drei Aktionen | `AppDialogs` |
 | Rückfrage mit Auswirkungen oder Häkchen | `ConfirmDialog` |
 | Auswahl aus einer Liste, einzeln oder mehrfach | `SelectionDialog` |
@@ -42,7 +43,7 @@ Löschen. Farbe trägt Bedeutung, nicht Dekoration.
 | Jeder andere Dialog | `DialogFrame` in einer `DialogStage`, Breite über `DialogSize` |
 
 Textfelder, Auswahllisten, Checkboxen, Radioknöpfe und Spinner bleiben Standard-Controls; `style.css` passt sie an.
-Alle Bausteine außer `SegmentedControl`, `DataGrid`, `LockedValue` und `StatTile` lassen sich in FXML vollständig einstellen.
+Alle Bausteine außer `SegmentedControl`, `DataGrid`, `MasterDetail`, `LockedValue` und `StatTile` lassen sich in FXML vollständig einstellen.
 
 **Einen Baustein ergänzen:** Klasse in `view.component` mit parameterlosem Konstruktor und zu jedem Setter einem Getter
 (sonst kennt FXML die Eigenschaft nicht), Stilklasse `app-…` mit Regeln in `style.css` (ein Test prüft, dass es sie
@@ -91,4 +92,4 @@ Bis zu ihrem eigenen Plan nutzen sie die alten Klassen weiter: `.card`, `.hint-c
 
 **Rahmen (ADR-049):** gruppierte Seitenleiste, schmale Kopfzeile, Fußzeile `BP | Nuyen | Essenz` bzw.
 `Karma | Nuyen | Essenz`, Status als Slide-Panel oder statisch; Listen mit Kategorien als Master-Detail
-(Baum links, Details rechts, ADR-035).
+(Liste links, Einzelheiten rechts, ADR-035) über `MasterDetail`.

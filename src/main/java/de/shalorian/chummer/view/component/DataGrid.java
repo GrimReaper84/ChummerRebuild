@@ -1,7 +1,10 @@
 package de.shalorian.chummer.view.component;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import javafx.css.PseudoClass;
@@ -15,6 +18,7 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
+import org.kordamp.ikonli.fontawesome6.FontAwesomeSolid;
 
 /**
  * Tabelle mit Kopf, Trennlinien und Hervorhebung der Zeile unter der Maus. Spalten sind so breit wie ihr Inhalt; den
@@ -35,6 +39,16 @@ import org.jspecify.annotations.Nullable;
  *
  * <p>Die Zellen entstehen einmal je {@link #show}; die Suche blendet Zeilen nur aus, damit Knöpfe und Stepper darin
  * ihre Verdrahtung behalten. Für sehr lange oder sortierbare Listen ist {@code TableView} besser.
+ *
+ * <p>Mit {@link #expandable} bekommt jede Zeile vorn einen Pfeil; aufgeklappt steht darunter eine Zeile über alle
+ * Spalten mit Einzelheiten, z.B. den Kräften eines Geistes:
+ *
+ * <pre>{@code
+ * DataGrid<Spirit> spirits = new DataGrid<Spirit>(List.of(
+ *         GridColumn.text("Geist", spirit -> spirit.getData().name()).growing(),
+ *         GridColumn.number("Kraft", spirit -> Numbers.integer(spirit.getForce()))))
+ *     .expandable(spirit -> AppText.small(spirit.getData().statsText(spirit.getForce())));
+ * }</pre>
  *
  * @param <T> Typ der Zeilen
  */
@@ -57,6 +71,12 @@ public class DataGrid<T> extends VBox {
   private @NonNull Predicate<T> filter = _ -> true;
   private @Nullable Function<T, String> searchText;
   private @Nullable EmptyState emptyState;
+  /** Baut die Einzelheiten einer aufgeklappten Zeile; {@code null}, solange die Tabelle nicht aufklappbar ist. */
+  private @Nullable Function<T, Node> details;
+  /** Aufgeklappte Zeilen (Identität); bleiben bei {@link #show}, solange die Zeile noch da ist. */
+  private final @NonNull Set<T> expanded = Collections.newSetFromMap(new IdentityHashMap<>());
+  /** Knoten der Einzelheiten je Zeile, in der Reihenfolge von {@link #rows}; leer, wenn zugeklappt. */
+  private final @NonNull List<List<Node>> detailNodes = new ArrayList<>();
 
   public DataGrid(@NonNull List<GridColumn<T>> columns) {
     this.columns = List.copyOf(columns);
@@ -90,6 +110,19 @@ public class DataGrid<T> extends VBox {
     return this;
   }
 
+  /**
+   * Zeilen lassen sich aufklappen; {@code rowDetails} baut, was darunter erscheint. Der Pfeil steht in einer eigenen
+   * Spalte vor der ersten.
+   */
+  public @NonNull DataGrid<T> expandable(@NonNull Function<T, Node> rowDetails) {
+    if (details == null) {
+      grid.getColumnConstraints().addFirst(new ColumnConstraints());
+    }
+    details = rowDetails;
+    showSections(sections);
+    return this;
+  }
+
   /** Was ohne Zeilen statt der Tabelle erscheint. */
   public @NonNull DataGrid<T> withEmptyState(@NonNull EmptyState state) {
     emptyState = state;
@@ -118,6 +151,8 @@ public class DataGrid<T> extends VBox {
     sections.forEach(section -> rows.addAll(section.rows()));
     rowNodes.clear();
     titleNodes.clear();
+    detailNodes.clear();
+    expanded.retainAll(rows);
     grid.getChildren().clear();
     getChildren().clear();
     if (rows.isEmpty() && emptyState != null) {
@@ -130,6 +165,8 @@ public class DataGrid<T> extends VBox {
       titleNodes.add(section.title().isEmpty() ? List.of() : addTitle(section.title(), gridRow++));
       for (T row : section.rows()) {
         rowNodes.add(addRow(row, gridRow++));
+        detailNodes.add(details != null && expanded.contains(row) ? addDetails(details.apply(row), gridRow++)
+            : List.of());
       }
     }
     if (searchText != null) {
@@ -146,7 +183,7 @@ public class DataGrid<T> extends VBox {
       if (!column.header().isEmpty()) {
         AppText header = AppText.overline(column.header());
         header.setMinWidth(Region.USE_PREF_SIZE);
-        addCell(header, column, i, 0);
+        addCell(header, column, i + firstColumn(), 0);
       }
     }
   }
@@ -155,15 +192,32 @@ public class DataGrid<T> extends VBox {
     Region background = addBackground("app-grid-section", index);
     HBox cell = new HBox(AppText.overline(title));
     cell.getStyleClass().add("app-grid-cell");
-    grid.add(cell, 0, index, columns.size(), 1);
+    grid.add(cell, 0, index, columns.size() + firstColumn(), 1);
     return List.of(background, cell);
+  }
+
+  /** Zeile mit den Einzelheiten unter einer aufgeklappten Zeile, eingerückt unter den Pfeil. */
+  private @NonNull List<Node> addDetails(@NonNull Node content, int index) {
+    Region background = addBackground("app-grid-details", index);
+    VBox cell = new VBox(content);
+    cell.getStyleClass().add("app-grid-cell");
+    grid.add(cell, 1, index, columns.size(), 1);
+    return List.of(background, cell);
+  }
+
+  /** Spalte der ersten {@link GridColumn}: 1, wenn davor der Pfeil zum Aufklappen steht. */
+  private int firstColumn() {
+    return details == null ? 0 : 1;
   }
 
   private @NonNull List<Node> addRow(@NonNull T row, int index) {
     Region background = addBackground("app-grid-row", index);
     List<Node> nodes = new ArrayList<>(List.of(background));
+    if (details != null) {
+      nodes.add(addToggle(row, index));
+    }
     for (int i = 0; i < columns.size(); i++) {
-      nodes.add(addCell(columns.get(i).cell().apply(row), columns.get(i), i, index));
+      nodes.add(addCell(columns.get(i).cell().apply(row), columns.get(i), i + firstColumn(), index));
     }
     // Die Zellen liegen über dem Hintergrund und nehmen ihm die Maus ab, deshalb zählt jede Zelle der Zeile mit.
     for (Node node : nodes) {
@@ -171,6 +225,33 @@ public class DataGrid<T> extends VBox {
           background.pseudoClassStateChanged(HOVERED, nodes.stream().anyMatch(Node::isHover)));
     }
     return nodes;
+  }
+
+  private @NonNull Node addToggle(@NonNull T row, int index) {
+    boolean open = expanded.contains(row);
+    AppButton toggle = AppButton.icon(open ? FontAwesomeSolid.CHEVRON_DOWN : FontAwesomeSolid.CHEVRON_RIGHT,
+        open ? "Zuklappen" : "Aufklappen", () -> {
+          if (!expanded.remove(row)) {
+            expanded.add(row);
+          }
+          showSections(sections);
+          focusToggle(row);
+        }).compact();
+    HBox cell = new HBox(toggle);
+    cell.getStyleClass().add("app-grid-cell");
+    cell.setFillHeight(false);
+    cell.setAlignment(Pos.CENTER);
+    cell.setMinWidth(Region.USE_PREF_SIZE);
+    grid.add(cell, 0, index);
+    return cell;
+  }
+
+  /** Nach dem Neuaufbau den Pfeil derselben Zeile fokussieren, damit die Tastatur dort weitermachen kann. */
+  private void focusToggle(@NonNull T row) {
+    int index = rows.indexOf(row);
+    if (index >= 0 && rowNodes.get(index).get(1) instanceof HBox cell && !cell.getChildren().isEmpty()) {
+      cell.getChildren().getFirst().requestFocus();
+    }
   }
 
   private @NonNull Region addBackground(@NonNull String style, int row) {
@@ -210,6 +291,7 @@ public class DataGrid<T> extends VBox {
       int visibleBefore = visible;
       for (T row : sections.get(i).rows()) {
         boolean matches = matches(row);
+        showNodes(detailNodes.get(index), matches);
         showNodes(rowNodes.get(index++), matches);
         visible += matches ? 1 : 0;
       }

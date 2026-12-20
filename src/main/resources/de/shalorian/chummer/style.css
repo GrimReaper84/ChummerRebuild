@@ -809,12 +809,96 @@
     -fx-border-width: 0 0 1 0;
 }
 
+.app-grid-details {
+    -fx-background-color: -ds-surface-container-lowest;
+    -fx-border-color: -ds-outline-variant-soft;
+    -fx-border-width: 0 0 1 0;
+}
+
 .app-grid-cell {
     -fx-padding: 8;
 }
 
 .app-grid-no-match {
     -fx-padding: 12;
+}
+
+/* Liste mit Einzelheiten (MasterDetail) */
+.app-master-detail {
+    -fx-background-color: -ds-surface-container-low;
+    -fx-background-radius: 8;
+    -fx-border-color: -ds-outline-variant;
+    -fx-border-radius: 8;
+    -fx-padding: 1;
+}
+
+.app-master-detail-list {
+    -fx-background-color: -ds-surface-container-lowest;
+    -fx-background-radius: 7 0 0 7;
+    -fx-border-color: -ds-outline-variant;
+    -fx-border-width: 0 1 0 0;
+    -fx-padding: 8;
+    -fx-spacing: 4;
+}
+
+.app-master-detail-list:stacked {
+    -fx-background-radius: 7 7 0 0;
+    -fx-border-width: 0 0 1 0;
+}
+
+.app-master-detail-list:focused {
+    -fx-border-color: -ds-outline-variant -ds-outline-variant -ds-outline-variant -ds-primary;
+    -fx-border-width: 0 1 0 2;
+}
+
+.app-master-detail-list:stacked:focused {
+    -fx-border-width: 0 0 1 2;
+}
+
+.app-master-detail-group {
+    -fx-padding: 4 8 4 8;
+    -fx-background-radius: 4;
+    -fx-cursor: hand;
+}
+
+.app-master-detail-group .ikonli-font-icon {
+    -fx-icon-color: -ds-on-surface-variant;
+    -fx-icon-size: 10;
+}
+
+.app-master-detail-group:hover {
+    -fx-background-color: -ds-surface-container-high;
+}
+
+.app-master-detail-group:focused {
+    -fx-border-color: -ds-primary;
+    -fx-border-radius: 4;
+}
+
+.app-master-detail-item {
+    -fx-padding: 6 8 6 8;
+    -fx-background-radius: 4;
+    -fx-border-color: transparent;
+    -fx-border-radius: 4;
+    -fx-cursor: hand;
+}
+
+.app-master-detail-item:hover {
+    -fx-background-color: -ds-surface-container-high;
+}
+
+.app-master-detail-item:selected {
+    -fx-background-color: -ds-secondary-container;
+    -fx-border-color: -ds-primary;
+}
+
+.app-master-detail-item:selected .app-text {
+    -fx-text-fill: -ds-on-secondary-container;
+}
+
+.app-master-detail-pane {
+    -fx-padding: 24;
+    -fx-spacing: 16;
 }
 
 /* Dialograhmen (DialogFrame) */

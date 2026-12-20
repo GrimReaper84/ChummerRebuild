@@ -10,6 +10,7 @@ import de.shalorian.chummer.view.component.EmptyState;
 import de.shalorian.chummer.view.component.GridColumn;
 import de.shalorian.chummer.view.component.GridSection;
 import de.shalorian.chummer.view.component.LockedValue;
+import de.shalorian.chummer.view.component.MasterDetail;
 import de.shalorian.chummer.view.component.SegmentedControl;
 import de.shalorian.chummer.view.component.StatTile;
 import de.shalorian.chummer.view.component.Stepper;
@@ -19,6 +20,7 @@ import java.util.List;
 import java.util.function.Function;
 import javafx.geometry.Insets;
 import javafx.scene.Node;
+import javafx.scene.layout.VBox;
 import org.jspecify.annotations.NonNull;
 import org.kordamp.ikonli.fontawesome6.FontAwesomeSolid;
 
@@ -43,6 +45,8 @@ final class StructureSamples {
         GallerySupport.section("Gesperrter Wert", lockedValue()),
         GallerySupport.section("Reiter innerhalb einer Seite", subTabs()),
         GallerySupport.section("Tabelle", grid()),
+        GallerySupport.section("Tabelle, aufklappbar", expandableGrid()),
+        GallerySupport.section("Liste mit Einzelheiten", masterDetail()),
         GallerySupport.section("Tabelle ohne Einträge", new DataGrid<>(columns())
             .withEmptyState(new EmptyState("Noch keine Fertigkeiten", "Gesteigerte Fertigkeiten erscheinen hier.",
                 AppButton.add("Fertigkeit hinzufügen", GallerySupport::nothing)))));
@@ -80,6 +84,25 @@ final class StructureSamples {
         new GridSection<>("Sozial", List.of(new SampleSkill("Führung", "CHA", 0, 2),
             new SampleSkill("Gebräuche", "CHA", 2, 6)))));
     return grid;
+  }
+
+  private static @NonNull Node expandableGrid() {
+    DataGrid<SampleSkill> grid = new DataGrid<>(columns())
+        .expandable(skill -> AppText.small("Spezialisierungen, Quelle und Wirkung von " + skill.name()));
+    grid.show(List.of(new SampleSkill("Spruchzauberei", "MAG", 5, 10), new SampleSkill("Herbeirufen", "MAG", 3, 8)));
+    return grid;
+  }
+
+  private static @NonNull Node masterDetail() {
+    MasterDetail<SampleSkill> view = new MasterDetail<>(SampleSkill::name, skill -> Numbers.integer(skill.pool()),
+        skill -> new VBox(8, AppText.overline(skill.attribute()), AppText.headline(skill.name()),
+            AppText.body("Stufe " + Numbers.integer(skill.rating()) + ", Pool " + Numbers.integer(skill.pool()))));
+    view.showSections(List.of(
+        new GridSection<>("Magie", List.of(new SampleSkill("Spruchzauberei", "MAG", 5, 10),
+            new SampleSkill("Herbeirufen", "MAG", 3, 8))),
+        new GridSection<>("Sozial", List.of(new SampleSkill("Führung", "CHA", 0, 2),
+            new SampleSkill("Gebräuche", "CHA", 2, 6)))));
+    return view;
   }
 
   private static @NonNull List<GridColumn<SampleSkill>> columns() {

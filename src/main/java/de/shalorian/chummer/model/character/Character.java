@@ -611,6 +611,19 @@ public class Character {
   }
 
   /**
+   * Würfel gegen Entzug: verstärkte Willenskraft plus das verstärkte Attribut der Tradition (GRW S. 210). Der
+   * Verletzungsmodifikator zählt nicht mit, weil die Probe dem Widerstand gegen Schaden dient (GRW S. 193 nimmt
+   * Schadenswiderstandsproben davon aus).
+   */
+  public @NonNull DicePool getDrainResistancePool() {
+    AttributeType second = tradition.getDrainAttribute();
+    int willpower = getAugmentedAttributeValue(AttributeType.WIL);
+    int other = getAugmentedAttributeValue(second);
+    return new DicePool(willpower + other, "%s %d + %s %d".formatted(AttributeType.WIL.getAbbreviation(), willpower,
+        second.getAbbreviation(), other));
+  }
+
+  /**
    * Essenz des Charakters, auf {@value #ESSENCE_DECIMALS} Nachkommastellen gerundet. Alle Charaktere
    * beginnen mit Essenz 6 (metatypunabhängig); davon wird der Essenzverlust durch Implantate nach der
    * GRW-Kombinationsregel abgezogen (S. 111): Cyberware- und Bioware-Verlust werden getrennt summiert,
@@ -3531,6 +3544,18 @@ public class Character {
       return true;
     }
     return spells.size() < SPELL_CAP_MULTIPLIER * highestSpellcastingRating();
+  }
+
+  /**
+   * Warum bei der Erschaffung kein weiterer Zauber geht (Grenze aus {@link #canAddSpellAtCreation()}), oder
+   * {@code null}.
+   */
+  public @Nullable String getSpellLimitProblem() {
+    if (canAddSpellAtCreation()) {
+      return null;
+    }
+    return "Zauberlimit erreicht: höchstens %d Zauber (doppelte Stufe in Spruchzauberei oder Ritualzauberei)"
+        .formatted(SPELL_CAP_MULTIPLIER * highestSpellcastingRating());
   }
 
   private int highestSpellcastingRating() {

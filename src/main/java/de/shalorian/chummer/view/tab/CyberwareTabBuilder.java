@@ -170,7 +170,7 @@ public final class CyberwareTabBuilder {
   }
 
   /**
-   * Implantat-Grid inkl. Kopfzeile (Zeile 0), inhaltsbasierte Spalten analog {@code MagicTabBuilder.buildSpellGrid()}.
+   * Implantat-Grid inkl. Kopfzeile (Zeile 0), inhaltsbasierte Spalten.
    */
   private static @NonNull MigPane buildCyberwareGrid(@NonNull String[] headers) {
     MigPane grid = new MigPane(MIGPANE_HIDEMODE_3, "[][][][center][right][right][][]");

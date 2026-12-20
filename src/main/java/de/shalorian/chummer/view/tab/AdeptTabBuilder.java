@@ -51,7 +51,8 @@ import org.tbee.javafx.scene.layout.MigPane;
 public final class AdeptTabBuilder {
 
   private final @NonNull VBox adeptContainer;
-  private final @NonNull SituationalPoolSection poolSection = new SituationalPoolSection();
+  /** Karte situative Pools; entsteht bei {@link #build}, weil sie den Charakter braucht. */
+  private @Nullable SituationalPoolCard poolCard;
   private final @NonNull CharacterTabHost host;
   private final @NonNull IncrementWiring wiring;
   private final @NonNull List<Runnable> refreshers = new ArrayList<>();
@@ -75,8 +76,8 @@ public final class AdeptTabBuilder {
    */
   public void refresh() {
     refreshers.forEach(Runnable::run);
-    if (character != null) {
-      poolSection.build(character);
+    if (poolCard != null) {
+      poolCard.refresh();
     }
   }
 
@@ -123,7 +124,11 @@ public final class AdeptTabBuilder {
     for (AdeptPower power : ch.getAdeptPowers().getPowers()) {
       addPowerRow(grid, row++, power, ch);
     }
-    adeptContainer.getChildren().add(poolSection.build(ch));
+    SituationalPoolCard pools = new SituationalPoolCard(ch);
+    // die übrige Seite ist noch nicht umgestellt; der Abstand ersetzt die Trennlinie des alten Abschnitts
+    VBox.setMargin(pools, new Insets(20, 0, 0, 0));
+    poolCard = pools;
+    adeptContainer.getChildren().add(pools);
     refresh();
   }
 

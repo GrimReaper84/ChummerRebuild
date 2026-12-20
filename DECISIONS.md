@@ -1062,3 +1062,26 @@ weiter Schaden, Schild, Implantaten und Gaben. Überholt ADR-065 in diesem Punkt
 
 **Warum:** Nutzerentscheidungen 2026-12-20 (besetzte Häuser und eroberte Gang-Basen als kostenloser Kauf, Ausbau
 statt Verkauf mit Verlust), `docs/plaene/archiv/lebensstil_ausbau_plan.md`.
+
+### ADR-090: Seite „Magie“ aus Karten, Master-Detail und aufklappbare Tabellen (2026-12-20)
+- **Aufbau wie die Vorlage:** Kopfleiste ohne eigene Überschrift (Tradition, „Entzug: WIL + LOG (8)“, rechts Zauber,
+  gebundene Geister gegen Charisma und gebundene Foki gegen Magie), darunter die Karten Zauber, Geister, Foki und
+  Situative Würfelpools (Foki und Pools ab etwa 810 px Inhaltsbreite nebeneinander). Die Karten Geister und Foki
+  wiederholen die Zahlen des Kopfs nicht; die Sprite-Karte der Technomancer-Seite zeigt sie, weil dort kein Kopf sie
+  nennt.
+- **Entzugswiderstand gerechnet:** verstärkte Willenskraft plus verstärktes Attribut der Tradition (GRW S. 210,
+  `Character.getDrainResistancePool()`, Attribut in `Tradition.getDrainAttribute()`). Der Verletzungsmodifikator zählt
+  nicht, weil die Probe Schaden abwehrt (GRW S. 193 nimmt Schadenswiderstandsproben aus).
+- **Neuer Baustein `MasterDetail`** (setzt ADR-035 um): Liste nach Abschnitten mit Zuklappen links, Einzelheiten
+  rechts, unter 640 px untereinander; Auswahl bleibt bei Neuaufbau, solange sie sichtbar ist. Die Zauber nutzen ihn
+  mit Filter-Chips je Kategorie; das Detail zeigt Spruchzauberei + Magie (GRW S. 216) und die Zauberwerte als Kürzel,
+  ausgeschrieben im Tooltip (GRW S. 238). Vorgesehen auch für Waffen, Ausrüstung und Cyberware.
+- **`DataGrid.expandable`:** Pfeil vor jeder Zeile, aufgeklappt eine Zeile über alle Spalten; genutzt für Geister und
+  Sprites.
+- **Geteilte Karten gleich überall:** `SpiritCard` ersetzt den Geister- bzw. Sprite-Abschnitt auch auf der
+  Technomancer-Seite, `SituationalPoolCard` den Pool-Abschnitt auch auf der Adepten-Seite; der Rest dieser Seiten
+  folgt mit ihren eigenen Plänen.
+- **Bedienung:** „Zauber hinzufügen“ ist beim erreichten Zauberlimit der Erschaffung mit Grund gesperrt; „Entfernen“
+  fragt nach (in der Karriere mit dem Hinweis, dass kein Karma erstattet wird).
+
+**Warum:** Nutzerentscheidungen 2026-12-20, `docs/plaene/archiv/magie_seite_plan.md`.

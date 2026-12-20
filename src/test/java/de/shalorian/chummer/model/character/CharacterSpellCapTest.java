@@ -3,8 +3,11 @@ package de.shalorian.chummer.model.character;
 import de.shalorian.chummer.model.character.magic.SpellData;
 import de.shalorian.chummer.model.character.magic.SpellDataLoader;
 import de.shalorian.chummer.model.character.metatype.MetatypeDataLoader;
+import java.util.Objects;
 import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -42,6 +45,17 @@ class CharacterSpellCapTest {
     learnDistinctSpells(c, 4); // 2 * 2 = 4 erlaubt
 
     assertFalse(c.canAddSpellAtCreation());
+  }
+
+  @Test
+  void limitProblemNamesTheCap() {
+    Character c = mensch("Test");
+    c.getSkill("Spruchzauberei").setRating(2);
+    learnDistinctSpells(c, 3);
+    assertNull(c.getSpellLimitProblem());
+    c.addSpell(Objects.requireNonNull(SpellDataLoader.findByName("Maske")));
+    assertEquals("Zauberlimit erreicht: höchstens 4 Zauber (doppelte Stufe in Spruchzauberei oder Ritualzauberei)",
+        c.getSpellLimitProblem());
   }
 
   @Test

@@ -45,7 +45,8 @@ public final class TechnomancerTabBuilder {
 
   private final @NonNull VBox technomancerContainer;
   private final @NonNull CharacterTabHost host;
-  private final @NonNull SpiritSection spiritSection;
+  /** Karte Sprites; entsteht bei {@link #build}, weil sie den Charakter braucht. */
+  private @Nullable SpiritCard spriteCard;
   private final @NonNull LivingPersonaSection personaSection = new LivingPersonaSection();
   private final @NonNull IncrementWiring wiring;
   private final @NonNull List<Runnable> complexFormRefreshers = new ArrayList<>();
@@ -55,7 +56,6 @@ public final class TechnomancerTabBuilder {
       @NonNull IncrementWiring wiring) {
     this.technomancerContainer = technomancerContainer;
     this.host = host;
-    this.spiritSection = new SpiritSection(SpiritKind.SPRITE, host);
     this.wiring = wiring;
   }
 
@@ -72,7 +72,9 @@ public final class TechnomancerTabBuilder {
     complexFormRefreshers.forEach(Runnable::run);
     if (character != null) {
       personaSection.build(character);
-      spiritSection.build(character);
+    }
+    if (spriteCard != null) {
+      spriteCard.refresh();
     }
   }
 
@@ -96,7 +98,7 @@ public final class TechnomancerTabBuilder {
     // Quality-Änderung (nur die Tab-Sichtbarkeit wird dort synchronisiert, siehe
     // syncTechnomancerTabVisibility()) — ein hier gesetzter Disabled-Zustand würde nach Erwerb der
     // Quality "Technomancer" eingefroren bleiben. Die Prüfung erfolgt stattdessen live beim Klick in
-    // onAddComplexForm() (analog dem Zauber-Button in MagicTabBuilder.build()).
+    // onAddComplexForm().
     Button addBtn = iconTextButton("Hinzufügen", FontAwesomeSolid.PLUS, "Komplexe Form hinzufügen");
     addBtn.setOnAction(_ -> onAddComplexForm());
 
@@ -117,7 +119,11 @@ public final class TechnomancerTabBuilder {
     for (ComplexForm complexForm : ch.getComplexForms()) {
       addComplexFormRow(grid, row++, complexForm, ch);
     }
-    technomancerContainer.getChildren().add(spiritSection.build(ch));
+    SpiritCard sprites = new SpiritCard(SpiritKind.SPRITE, host, ch);
+    // die übrige Seite ist noch nicht umgestellt; der Abstand ersetzt die Trennlinie des alten Abschnitts
+    VBox.setMargin(sprites, new Insets(20, 0, 0, 0));
+    spriteCard = sprites;
+    technomancerContainer.getChildren().add(sprites);
   }
 
   /**
