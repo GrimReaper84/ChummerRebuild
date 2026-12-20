@@ -88,6 +88,12 @@ public class AppText extends Label {
     newTone.applyTo(this);
   }
 
+  /** Nimmt den Ton wieder weg, z.B. wenn ein Wert nicht mehr gewarnt werden muss; danach gilt die Farbe der Rolle. */
+  public void clearTone() {
+    tone = null;
+    Tone.clear(this);
+  }
+
   public @NonNull TextKind getKind() {
     return kind;
   }

@@ -11,6 +11,7 @@ import de.shalorian.chummer.view.component.GridColumn;
 import de.shalorian.chummer.view.component.GridSection;
 import de.shalorian.chummer.view.component.LockedValue;
 import de.shalorian.chummer.view.component.MasterDetail;
+import de.shalorian.chummer.view.component.PageHeaderBar;
 import de.shalorian.chummer.view.component.SegmentedControl;
 import de.shalorian.chummer.view.component.StatTile;
 import de.shalorian.chummer.view.component.Stepper;
@@ -19,7 +20,9 @@ import de.shalorian.chummer.view.component.SubTabs;
 import java.util.List;
 import java.util.function.Function;
 import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.Node;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import org.jspecify.annotations.NonNull;
 import org.kordamp.ikonli.fontawesome6.FontAwesomeSolid;
@@ -38,6 +41,7 @@ final class StructureSamples {
                     : FontAwesomeSolid.LAYER_GROUP),
             new SegmentedControl<>(List.of("Alle", "Pistolen", "Gewehre", "Nahkampf"), Function.identity())
                 .asChips())),
+        GallerySupport.section("Kopfleiste einer Seite", pageHeaderBar()),
         GallerySupport.section("Raster, Spaltenzahl nach Breite", new AdaptiveGrid(200, 4, Card.flat("Eins"),
             Card.flat("Zwei"), Card.flat("Drei"), Card.flat("Vier"))),
         GallerySupport.section("Berechnete Werte", new AdaptiveGrid(145, 4, statTile("Selbstbeherrschung", "WIL + CHA", 8),
@@ -50,6 +54,17 @@ final class StructureSamples {
         GallerySupport.section("Tabelle ohne Einträge", new DataGrid<>(columns())
             .withEmptyState(new EmptyState("Noch keine Fertigkeiten", "Gesteigerte Fertigkeiten erscheinen hier.",
                 AppButton.add("Fertigkeit hinzufügen", GallerySupport::nothing)))));
+  }
+
+  private static @NonNull Node pageHeaderBar() {
+    HBox leading = new HBox(12, AppText.overline("Tradition"), AppText.body("Hermetisch"));
+    leading.setAlignment(Pos.CENTER_LEFT);
+    HBox trailing = new HBox(8, AppText.small("Kraftpunkte:"), AppText.numberSmall("4,5 / 5"));
+    trailing.setAlignment(Pos.CENTER_LEFT);
+    PageHeaderBar bar = new PageHeaderBar();
+    bar.setLeading(leading);
+    bar.setTrailing(trailing);
+    return bar;
   }
 
   private static @NonNull Node lockedValue() {

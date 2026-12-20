@@ -122,6 +122,39 @@ class CharacterAdeptPowerTest {
   }
 
   @Test
+  void raiseProblemNamesMaximum() {
+    Character c = withGift("Adept", 6);
+    AdeptPower body = buy(c, "Körpersprache", "", 3);
+    assertEquals("Höchstwert 3 erreicht", c.getAdeptPowers().getRaiseProblem(body));
+  }
+
+  @Test
+  void raiseProblemNamesMissingPoints() {
+    Character c = withGift("Adept", 2);
+    AdeptPower combat = buy(c, "Kampfsinn", "", 1); // 0,5
+    buy(c, "Astrale Wahrnehmung", "", 1);           // 1
+    buy(c, "Geschossparade", "", 1);                // 0,25 → 0,25 übrig
+    assertEquals("Nicht genug Kraftpunkte (0,5 nötig, 0,25 übrig)", c.getAdeptPowers().getRaiseProblem(combat));
+  }
+
+  @Test
+  void raiseProblemForPowerWithoutLevels() {
+    Character c = withGift("Adept", 3);
+    AdeptPower astral = buy(c, "Astrale Wahrnehmung", "", 1);
+    assertNotNull(c.getAdeptPowers().getRaiseProblem(astral));
+    assertFalse(c.getAdeptPowers().canRaise(astral));
+  }
+
+  @Test
+  void purchaseProblemWhenNoPointsLeft() {
+    Character c = withGift("Adept", 1);
+    assertNull(c.getAdeptPowers().getPurchaseProblem());
+    buy(c, "Astrale Wahrnehmung", "", 1); // 1 von 1
+    assertEquals("Keine Kraftpunkte übrig", c.getAdeptPowers().getPurchaseProblem());
+    assertEquals("Nur für Adepten und Magieradepten", withGift("Zauberer", 4).getAdeptPowers().getPurchaseProblem());
+  }
+
+  @Test
   void fractionsAreKept() {
     // GRW S. 229: Bruchteile bleiben stehen
     Character c = withGift("Adept", 2);

@@ -27,9 +27,14 @@ public enum Tone {
 
   /** Gibt {@code node} diesen Ton und nimmt einen früheren zurück. */
   void applyTo(@NonNull Node node) {
+    clear(node);
+    node.getStyleClass().add(styleClass);
+  }
+
+  /** Nimmt jeden Ton vom Knoten; danach gilt wieder die Farbe seiner Rolle. */
+  static void clear(@NonNull Node node) {
     for (Tone tone : values()) {
       node.getStyleClass().remove(tone.styleClass);
     }
-    node.getStyleClass().add(styleClass);
   }
 }

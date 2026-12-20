@@ -21,6 +21,7 @@ Löschen. Farbe trägt Bedeutung, nicht Dekoration.
 | Überschriften, Text, Beschriftung, Zahl | `AppText.pageTitle`, `.headline`, `.section`, `.title`, `.body`, `.small`, `.overline`, `.number`, `.numberSmall` |
 | Kurzer Wert als Etikett (Verfügbarkeit, Seite) | `Badge` mit `Tone` |
 | Übersichtskarte; Abschnitt einer Seite; Gegenstand mit Knöpfen | `Card.flat`, `Card.section`, `Card.detail` |
+| Kopfleiste einer Seite: Einstellungen links, Zusammenfassung rechts, Linie darunter | `PageHeaderBar` |
 | Felder oder Karten nebeneinander, Spaltenzahl nach Breite | `AdaptiveGrid` |
 | Berechneter Wert mit Herkunft als kleiner Container | `StatTile` |
 | Bild mit Platzhalter | `ImageFrame` |

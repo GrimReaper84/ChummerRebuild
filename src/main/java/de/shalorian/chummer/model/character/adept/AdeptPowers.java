@@ -335,14 +335,38 @@ public class AdeptPowers {
     powers.removeIf(p -> p == power);
   }
 
-  /** Ob die Kraft eine Stufe höher darf: Stufenkraft, unter der Höchststufe und genug Kraftpunkte für den Aufpreis. */
+  /** Ob die Kraft eine Stufe höher darf, siehe {@link #getRaiseProblem}. */
   public boolean canRaise(@NonNull AdeptPower power) {
+    return getRaiseProblem(power) == null;
+  }
+
+  /**
+   * Warum die Kraft nicht um eine Stufe steigen kann, oder {@code null}: Kraft ohne Stufen, Höchstwert erreicht
+   * ({@link #getMaxLevel}) oder zu wenige übrige Kraftpunkte für den Aufpreis der nächsten Stufe (GRW S. 229: Kräfte
+   * kauft man nur mit vorhandenen Kraftpunkten).
+   */
+  public @Nullable String getRaiseProblem(@NonNull AdeptPower power) {
     AdeptPowerData data = power.getData();
-    if (!data.leveled() || power.getLevel() >= getMaxLevel(data, power.getChoice())) {
-      return false;
+    if (!data.leveled()) {
+      return "Kraft ohne Stufen";
     }
-    BigDecimal extra = getCost(data, power.getChoice(), power.getLevel() + 1).subtract(getCost(power));
-    return extra.compareTo(getRemainingPowerPoints()) <= 0;
+    int max = getMaxLevel(data, power.getChoice());
+    if (power.getLevel() >= max) {
+      return "Höchstwert %d erreicht".formatted(max); // derselbe Text wie im Tooltip des Steppers
+    }
+    return missingPowerPoints(getCost(data, power.getChoice(), power.getLevel() + 1).subtract(getCost(power)));
+  }
+
+  /**
+   * Warum gerade gar keine Kraft gekauft werden kann, oder {@code null}: ohne Adeptengabe oder ohne übrige Kraftpunkte
+   * (GRW S. 229). Bei einem kleinen Rest bleibt der Kauf offen; welche Kraft dafür reicht, prüft
+   * {@link #getAddProblem}.
+   */
+  public @Nullable String getPurchaseProblem() {
+    if (!owner.hasAdeptPowers()) {
+      return "Nur für Adepten und Magieradepten";
+    }
+    return getRemainingPowerPoints().signum() <= 0 ? "Keine Kraftpunkte übrig" : null;
   }
 
   public void raise(@NonNull AdeptPower power) {

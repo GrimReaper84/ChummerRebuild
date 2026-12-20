@@ -520,6 +520,11 @@
     -fx-spacing: 8;
 }
 
+/* Kopfleiste einer Seite (PageHeaderBar) */
+.app-page-header-bar {
+    -fx-spacing: 16;
+}
+
 /* Vorher → nachher (ChangeRow) */
 .app-change-row {
     -fx-spacing: 8;

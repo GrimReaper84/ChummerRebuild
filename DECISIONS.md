@@ -1085,3 +1085,19 @@ statt Verkauf mit Verlust), `docs/plaene/archiv/lebensstil_ausbau_plan.md`.
   fragt nach (in der Karriere mit dem Hinweis, dass kein Karma erstattet wird).
 
 **Warum:** Nutzerentscheidungen 2026-12-20, `docs/plaene/archiv/magie_seite_plan.md`.
+
+### ADR-091: Seite „Adeptenkräfte“ aus Kopfleiste und Karten (2026-12-20)
+- **Aufbau wie die Vorlage:** Kopfleiste ohne eigene Überschrift, links nur beim Magieradepten „Magie für Kräfte“ als
+  Stepper mit „Zauberei: n“ (GRW S. 229), rechts „Kraftpunkte: ausgegeben / gesamt · Übrig“ (negativ in Warnfarbe);
+  darunter die Karten „Aktive Kräfte“ und „Situative Würfelpools“.
+- **Neuer Baustein `PageHeaderBar`:** linker und rechter Teil mit Linie darunter, rechter Teil am Rand, solange beide
+  in eine Zeile passen; die Kopfleiste der Magie-Seite nutzt ihn ebenfalls. Dazu `AppText.clearTone()`, damit ein
+  Warnton wieder verschwindet.
+- **Tabelle der Kräfte:** Name mit Kurzwirkung darunter, Stufe als Stepper (Kräfte ohne Stufen „–“), Kraftpunkte,
+  „GRW S. n“, Entfernen. „+“ nennt den Sperrgrund (`AdeptPowers.getRaiseProblem`: keine Stufen, Höchststufe, zu wenige
+  Kraftpunkte); überzogene Kraftpunkte und Stufen über der Höchststufe stehen als Hinweis über der Tabelle.
+- **Bedienung:** „Kraft hinzufügen“ ist ohne übrige Kraftpunkte mit Grund gesperrt (`getPurchaseProblem`); bei einem
+  kleinen Rest bleibt der Dialog offen und nennt die Gründe je Kraft. „Entfernen“ fragt immer nach und nennt Folgen
+  wie gesperrte Fertigkeiten.
+
+**Warum:** Nutzerentscheidungen 2026-12-20, `docs/plaene/archiv/adepten_seite_plan.md`.
