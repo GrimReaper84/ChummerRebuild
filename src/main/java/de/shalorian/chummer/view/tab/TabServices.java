@@ -145,6 +145,11 @@ public final class TabServices {
     Notices.error(owner.get(), "Fehler", "Der Dialog konnte nicht geöffnet werden.");
   }
 
+  /** Das Fenster des Charakterbogens, z.B. als Besitzer der Dialoge aus {@code view.component.dialog}. */
+  public @NonNull Window owner() {
+    return owner.get();
+  }
+
   /** Erfolgsmeldung unten rechts, z.B. nach einem Export; auch ohne offenen Charakter nutzbar. */
   public static void inform(@NonNull Window owner, @NonNull String title, @NonNull String text) {
     Notices.inform(owner, title, text);

@@ -1031,3 +1031,16 @@ weiter Schaden, Schild, Implantaten und Gaben. Überholt ADR-065 in diesem Punkt
 - Die Seiten werden weiter in dieser Reihenfolge umgestellt.
 
 **Warum:** Nutzerwunsch 2026-12-20; die Vorlagen in `docs/designsystem_neu/screens` zeigen alle dieselbe Leiste.
+
+### ADR-088: Seite „Lebensstil“ aus Karten, eigener Builder (2026-12-20)
+- **Karten:** Lebensstile (Chips je Lebensstil mit Anlegen, Umbenennen, Hauptlebensstil, Entfernen), drei Kennzahlen
+  wie in der Vorlage (Stufe, bezahlte Monate, Gesamtkosten mit Rechenweg), Unterkunft & Zahlung, beim erweiterten
+  Lebensstil die Tabellen „Kategorien“ und „Lebensstilgaben“, Besitz & Legalität, in der Karriere „Schulden“ (nur wenn
+  offen), bei der Erschaffung „Startkapital“. Die Werte der Kennzahlen stehen in den Karten nicht noch einmal.
+- **Eigener `LifestyleTabBuilder`** statt eines Teils von `StreetGearTabBuilder`; die Aktionen mit Buchungen liegen in
+  `LifestyleActions`, der Entwurf der Karriere in `LifestyleDraft`.
+- **Erste Dialog-Bausteine im Charakterbogen:** Namen und Tilgungsbetrag über `AppDialogs.input`, Lebensstilgaben über
+  `SelectionDialog` mit Sperrgründen. Verkaufen und „Nicht voll bezahlt“ behalten bis zur Dialog-Umstellung ihre Dialoge.
+- **Rechenwege als Text** unter dem Wert (Verfügbarkeit, Gaben-Einfluss) statt im Tooltip; Legalität als Umschalter.
+
+**Warum:** Nutzerentscheidungen 2026-12-20, `docs/plaene/archiv/lebensstil_seite_plan.md`.

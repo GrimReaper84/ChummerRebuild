@@ -29,6 +29,7 @@ import de.shalorian.chummer.view.tab.ContactTabBuilder;
 import de.shalorian.chummer.view.tab.CyberwareTabBuilder;
 import de.shalorian.chummer.view.tab.IncrementWiring;
 import de.shalorian.chummer.view.tab.InitiationTabBuilder;
+import de.shalorian.chummer.view.tab.LifestyleTabBuilder;
 import de.shalorian.chummer.view.tab.LogTabBuilder;
 import de.shalorian.chummer.view.tab.MagicTabBuilder;
 import de.shalorian.chummer.view.tab.QualityTabBuilder;
@@ -214,6 +215,8 @@ public class CharacterViewController implements CharacterTabHost {
   @SuppressWarnings("NullAway.Init")
   private StreetGearTabBuilder streetGear;
   @SuppressWarnings("NullAway.Init")
+  private LifestyleTabBuilder lifestyleTab;
+  @SuppressWarnings("NullAway.Init")
   private VehicleTabBuilder vehicleTab;
   @SuppressWarnings("NullAway.Init")
   private LogTabBuilder logTab;
@@ -239,8 +242,8 @@ public class CharacterViewController implements CharacterTabHost {
     technomancerTabBuilder = new TechnomancerTabBuilder(technomancerContainer, this, wiring);
     initiationTab = new InitiationTabBuilder(initiationContainer, this);
     cyberwareTab = new CyberwareTabBuilder(cyberwareContainer, this);
-    streetGear = new StreetGearTabBuilder(lifestyleContainer, armorContainer, weaponContainer,
-        gearContainer, this);
+    lifestyleTab = new LifestyleTabBuilder(lifestyleContainer, this);
+    streetGear = new StreetGearTabBuilder(armorContainer, weaponContainer, gearContainer, this);
     vehicleTab = new VehicleTabBuilder(vehicleContainer, this);
     logTab = new LogTabBuilder(karmaTable, nuyenTable, karmaTotalLabel, nuyenTotalLabel, this);
 
@@ -480,6 +483,7 @@ public class CharacterViewController implements CharacterTabHost {
     if (character == null) {
       return;
     }
+    lifestyleTab.build(character);
     streetGear.build(character);
     vehicleTab.build(character);
   }
@@ -533,7 +537,8 @@ public class CharacterViewController implements CharacterTabHost {
     attributeTab.build();
     skillTab.build();
     if (character != null) {
-      streetGear.build(character); // Treuhandfonds legt den Lebensstil fest (RK S. 107)
+      lifestyleTab.build(character); // Treuhandfonds legt den Lebensstil fest (RK S. 107)
+      streetGear.build(character); // natürliche Waffen aus Gaben (RK S. 118–123)
     }
     cyberwareTab.build();
     adeptTabBuilder.build();
