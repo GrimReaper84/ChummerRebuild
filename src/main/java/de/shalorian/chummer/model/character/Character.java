@@ -624,6 +624,17 @@ public class Character {
   }
 
   /**
+   * Würfel gegen Schwund: verstärkte Willenskraft plus wirksame Resonanz (GRW S. 283). Wie beim Entzug zählt der
+   * Verletzungsmodifikator nicht, weil die Probe Schaden abwehrt (GRW S. 193). Ohne Resonanz zählt sie mit 0.
+   */
+  public @NonNull DicePool getFadingResistancePool() {
+    int willpower = getAugmentedAttributeValue(AttributeType.WIL);
+    int resonance = hasResonance() ? getEffectiveMagicOrResonanceValue() : 0;
+    return new DicePool(willpower + resonance, "%s %d + RES %d".formatted(AttributeType.WIL.getAbbreviation(),
+        willpower, resonance));
+  }
+
+  /**
    * Essenz des Charakters, auf {@value #ESSENCE_DECIMALS} Nachkommastellen gerundet. Alle Charaktere
    * beginnen mit Essenz 6 (metatypunabhängig); davon wird der Essenzverlust durch Implantate nach der
    * GRW-Kombinationsregel abgezogen (S. 111): Cyberware- und Bioware-Verlust werden getrennt summiert,
@@ -3622,6 +3633,21 @@ public class Character {
   public boolean canAddComplexFormAtCreation() {
     return created || gmMode
         || complexForms.size() < COMPLEX_FORM_CAP_MULTIPLIER * getAttribute(AttributeType.LOG).getValue();
+  }
+
+  /**
+   * Warum gerade keine Komplexe Form gelernt werden kann, oder {@code null}: ohne Resonanz bzw. bei erreichter
+   * Obergrenze der Erschaffung (doppelte Logik, GRW S. 112). Fehlende BP oder fehlendes Karma prüft der Kauf selbst.
+   */
+  public @Nullable String getComplexFormAddProblem() {
+    if (!canAddComplexForm()) {
+      return "Nur für Technomancer mit Resonanz";
+    }
+    if (!canAddComplexFormAtCreation()) {
+      return "Obergrenze erreicht: höchstens %d Komplexe Formen (doppelte Logik)"
+          .formatted(COMPLEX_FORM_CAP_MULTIPLIER * getAttribute(AttributeType.LOG).getValue());
+    }
+    return null;
   }
 
   /** Wie {@link #canRaiseComplexForm(ComplexForm)}, aber für den Erwerb einer noch nicht gelernten Form (Stufe 1). */

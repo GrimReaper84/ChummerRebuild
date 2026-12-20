@@ -15,6 +15,8 @@ import org.jspecify.annotations.NonNull;
  * new AdaptiveGrid(120, 4, new FormField("Alter", age), new FormField("Größe", height));
  * }</pre>
  *
+ * <p>Mit {@link #setColumnStep} nur Vielfache einer Spaltenzahl, z.B. sechs Kacheln in 6 oder 3 Spalten.
+ *
  * <p>In FXML: {@code <AdaptiveGrid minColumnWidth="120" maxColumns="4">…</AdaptiveGrid>}.
  */
 public class AdaptiveGrid extends Pane {
@@ -23,6 +25,7 @@ public class AdaptiveGrid extends Pane {
 
   private double minColumnWidth = 120;
   private int maxColumns = 2;
+  private int columnStep = 1;
 
   public AdaptiveGrid() {
     // Werte kommen über die Setter
@@ -50,6 +53,16 @@ public class AdaptiveGrid extends Pane {
 
   public void setMaxColumns(int maxColumns) {
     this.maxColumns = maxColumns;
+    requestLayout();
+  }
+
+  public int getColumnStep() {
+    return columnStep;
+  }
+
+  /** Ab dieser Spaltenzahl nur Vielfache davon (Standard 1: jede Zahl), damit keine Zeile halb leer bleibt. */
+  public void setColumnStep(int columnStep) {
+    this.columnStep = columnStep;
     requestLayout();
   }
 
@@ -88,7 +101,7 @@ public class AdaptiveGrid extends Pane {
   /** Berechnet die Zeilen für die Breite {@code inner}, setzt sie bei {@code place} und liefert ihre Gesamthöhe. */
   private double arrange(double inner, boolean place) {
     List<Node> nodes = getManagedChildren();
-    int columns = ColumnCount.fitting(inner, minColumnWidth, GAP, maxColumns);
+    int columns = ColumnCount.fitting(inner, minColumnWidth, GAP, maxColumns, columnStep);
     double columnWidth = Math.max(0, (inner - (columns - 1) * GAP) / columns);
     Insets insets = getInsets();
     double y = 0;

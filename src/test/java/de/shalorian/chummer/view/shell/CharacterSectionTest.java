@@ -22,7 +22,8 @@ class CharacterSectionTest {
 
   @Test
   void otherGroupsInOrder() {
-    assertEquals(List.of("Magie", "Adeptenkräfte", "Technomancer", "Initiation"), titles(SectionGroup.MAGIC_RESONANCE));
+    assertEquals(List.of("Magie", "Adeptenkräfte", "Initiation", "Technomancer", "Wandlung"),
+        titles(SectionGroup.MAGIC_RESONANCE));
     assertEquals(List.of("Cyber- & Bioware", "Waffen", "Rüstung", "Ausrüstung", "Fahrzeuge & Drohnen"),
         titles(SectionGroup.EQUIPMENT));
     assertEquals(List.of("Cheat-Sheet", "Protokoll"), titles(SectionGroup.TOOLS));

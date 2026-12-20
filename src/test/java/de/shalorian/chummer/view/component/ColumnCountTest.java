@@ -13,4 +13,11 @@ class ColumnCountTest {
   void asManyColumnsAsFit(double width, int expected) {
     assertEquals(expected, ColumnCount.fitting(width, 100, 16, 4));
   }
+
+  /** Höchstens sechs Spalten in Dreierschritten: fünf passende werden drei, zwei bleiben zwei. */
+  @ParameterizedTest
+  @CsvSource({"99, 1", "216, 2", "332, 3", "564, 3", "680, 6", "2000, 6"})
+  void columnsInSteps(double width, int expected) {
+    assertEquals(expected, ColumnCount.fitting(width, 100, 16, 6, 3));
+  }
 }

@@ -174,12 +174,12 @@
 | Feature                                    | Status | Anmerkung |
 |--------------------------------------------|--------|-----------|
 | RES-Attribut aktivieren (via Quality)      | ✅      | **Korrektur (2026-08-08):** bereits umgesetzt im Zuge des Sonderattribute-Features (analog zur EDG/MAG/RES-Korrektur vom 2026-08-06) — Quality "Technomant" (5 BP, `qualities.xml`), `QualityBonusType.GRANTS_RESONANCE`, `Character.hasResonance()`/`syncMagicOrResonance()`, Magie/Resonanz-Exklusivität, Persistenz. GRW S. 106 bestätigt. Checkliste war nicht mit dem Code synchron, siehe `docs/analysen/archiv/technomancer_java_analyse.md` |
-| Technomancer-Tab (Schwund, Komplexe Formen) | ✅      | Eigener Tab, nur sichtbar mit Resonanz (`syncTechnomancerTabVisibility()`); Schwund-Widerstand als feste Anzeige "Willenskraft + Resonanz" — kein Stream-Auswahlkonzept, da das GRW-Kern keine Streams kennt (User-Entscheidung 2026-08-08, `docs/plaene/archiv/technomancer_plan.md`) |
+| Technomancer-Tab (Schwund, Komplexe Formen) | ✅      | 2026-12-20 (ADR-092): Seite aus Kopfleiste und Karten, Schwund-Widerstand als Würfelpool (GRW S. 283). Eigener Bereich, nur sichtbar mit Resonanz (`syncSpecialSections()`); Schwund-Widerstand fest Willenskraft + Resonanz — kein Stream-Auswahlkonzept, da das GRW-Kern keine Streams kennt (User-Entscheidung 2026-08-08, `docs/plaene/archiv/technomancer_plan.md`) |
 | Komplexe Formen (1 GP/Stufenpunkt, Karma wie Wissensfertigkeit) | ✅ | `ComplexForm`/`ComplexFormDataLoader` (alle 21 GRW-Programme S. 271–273 inkl. Panzerung, Seiten am Bild geprüft 2026-11-12), 1 GP pro Stufenpunkt (GRW S. 112, Beispiel Panzerung 4 = 4 GP), Karma 2 neu / neue Stufe; Stufen-Cap = wirksamer Resonanzwert in Erstellung und Karriere (`canRaiseComplexForm()`), inkl. Tests |
 | Anzahl-Cap Komplexe Formen bei Erstellung (Logik × 2) | ✅ | GRW S. 112, `Character.canAddComplexFormAtCreation()`, Hinweis im Technomancer-Tab, 2026-11-12 |
 | Lebende Persona | ✅ | 2026-11-13 (ADR-054): Firewall WIL, Prozessor INT (+1 in VR), Signal RES ÷ 2 aufgerundet, System LOG, je ≤ RES; Biofeedback-Filter CHA (S. 279, am Bild) |
 | Sprites (registriert/kompiliert)                       | ✅      | 2026-11-12 (ADR-053): Abschnitt im Bereich Technomancer, 5 Sprite-Arten mit Werten (S. 282); Erschaffung 1 BP je Dienst, Stufe = Resonanz, Dienste ≤ Kompilieren, registrierte ≤ Charisma (S. 113); Karriere nur eintragen; optionale Komplexe Formen wählbar (ADR-068) |
-| Wandlung (Submersion)                      | ✅      | 2026-11-12 (ADR-052): gleicher Bereich, Titel „Wandlung“, fünf Echos (S. 284), Firewall-/System-Upgrade und Neurofilter bis 3×, Wirkung als Hinweis. Offen: Lebende Persona als Rechnung |
+| Wandlung (Submersion)                      | ✅      | 2026-11-12 (ADR-052): gleicher Bereich, Titel „Wandlung“ (seit ADR-092 eigener Eintrag der Seitenleiste mit derselben Seite), fünf Echos (S. 284), Firewall-/System-Upgrade und Neurofilter bis 3×, Wirkung als Hinweis. Offen: Lebende Persona als Rechnung |
 
 ---
 
@@ -374,7 +374,7 @@
 | Beta-Menü und Durchklick-Checkliste                                   | ✅      | 2026-11-19 (ADR-063): nur mit `./gradlew run`; Testfälle über `./gradlew generateSamples`; `docs/beta_checkliste.md` |
 | Gratis-Käufe in der Karriere                                         | ✅      | 2026-11-24 (ADR-071): Haken im Kaufdialog (Karma und Nuyen), Eintrag mit 0 im Protokoll |
 | Komponentenbibliothek und Basisdialoge nach dem neuen Designsystem   | ✅      | 2026-12-17 (ADR-082): `view.component`, Musterseite unter Beta › „Komponenten“; neue Farben und Schriften gelten überall |
-| Rahmen, Seiten und Dialoge auf die Bausteine umstellen               | ⚠️      | 2026-12-17 (ADR-082): schrittweise mit eigenen Plänen; umgestellt: Biografie, Attribute, Fertigkeiten, Gaben & Handicaps, Kontakte & Ruf, Lebensstil, Magie (ADR-090, mit Geister-Karte der Technomancer- und Pool-Karte der Adepten-Seite), Adeptenkräfte (ADR-091) |
+| Rahmen, Seiten und Dialoge auf die Bausteine umstellen               | ⚠️      | 2026-12-17 (ADR-082): schrittweise mit eigenen Plänen; umgestellt: Biografie, Attribute, Fertigkeiten, Gaben & Handicaps, Kontakte & Ruf, Lebensstil, Magie (ADR-090, mit Geister-Karte der Technomancer- und Pool-Karte der Adepten-Seite), Adeptenkräfte (ADR-091), Technomancer (ADR-092, dazu Seitenleiste „Magie & Resonanz“ neu sortiert und ausblendend) |
 
 ---
 

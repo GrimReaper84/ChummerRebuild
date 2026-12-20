@@ -38,8 +38,8 @@ import org.jspecify.annotations.Nullable;
 import org.kordamp.ikonli.fontawesome6.FontAwesomeSolid;
 
 /**
- * Karte Geister (Seite Magie) bzw. Sprites (Seite Technomancer), GRW S. 112/113, 222, 281/282: im Kopf die Zahl der
- * gebundenen bzw. registrierten Einträge gegen Charisma (bei der Erschaffung mit den Kosten) und „Hinzufügen“, darunter
+ * Karte Geister (Seite Magie) bzw. Sprites (Seite Technomancer), GRW S. 112/113, 222, 281/282: im Kopf bei der
+ * Erschaffung die Kosten und „Hinzufügen“ (die Zahl der gebundenen Einträge zeigt der Kopf der Seite), darunter
  * Hinweise auf Einträge, die nicht mehr den Regeln entsprechen, und die Tabelle mit Art, Kraft bzw. Stufe, Diensten,
  * Zustand und Entfernen. Aufgeklappt zeigt ein Eintrag Werteblock, Bewegung, Fertigkeiten, Kräfte (Wirkung als Tooltip,
  * gemeinsamer Kräftekatalog, ADR-064), gewählte Optionen, Schwächen und die Quelle; fehlende Optionen lassen sich dort
@@ -52,39 +52,25 @@ final class SpiritCard extends Card {
   private final @NonNull CharacterTabHost host;
   private final @NonNull Character character;
   private final @NonNull Runnable onChange;
-  private final @NonNull Badge count = new Badge("", Tone.NEUTRAL);
   private final @NonNull AppText cost = AppText.small("");
   private final @NonNull VBox problems = new VBox(8);
   private final @NonNull DataGrid<Spirit> grid;
 
-  /** Karte mit der Zahl der gebundenen bzw. registrierten Einträge im Kopf, für Seiten ohne eigene Zusammenfassung. */
-  SpiritCard(@NonNull SpiritKind kind, @NonNull CharacterTabHost host, @NonNull Character character) {
-    this(kind, host, character, () -> {
-      // auf solchen Seiten hängt nichts weiter an den Einträgen
-    }, true);
-  }
-
   /**
-   * Karte für eine Seite, deren Kopf die Zahl der gebundenen Einträge schon zeigt (Magie); die Karte lässt sie weg.
+   * Die Zahl der gebundenen bzw. registrierten Einträge zeigt der Kopf der Seite (Magie, Technomancer), nicht die
+   * Karte.
    *
    * @param onChange zieht nach einer Änderung die übrigen Teile der Seite nach, z.B. die Zusammenfassung im Kopf
    */
   SpiritCard(@NonNull SpiritKind kind, @NonNull CharacterTabHost host, @NonNull Character character,
       @NonNull Runnable onChange) {
-    this(kind, host, character, onChange, false);
-  }
-
-  private SpiritCard(@NonNull SpiritKind kind, @NonNull CharacterTabHost host, @NonNull Character character,
-      @NonNull Runnable onChange, boolean showCount) {
     this.kind = kind;
     this.host = host;
     this.character = character;
     this.onChange = onChange;
     setKind(CardKind.SECTION);
     setTitle(kind.getPluralName());
-    count.setVisible(showCount);
-    count.setManaged(showCount);
-    HBox trailing = new HBox(8, cost, count, AppButton.add(kind.getDisplayName() + " hinzufügen", this::add));
+    HBox trailing = new HBox(8, cost, AppButton.add(kind.getDisplayName() + " hinzufügen", this::add));
     trailing.setAlignment(Pos.CENTER_RIGHT);
     setTrailing(trailing);
     grid = new DataGrid<>(List.of(
@@ -102,8 +88,6 @@ final class SpiritCard extends Card {
   /** Zieht Kopf, Hinweise und Zeilen nach; aufgeklappte Einträge bleiben offen. */
   void refresh() {
     Spirits spirits = character.getSpirits();
-    count.setText("%s %s / Charisma %s".formatted(kind.getBoundName(), Numbers.integer(spirits.countBound(kind)),
-        Numbers.integer(spirits.getBoundLimit())));
     cost.setText(character.isCreated() ? ""
         : Numbers.integer(character.getSpiritsCreationCost()) + " " + character.getCreationMethod().getUnit());
     cost.setVisible(!character.isCreated());

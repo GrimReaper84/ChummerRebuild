@@ -1,6 +1,8 @@
 package de.shalorian.chummer.model.character;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import de.shalorian.chummer.model.character.attribute.AttributeType;
@@ -39,5 +41,24 @@ class CharacterComplexFormCapTest {
     assertFalse(c.canAddComplexFormAtCreation());
     c.setCreated(true);
     assertTrue(c.canAddComplexFormAtCreation());
+  }
+
+  @Test
+  void addProblemNamesCap() {
+    Character c = of("Mensch");
+    c.addQuality(q("Technomancer"), false);
+    c.getAttribute(AttributeType.LOG).setValue(1);
+    List<ComplexFormData> forms = List.copyOf(ComplexFormDataLoader.getAllComplexForms().values());
+    c.addComplexForm(forms.get(0));
+    assertNull(c.getComplexFormAddProblem());
+    c.addComplexForm(forms.get(1));
+    assertEquals("Obergrenze erreicht: höchstens 2 Komplexe Formen (doppelte Logik)", c.getComplexFormAddProblem());
+    c.setCreated(true);
+    assertNull(c.getComplexFormAddProblem());
+  }
+
+  @Test
+  void addProblemWithoutResonance() {
+    assertEquals("Nur für Technomancer mit Resonanz", of("Mensch").getComplexFormAddProblem());
   }
 }

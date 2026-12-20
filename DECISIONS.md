@@ -88,7 +88,7 @@ Wirkungssummen liegen in `Implants` (Unterobjekt von `Character`), die Implantat
 **Warum:** Nutzerentscheidungen 2026-11-12 (Kapazität und Einzelkauf, dauerhafte Wirkungen, sperren statt warnen,
 Preise wie im C#, Kommlink mit Einbau); `docs/plaene/archiv/implantate_plan.md`.
 
-### ADR-049: UI-Rework: Seitenleiste, Status-Panel, Kartenstil (2026-11-12) — teilweise überholt durch ADR-065 und ADR-082
+### ADR-049: UI-Rework: Seitenleiste, Status-Panel, Kartenstil (2026-11-12) — teilweise überholt durch ADR-065, ADR-082 und ADR-092
 Der Charakterbogen hat statt Tabs eine gruppierte Seitenleiste (Charakter, Magie & Resonanz, Ausrüstung, Netzwerk &
 Protokoll; die Ebene Straßenausrüstung entfällt), eine schmale Kopfzeile (Name, Metatyp, Ressourcen-BP, Abschließen)
 und eine Fußzeile `BP | Nuyen | Essenz` bei der Erschaffung bzw. `Karma | Nuyen | Essenz` in der Karriere. Die
@@ -933,7 +933,7 @@ Umgesetzt mit ADR-059 (`knowledge_skills.xml`).
 
 ## Benutzeroberfläche
 
-### ADR-033: Deaktivieren statt Ausblenden (2026-08-08)
+### ADR-033: Deaktivieren statt Ausblenden (2026-08-08) — teilweise überholt durch ADR-092
 Nicht nutzbare Listeneinträge bleiben sichtbar-deaktiviert; nur ganze Tabs dürfen bis zu ihrer Voraussetzung fehlen.
 **Warum:** Ausgeblendete Einträge führten zu einem Refresh-Bug; der Nutzer soll sehen, was es gibt.
 
@@ -1023,7 +1023,7 @@ weiter Schaden, Schild, Implantaten und Gaben. Überholt ADR-065 in diesem Punkt
 
 **Warum:** Nutzerentscheidung 2026-12-20, `docs/plaene/archiv/kontakte_seite_plan.md`.
 
-### ADR-087: Seitenleiste in der Reihenfolge der Vorlagen (2026-12-20)
+### ADR-087: Seitenleiste in der Reihenfolge der Vorlagen (2026-12-20) — teilweise überholt durch ADR-092
 - **Charakter:** Status, Biografie, Attribute, Fertigkeiten, Gaben & Handicaps, Kontakte & Ruf, Lebensstil.
 - **Magie & Resonanz** unverändert; **Ausrüstung:** Cyber- & Bioware, Waffen, Rüstung, Ausrüstung, Fahrzeuge & Drohnen.
 - **Werkzeuge:** Cheat-Sheet, Protokoll („Utilities“ in den Vorlagen, hier deutsch). Ersetzt die Gruppe „Verlauf“ aus
@@ -1101,3 +1101,24 @@ statt Verkauf mit Verlust), `docs/plaene/archiv/lebensstil_ausbau_plan.md`.
   wie gesperrte Fertigkeiten.
 
 **Warum:** Nutzerentscheidungen 2026-12-20, `docs/plaene/archiv/adepten_seite_plan.md`.
+
+### ADR-092: Seite „Technomancer“ aus Kopfleiste und Karten; Seitenleiste blendet aus (2026-12-20)
+- **Aufbau wie die Vorlage:** Kopfleiste (`PageHeaderBar`) links „Schwund: WIL + RES (n)“ mit den Werten im Tooltip,
+  rechts Komplexe Formen und registrierte Sprites gegen Charisma; darunter die Karten „Lebende Persona“, „Komplexe
+  Formen“ und „Sprites“. Die Sprite-Karte zeigt die Zahl nicht mehr selbst (wie die Geister, ADR-090).
+- **Schwund-Widerstand gerechnet:** verstärkte Willenskraft plus wirksame Resonanz (GRW S. 283, Beispiel 4 + 5 = 9,
+  `Character.getFadingResistancePool()`), ohne Verletzungsmodifikator wie beim Entzug (GRW S. 193).
+- **Lebende Persona** als sechs Kacheln mit Herkunft (WIL, INT, RES / 2, LOG, CHA, INT × 2 + 1), bei breitem Fenster
+  alle in einer Reihe, sonst 2 × 3 (`AdaptiveGrid.setColumnStep`); der Tooltip nennt die Rechnung und eine Kappung durch die Resonanz (GRW S. 279).
+- **Komplexe Formen:** Filter-Chips je Kategorie über der Tabelle (im Kopf wäre die Karte bei schmalem Fenster zu
+  breit), Seite als Tooltip am Namen, Stufe mit BP- bzw. Karmakosten wie bisher. „Form hinzufügen“ ist ohne Resonanz
+  oder an der Obergrenze der Erschaffung (2 × Logik, GRW S. 112) mit Grund gesperrt
+  (`Character.getComplexFormAddProblem()`); fehlende BP warnen beim Klick. „Entfernen“ fragt nach, in der Karriere mit
+  dem Hinweis, dass kein Karma erstattet wird.
+- **Seitenleiste „Magie & Resonanz“:** Reihenfolge Magie, Adeptenkräfte, Initiation, Technomancer, Wandlung;
+  Initiation und Wandlung sind zwei Einträge mit derselben Seite. Nicht zutreffende Einträge sind ausgeblendet statt
+  ausgegraut, eine Gruppe ohne sichtbaren Eintrag verliert ihre Überschrift. Das überholt ADR-033 und ADR-049 für die
+  Einträge der Seitenleiste (dort: sichtbar und deaktiviert) und ADR-087 für „Magie & Resonanz unverändert“. Der Grund
+  der gesperrten Initiation eines Drakes steht weiter in den Status-Hinweisen.
+
+**Warum:** Nutzerentscheidungen 2026-12-20, `docs/plaene/archiv/technomancer_seite_plan.md`.

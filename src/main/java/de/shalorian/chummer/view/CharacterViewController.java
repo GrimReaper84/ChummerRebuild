@@ -351,6 +351,7 @@ public class CharacterViewController implements CharacterTabHost {
     pages.put(CharacterSection.ADEPT, adeptPage);
     pages.put(CharacterSection.TECHNOMANCER, technomancerPage);
     pages.put(CharacterSection.INITIATION, initiationPage);
+    pages.put(CharacterSection.SUBMERSION, initiationPage);
     pages.put(CharacterSection.IMPLANTS, implantsPage);
     pages.put(CharacterSection.LIFESTYLE, lifestylePage);
     pages.put(CharacterSection.ARMOR, armorContainer);
@@ -363,23 +364,23 @@ public class CharacterViewController implements CharacterTabHost {
   }
 
   /**
-   * Macht die Bereiche Magie ({@link Character#isMagician()}), Adeptenkräfte ({@link Character#hasAdeptPowers()}) und
-   * Technomancer ({@link Character#hasResonance()}) passend nutzbar, in beiden Modi. Ohne Gabe bleiben sie sichtbar und
-   * deaktiviert, mit Grund im Tooltip (ADR-033). Magieradepten nutzen Magie und Adeptenkräfte zugleich.
+   * Blendet die Bereiche von Magie & Resonanz nach den Gaben ein, in beiden Modi (ADR-092): Magie ({@link
+   * Character#isMagician()}), Adeptenkräfte ({@link Character#hasAdeptPowers()}), Initiation bei Magie (nicht beim
+   * Drake ohne magische Gabe, RK S. 79; der Grund steht in den Status-Hinweisen), Technomancer ({@link
+   * Character#hasResonance()}) und Wandlung bei Resonanz. Initiation und Wandlung teilen sich eine Seite. Magieradepten
+   * nutzen Magie und Adeptenkräfte zugleich.
    */
   private void syncSpecialSections() {
     if (character == null) {
       return;
     }
-    navigator.setEnabled(CharacterSection.MAGIC, character.isMagician(), "Nur mit der Gabe Zauberer oder Magieradept");
-    navigator.setEnabled(CharacterSection.ADEPT, character.hasAdeptPowers(), "Nur mit der Gabe Adept oder Magieradept");
-    navigator.setEnabled(CharacterSection.TECHNOMANCER, character.hasResonance(), "Nur mit der Gabe Technomancer");
+    navigator.setShown(CharacterSection.MAGIC, character.isMagician());
+    navigator.setShown(CharacterSection.ADEPT, character.hasAdeptPowers());
+    navigator.setShown(CharacterSection.TECHNOMANCER, character.hasResonance());
     TechniqueKind initiationKind = character.getInitiation().getKind();
-    String drakeProblem = character.getDrakeMagicProblem();
-    navigator.setEnabled(CharacterSection.INITIATION, initiationKind != null && drakeProblem == null,
-        drakeProblem != null ? drakeProblem : "Nur mit Magie oder Resonanz");
-    navigator.setTitle(CharacterSection.INITIATION,
-        initiationKind == null ? CharacterSection.INITIATION.getTitle() : initiationKind.getProcessName());
+    navigator.setShown(CharacterSection.INITIATION,
+        initiationKind == TechniqueKind.METAMAGIC && character.getDrakeMagicProblem() == null);
+    navigator.setShown(CharacterSection.SUBMERSION, initiationKind == TechniqueKind.ECHO);
   }
 
   /** Wird aufgerufen, wenn „Rückgängig“ den Charakter durch den früheren Stand ersetzt (Hauptfenster übernimmt ihn). */
@@ -546,7 +547,10 @@ public class CharacterViewController implements CharacterTabHost {
     refreshRows();
   }
 
-  /** Baut den Bereich Gaben &amp; Handicaps neu und macht Magie, Adeptenkräfte und Technomancer passend nutzbar. */
+  /**
+   * Baut den Bereich Gaben &amp; Handicaps neu und blendet Magie, Adeptenkräfte, Initiation, Technomancer und Wandlung
+   * passend ein (ADR-092).
+   */
   private void buildQualitiesTab() {
     qualityTab.build();
     syncSpecialSections();

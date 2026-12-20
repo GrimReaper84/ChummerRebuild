@@ -19,9 +19,10 @@ public enum CharacterSection {
   LIFESTYLE("Lebensstil", SectionGroup.CHARACTER),
   MAGIC("Magie", SectionGroup.MAGIC_RESONANCE),
   ADEPT("Adeptenkräfte", SectionGroup.MAGIC_RESONANCE),
-  TECHNOMANCER("Technomancer", SectionGroup.MAGIC_RESONANCE),
-  /** Initiation bei Magie, Wandlung bei Resonanz; der Titel folgt dem Charakter ({@code SectionNavigator#setTitle}). */
+  /** Initiation und Wandlung teilen sich eine Seite; die Leiste zeigt den Eintrag, der zum Charakter passt. */
   INITIATION("Initiation", SectionGroup.MAGIC_RESONANCE),
+  TECHNOMANCER("Technomancer", SectionGroup.MAGIC_RESONANCE),
+  SUBMERSION("Wandlung", SectionGroup.MAGIC_RESONANCE),
   IMPLANTS("Cyber- & Bioware", SectionGroup.EQUIPMENT),
   WEAPONS("Waffen", SectionGroup.EQUIPMENT),
   ARMOR("Rüstung", SectionGroup.EQUIPMENT),

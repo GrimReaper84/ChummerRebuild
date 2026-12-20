@@ -22,7 +22,7 @@ Löschen. Farbe trägt Bedeutung, nicht Dekoration.
 | Kurzer Wert als Etikett (Verfügbarkeit, Seite) | `Badge` mit `Tone` |
 | Übersichtskarte; Abschnitt einer Seite; Gegenstand mit Knöpfen | `Card.flat`, `Card.section`, `Card.detail` |
 | Kopfleiste einer Seite: Einstellungen links, Zusammenfassung rechts, Linie darunter | `PageHeaderBar` |
-| Felder oder Karten nebeneinander, Spaltenzahl nach Breite | `AdaptiveGrid` |
+| Felder oder Karten nebeneinander, Spaltenzahl nach Breite | `AdaptiveGrid`, mit `setColumnStep` nur Vielfache (z.B. 6 oder 3) |
 | Berechneter Wert mit Herkunft als kleiner Container | `StatTile` |
 | Bild mit Platzhalter | `ImageFrame` |
 | Hinweis, solange sein Anlass besteht | `Banner.info`, `.warning`, `.error` |
