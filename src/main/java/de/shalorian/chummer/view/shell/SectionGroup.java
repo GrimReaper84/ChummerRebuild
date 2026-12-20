@@ -7,7 +7,8 @@ public enum SectionGroup {
   CHARACTER("Charakter"),
   MAGIC_RESONANCE("Magie & Resonanz"),
   EQUIPMENT("Ausrüstung"),
-  HISTORY("Verlauf");
+  /** „Utilities“ in den Vorlagen, hier deutsch. */
+  TOOLS("Werkzeuge");
 
   private final @NonNull String title;
 

@@ -6,7 +6,7 @@ import java.util.Arrays;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
-/** Bereiche und Gruppen der Seitenleiste wie im abgenommenen Entwurf (Plan UI-Rework, Abschnitt 7). */
+/** Bereiche und Gruppen der Seitenleiste wie in den Vorlagen des Designsystems. */
 class CharacterSectionTest {
 
   private static List<String> titles(SectionGroup group) {
@@ -16,16 +16,16 @@ class CharacterSectionTest {
   @Test
   void characterGroupStartsWithStatus() {
     assertEquals(List.of("Status", "Biografie", "Attribute", "Fertigkeiten", "Gaben & Handicaps", "Kontakte & Ruf",
-        "Cheat-Sheet"),
+        "Lebensstil"),
         titles(SectionGroup.CHARACTER));
   }
 
   @Test
   void otherGroupsInOrder() {
     assertEquals(List.of("Magie", "Adeptenkräfte", "Technomancer", "Initiation"), titles(SectionGroup.MAGIC_RESONANCE));
-    assertEquals(List.of("Cyber- & Bioware", "Lebensstil", "Rüstung", "Waffen", "Ausrüstung", "Fahrzeuge & Drohnen"),
+    assertEquals(List.of("Cyber- & Bioware", "Waffen", "Rüstung", "Ausrüstung", "Fahrzeuge & Drohnen"),
         titles(SectionGroup.EQUIPMENT));
-    assertEquals(List.of("Protokoll"), titles(SectionGroup.HISTORY));
+    assertEquals(List.of("Cheat-Sheet", "Protokoll"), titles(SectionGroup.TOOLS));
   }
 
   @Test

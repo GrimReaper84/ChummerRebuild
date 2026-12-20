@@ -1005,7 +1005,7 @@ weiter Schaden, Schild, Implantaten und Gaben. Überholt ADR-065 in diesem Punkt
 
 **Warum:** Nutzerentscheidungen 2026-12-18, `docs/plaene/archiv/gaben_handicaps_seite_plan.md`.
 
-### ADR-086: Seite „Kontakte & Ruf“, Art und Modifikatoren im Dialog (2026-12-20)
+### ADR-086: Seite „Kontakte & Ruf“, Art und Modifikatoren im Dialog (2026-12-20) — teilweise überholt durch ADR-087
 - **Seitenleiste:** „Kontakte & Ruf“ statt „Kontakte“, damit der Ruf zu finden ist, und in der Gruppe „Charakter“
   nach „Gaben & Handicaps“ (Nutzerwunsch). Die letzte Gruppe heißt nur noch „Verlauf“ (Protokoll).
 - **Drei Karten:** Kontakte und Feinde als Tabellen mit Steppern, Ruf mit Herleitung und den Punkten der Spielleitung.
@@ -1022,3 +1022,12 @@ weiter Schaden, Schild, Implantaten und Gaben. Überholt ADR-065 in diesem Punkt
 - **Tabellenzellen vertikal mittig:** Einzeilige Namen stehen auf Höhe der Stepper und Knöpfe (`DataGrid`).
 
 **Warum:** Nutzerentscheidung 2026-12-20, `docs/plaene/archiv/kontakte_seite_plan.md`.
+
+### ADR-087: Seitenleiste in der Reihenfolge der Vorlagen (2026-12-20)
+- **Charakter:** Status, Biografie, Attribute, Fertigkeiten, Gaben & Handicaps, Kontakte & Ruf, Lebensstil.
+- **Magie & Resonanz** unverändert; **Ausrüstung:** Cyber- & Bioware, Waffen, Rüstung, Ausrüstung, Fahrzeuge & Drohnen.
+- **Werkzeuge:** Cheat-Sheet, Protokoll („Utilities“ in den Vorlagen, hier deutsch). Ersetzt die Gruppe „Verlauf“ aus
+  ADR-086.
+- Die Seiten werden weiter in dieser Reihenfolge umgestellt.
+
+**Warum:** Nutzerwunsch 2026-12-20; die Vorlagen in `docs/designsystem_neu/screens` zeigen alle dieselbe Leiste.

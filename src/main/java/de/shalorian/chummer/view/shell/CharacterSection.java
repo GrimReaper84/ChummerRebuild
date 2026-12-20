@@ -5,7 +5,8 @@ import java.util.List;
 import org.jspecify.annotations.NonNull;
 
 /**
- * Bereiche des Charakterbogens in der Reihenfolge der Seitenleiste. Der Status steht nur dort, wenn er statisch
+ * Bereiche des Charakterbogens in der Reihenfolge der Seitenleiste, wie in den Vorlagen des Designsystems
+ * ({@code docs/designsystem_neu/screens}). Der Status steht nur dort, wenn er statisch
  * angezeigt wird (Einstellungen), sonst liegt er im Slide-Panel.
  */
 public enum CharacterSection {
@@ -15,19 +16,19 @@ public enum CharacterSection {
   SKILLS("Fertigkeiten", SectionGroup.CHARACTER),
   QUALITIES("Gaben & Handicaps", SectionGroup.CHARACTER),
   CONTACTS("Kontakte & Ruf", SectionGroup.CHARACTER),
-  CHEAT_SHEET("Cheat-Sheet", SectionGroup.CHARACTER),
+  LIFESTYLE("Lebensstil", SectionGroup.CHARACTER),
   MAGIC("Magie", SectionGroup.MAGIC_RESONANCE),
   ADEPT("Adeptenkräfte", SectionGroup.MAGIC_RESONANCE),
   TECHNOMANCER("Technomancer", SectionGroup.MAGIC_RESONANCE),
   /** Initiation bei Magie, Wandlung bei Resonanz; der Titel folgt dem Charakter ({@code SectionNavigator#setTitle}). */
   INITIATION("Initiation", SectionGroup.MAGIC_RESONANCE),
   IMPLANTS("Cyber- & Bioware", SectionGroup.EQUIPMENT),
-  LIFESTYLE("Lebensstil", SectionGroup.EQUIPMENT),
-  ARMOR("Rüstung", SectionGroup.EQUIPMENT),
   WEAPONS("Waffen", SectionGroup.EQUIPMENT),
+  ARMOR("Rüstung", SectionGroup.EQUIPMENT),
   GEAR("Ausrüstung", SectionGroup.EQUIPMENT),
   VEHICLES("Fahrzeuge & Drohnen", SectionGroup.EQUIPMENT),
-  LOG("Protokoll", SectionGroup.HISTORY);
+  CHEAT_SHEET("Cheat-Sheet", SectionGroup.TOOLS),
+  LOG("Protokoll", SectionGroup.TOOLS);
 
   /** Bereich, der beim Öffnen gewählt ist und auf den ausgewichen wird, wenn der gewählte wegfällt. */
   public static final CharacterSection DEFAULT = ATTRIBUTES;
