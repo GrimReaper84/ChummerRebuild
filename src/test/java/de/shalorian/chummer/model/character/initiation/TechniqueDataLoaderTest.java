@@ -1,6 +1,7 @@
 package de.shalorian.chummer.model.character.initiation;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
@@ -56,5 +57,18 @@ class TechniqueDataLoaderTest {
   void effectTextFillsGradeAndCount() {
     assertEquals("Firewall der Lebenden Persona +2.", technique("Firewall-Upgrade").effectText(3, 2));
     assertTrue(technique("Zentrierung").effectText(2, 1).startsWith("Entzugswiderstand +2 Würfel"));
+  }
+
+  @Test
+  void personaBonusOfEchoes() {
+    // S. 284: vier Echos heben je einen Wert der Lebenden Persona
+    assertEquals(PersonaBonus.FIREWALL, technique("Firewall-Upgrade").personaBonus());
+    assertEquals(PersonaBonus.SYSTEM, technique("System-Upgrade").personaBonus());
+    assertEquals(PersonaBonus.BIOFEEDBACK, technique("Neurofilter").personaBonus());
+    assertEquals(PersonaBonus.PROCESSOR, technique("Prozessbeschleunigung").personaBonus());
+    assertNull(technique("Resonanzverbindung").personaBonus());
+    assertEquals("Neurofilter", PersonaBonus.BIOFEEDBACK.getEchoName());
+    TechniqueDataLoader.getAllTechniques().values().stream().filter(t -> t.kind() == TechniqueKind.METAMAGIC)
+        .forEach(t -> assertNull(t.personaBonus(), t.name()));
   }
 }

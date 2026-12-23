@@ -21,10 +21,11 @@ public class StatTile extends VBox {
 
   private final @NonNull AppText value = AppText.number("").withTone(Tone.ACCENT);
   private final @NonNull Tooltip tooltip = new Tooltip();
+  private final @NonNull AppText originText;
 
   public StatTile(@NonNull String label, @NonNull String origin) {
     getStyleClass().add("app-stat-tile");
-    AppText originText = AppText.small(origin);
+    originText = AppText.small(origin);
     originText.setMaxWidth(Double.MAX_VALUE);
     HBox.setHgrow(originText, Priority.ALWAYS);
     value.setMinWidth(Region.USE_PREF_SIZE);
@@ -32,6 +33,11 @@ public class StatTile extends VBox {
     bottom.setAlignment(Pos.BASELINE_LEFT);
     getChildren().addAll(AppText.small(label).withTone(Tone.NEUTRAL), bottom);
     Tooltip.install(this, tooltip);
+  }
+
+  /** Ändert die Herkunft, z.B. „WIL + Echo“, wenn ein weiterer Anteil dazukommt. */
+  public void setOrigin(@NonNull String origin) {
+    originText.setText(origin);
   }
 
   /** Zeigt den Wert; {@code number} kommt aus {@code utils.Numbers}, {@code details} erscheint als Tooltip. */

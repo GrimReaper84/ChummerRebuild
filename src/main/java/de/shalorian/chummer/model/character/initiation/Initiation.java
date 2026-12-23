@@ -114,6 +114,14 @@ public class Initiation {
     return (int) techniques.stream().filter(data::equals).count();
   }
 
+  /** Summe der Wahlen gelernter Echos, die {@code bonus} heben (GRW S. 284); 0 ohne Resonanz. */
+  public int getPersonaBonus(@NonNull PersonaBonus bonus) {
+    if (getKind() != TechniqueKind.ECHO) {
+      return 0;
+    }
+    return (int) techniques.stream().filter(t -> t.personaBonus() == bonus).count();
+  }
+
   /** Noch freie Techniken: je Grad eine, abzüglich der gelernten. */
   public int getFreeChoices() {
     return Math.max(0, grade - techniques.size());

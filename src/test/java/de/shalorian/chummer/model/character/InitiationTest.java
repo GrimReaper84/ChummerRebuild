@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import de.shalorian.chummer.model.character.initiation.Initiation;
+import de.shalorian.chummer.model.character.initiation.PersonaBonus;
 import de.shalorian.chummer.model.character.initiation.TechniqueData;
 import de.shalorian.chummer.model.character.initiation.TechniqueDataLoader;
 import de.shalorian.chummer.model.character.initiation.TechniqueKind;
@@ -212,5 +213,20 @@ class InitiationTest {
         TechniqueKind.ECHO.getGradeRule());
     assertEquals("Der erste Grad öffnet den Zugang zu den Resonanzräumen der Matrix (GRW S. 284)",
         TechniqueKind.ECHO.getFirstGradeAccessHint());
+  }
+
+  @Test
+  void personaBonusCountsRepeats() {
+    Initiation submersion = career("Technomancer", 6).getInitiation();
+    assertEquals(0, submersion.getPersonaBonus(PersonaBonus.FIREWALL));
+    for (int i = 0; i < 3; i++) {
+      submersion.raiseGrade();
+    }
+    submersion.learn(technique("Firewall-Upgrade"));
+    submersion.learn(technique("Firewall-Upgrade"));
+    submersion.learn(technique("Prozessbeschleunigung"));
+    assertEquals(2, submersion.getPersonaBonus(PersonaBonus.FIREWALL));
+    assertEquals(1, submersion.getPersonaBonus(PersonaBonus.PROCESSOR));
+    assertEquals(0, submersion.getPersonaBonus(PersonaBonus.SYSTEM));
   }
 }

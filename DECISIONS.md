@@ -139,7 +139,7 @@ Klingenwaffen (S. 148), die Schockhand über Waffenlosen Kampf (S. 149). Cybergu
 Essenz, Kapazität und Preise nennt. Eingebaute Waffen aus Rüstung und Implantaten tragen `<builtin/>`.
 **Warum:** Nutzerentscheidungen 2026-11-12; `docs/plaene/archiv/cybergliedmassen_plan.md`.
 
-### ADR-052: Initiation und Wandlung (2026-11-12) — teilweise überholt durch ADR-093
+### ADR-052: Initiation und Wandlung (2026-11-12) — teilweise überholt durch ADR-093 und ADR-094
 Ein Bereich in der Seitenleiste heißt bei Magie „Initiation“, bei Resonanz „Wandlung“ (`model.character.initiation`,
 Teilobjekt `Initiation` von `Character`). Nur im Karrieremodus (S. 112); jeder Grad kostet 10 + neuer Grad × 3 Karma
 und darf den wirksamen Magie- bzw. Resonanzwert (nach Essenzverlust) nicht übersteigen; das natürliche Maximum steigt
@@ -1137,3 +1137,18 @@ statt Verkauf mit Verlust), `docs/plaene/archiv/lebensstil_ausbau_plan.md`.
 - **Weiter draußen:** Prüfung / Gruppe (−20 %) der Vorlage (nicht im GRW, ADR-052).
 
 **Warum:** Nutzerentscheidungen 2026-12-23, `docs/plaene/archiv/initiation_seite_plan.md`.
+
+### ADR-094: Echos rechnen in der Lebenden Persona (2026-12-23)
+- **Gerechnet:** Firewall-Upgrade, System-Upgrade und Neurofilter heben Firewall, System bzw. Biofeedback-Filter um 1
+  je Wahl; Prozessbeschleunigung hebt den Prozessor (auch in VR) und damit die Matrixinitiative um 1 und bringt in VR
+  einen Initiativedurchgang mehr (GRW S. 284). Welcher Wert steigt, steht als `<personabonus>` in `metamagic.xml`
+  (`PersonaBonus`, `Initiation.getPersonaBonus`, `PersonaEchoes`). Status, PDF-Bogen und Fahrzeug-Pools ziehen über
+  `getMatrixInitiative`/`getMatrixInitiativePasses` mit. Das überholt ADR-052 „gerechnet wird nichts (keine Lebende
+  Persona)“ für diese vier Echos.
+- **Über der Resonanzgrenze (Auslegung):** Die Grenze von S. 279 gilt für den Attributanteil, die Echos kommen danach
+  dazu (WIL 6, RES 5, zwei Firewall-Upgrades → Firewall 7). Das Buch nennt für die Echos keine Grenze; mit Grenze wäre
+  ein Echo bei Attribut ≥ Resonanz wirkungslos.
+- **Anzeige:** Mit gelerntem Echo heißt die Herkunft der Kachel „… + Echo“, der Tooltip nennt z.B.
+  „Firewall-Upgrade 2×: +2“, der Kartenkopf „Echos kommen dazu“; ohne Echo bleibt alles wie vorher.
+
+**Warum:** Nutzerentscheidungen 2026-12-23, `docs/plaene/archiv/echo_persona_plan.md`.

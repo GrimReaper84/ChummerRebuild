@@ -179,7 +179,7 @@
 | Anzahl-Cap Komplexe Formen bei Erstellung (Logik × 2) | ✅ | GRW S. 112, `Character.canAddComplexFormAtCreation()`, Hinweis im Technomancer-Tab, 2026-11-12 |
 | Lebende Persona | ✅ | 2026-11-13 (ADR-054): Firewall WIL, Prozessor INT (+1 in VR), Signal RES ÷ 2 aufgerundet, System LOG, je ≤ RES; Biofeedback-Filter CHA (S. 279, am Bild) |
 | Sprites (registriert/kompiliert)                       | ✅      | 2026-11-12 (ADR-053): Abschnitt im Bereich Technomancer, 5 Sprite-Arten mit Werten (S. 282); Erschaffung 1 BP je Dienst, Stufe = Resonanz, Dienste ≤ Kompilieren, registrierte ≤ Charisma (S. 113); Karriere nur eintragen; optionale Komplexe Formen wählbar (ADR-068) |
-| Wandlung (Submersion)                      | ✅      | 2026-11-12 (ADR-052): gleicher Bereich, Titel „Wandlung“ (seit ADR-092 eigener Eintrag der Seitenleiste mit derselben Seite), fünf Echos (S. 284), Firewall-/System-Upgrade und Neurofilter bis 3×, Wirkung als Hinweis. Offen: Echo-Werte in der Lebenden Persona als Rechnung (Folgeticket nach ADR-093) |
+| Wandlung (Submersion)                      | ✅      | 2026-11-12 (ADR-052): gleicher Bereich, Titel „Wandlung“ (seit ADR-092 eigener Eintrag der Seitenleiste mit derselben Seite), fünf Echos (S. 284), Firewall-/System-Upgrade und Neurofilter bis 3×, Wirkung als Hinweis. Echo-Werte rechnen seit 2026-12-23 in der Lebenden Persona und der Matrixinitiative (ADR-094, auch über der Resonanzgrenze) |
 
 ---
 

@@ -8,6 +8,7 @@
   <adeptonly/> nur für Adepten und Magieradepten (Adeptenzentrierung)
   <maxtimes>   wie oft die Technik gelernt werden darf; fehlt = einmal
   <effect>     Hinweis zur Wirkung; {grade} = Initiations- bzw. Wandlungsgrad, {count} = wie oft gelernt
+  <personabonus> Wert der Lebenden Persona, den das Echo je Wahl um 1 hebt: firewall, processor, system, biofeedback
 -->
 <techniques>
 
@@ -71,6 +72,7 @@
         <kind>echo</kind>
         <maxtimes>3</maxtimes>
         <effect>Firewall der Lebenden Persona +{count}.</effect>
+        <personabonus>firewall</personabonus>
         <source>SR4</source>
         <page>284</page>
     </technique>
@@ -80,6 +82,7 @@
         <kind>echo</kind>
         <maxtimes>3</maxtimes>
         <effect>Biofeedback-Filter der Lebenden Persona +{count}.</effect>
+        <personabonus>biofeedback</personabonus>
         <source>SR4</source>
         <page>284</page>
     </technique>
@@ -88,6 +91,7 @@
         <name>Prozessbeschleunigung</name>
         <kind>echo</kind>
         <effect>Prozessor der Lebenden Persona +1 (damit auch die Matrixinitiative) und +1 Initiativedurchgang im VR-Modus.</effect>
+        <personabonus>processor</personabonus>
         <source>SR4</source>
         <page>284</page>
     </technique>
@@ -105,6 +109,7 @@
         <kind>echo</kind>
         <maxtimes>3</maxtimes>
         <effect>System der Lebenden Persona +{count}.</effect>
+        <personabonus>system</personabonus>
         <source>SR4</source>
         <page>284</page>
     </technique>

@@ -25,6 +25,7 @@ import de.shalorian.chummer.model.character.gear.Gear;
 import de.shalorian.chummer.model.character.gear.GearData;
 import de.shalorian.chummer.model.character.gear.MatrixFlag;
 import de.shalorian.chummer.model.character.initiation.Initiation;
+import de.shalorian.chummer.model.character.initiation.PersonaBonus;
 import de.shalorian.chummer.model.character.magic.Foci;
 import de.shalorian.chummer.model.character.magic.FocusType;
 import de.shalorian.chummer.model.character.magic.MentorData;
@@ -75,6 +76,7 @@ import de.shalorian.chummer.model.character.spirit.Spirits;
 import de.shalorian.chummer.model.character.technomancer.ComplexForm;
 import de.shalorian.chummer.model.character.technomancer.ComplexFormData;
 import de.shalorian.chummer.model.character.technomancer.LivingPersona;
+import de.shalorian.chummer.model.character.technomancer.PersonaEchoes;
 import de.shalorian.chummer.model.character.vehicle.Vehicle;
 import de.shalorian.chummer.model.critter.CritterMetatype;
 import de.shalorian.chummer.model.critter.CritterTraits;
@@ -3300,23 +3302,33 @@ public class Character {
     return Objects.requireNonNull(commlink.getMatrixStats()).processor();
   }
 
-  /** Durchgänge der Matrixinitiative: in AR die körperlichen, in VR 2 (kalt) bzw. 3 (heiß) (S. 276). */
+  /**
+   * Durchgänge der Matrixinitiative: in AR die körperlichen, in VR 2 (kalt) bzw. 3 (heiß) (S. 276); das Echo
+   * Prozessbeschleunigung bringt in VR einen mehr (S. 284).
+   */
   public int getMatrixInitiativePasses() {
     return switch (getMatrixAccess()) {
       case NONE, AR -> getInitiativePasses();
       case VR_COLD -> VR_COLD_PASSES;
-      case VR_HOT -> VR_HOT_PASSES;
+      case VR_HOT -> VR_HOT_PASSES + personaEchoes().processor();
     };
   }
 
-  /** Lebende Persona aus den wirksamen Werten (S. 279), oder {@code null} ohne Resonanz. */
+  /** Lebende Persona aus den wirksamen Werten (S. 279) mit den Echos (S. 284), oder {@code null} ohne Resonanz. */
   public @Nullable LivingPersona getLivingPersona() {
     if (!hasResonance()) {
       return null;
     }
     return LivingPersona.of(getAugmentedAttributeValue(AttributeType.WIL), getAugmentedAttributeValue(AttributeType.INT),
         getAugmentedAttributeValue(AttributeType.LOG), getAugmentedAttributeValue(AttributeType.CHA),
-        getEffectiveMagicOrResonanceValue());
+        getEffectiveMagicOrResonanceValue(), personaEchoes());
+  }
+
+  /** Boni der gelernten Echos auf die Lebende Persona (S. 284); ohne Resonanz alle 0. */
+  private @NonNull PersonaEchoes personaEchoes() {
+    return new PersonaEchoes(initiation.getPersonaBonus(PersonaBonus.FIREWALL),
+        initiation.getPersonaBonus(PersonaBonus.PROCESSOR), initiation.getPersonaBonus(PersonaBonus.SYSTEM),
+        initiation.getPersonaBonus(PersonaBonus.BIOFEEDBACK));
   }
 
   /**

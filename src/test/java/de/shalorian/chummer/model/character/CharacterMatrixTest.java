@@ -13,8 +13,10 @@ import de.shalorian.chummer.model.character.cyberware.CyberwareGrade;
 import de.shalorian.chummer.model.character.gear.Gear;
 import de.shalorian.chummer.model.character.gear.GearData;
 import de.shalorian.chummer.model.character.gear.GearDataLoader;
+import de.shalorian.chummer.model.character.initiation.TechniqueDataLoader;
 import de.shalorian.chummer.model.character.metatype.MetatypeDataLoader;
 import de.shalorian.chummer.model.character.technomancer.LivingPersona;
+import de.shalorian.chummer.model.character.technomancer.PersonaEchoes;
 import java.util.Objects;
 import org.junit.jupiter.api.Test;
 
@@ -169,5 +171,60 @@ class CharacterMatrixTest {
     assertEquals(3 * 2 + 1, c.getMatrixInitiative());
     assertEquals(3, c.getMatrixInitiativePasses());
     assertNull(human(3).getLivingPersona());
+  }
+
+  /** Technomancer im Karrieremodus mit Wandlungsgrad {@code grade} und den genannten Echos. */
+  private static Character submerged(int resonance, int grade, String... echoes) {
+    Character c = withGift("Technomancer", resonance);
+    c.setCreated(true);
+    c.getAttribute(AttributeType.WIL).setValue(6);
+    c.getAttribute(AttributeType.INT).setValue(4);
+    c.getAttribute(AttributeType.LOG).setValue(4);
+    c.getAttribute(AttributeType.CHA).setValue(3);
+    for (int i = 0; i < grade; i++) {
+      c.getInitiation().raiseGrade();
+    }
+    for (String echo : echoes) {
+      c.getInitiation().learn(Objects.requireNonNull(TechniqueDataLoader.findByName(echo), echo));
+    }
+    return c;
+  }
+
+  @Test
+  void firewallEchoAboveResonanceCap() {
+    // WIL 6, RES 5: Grenze 5, zwei Firewall-Upgrades kommen danach dazu (Auslegung ADR-094)
+    LivingPersona persona = Objects.requireNonNull(
+        submerged(5, 2, "Firewall-Upgrade", "Firewall-Upgrade").getLivingPersona());
+    assertEquals(7, persona.firewall());
+    assertEquals(new PersonaEchoes(2, 0, 0, 0), persona.echoes());
+  }
+
+  @Test
+  void systemAndNeurofilter() {
+    LivingPersona persona = Objects.requireNonNull(
+        submerged(5, 3, "System-Upgrade", "Neurofilter", "Neurofilter").getLivingPersona());
+    assertEquals(4 + 1, persona.system());
+    assertEquals(3 + 2, persona.biofeedbackFilter());
+    assertEquals(5, persona.firewall());
+  }
+
+  @Test
+  void processorEchoRaisesInitiativeAndPasses() {
+    Character c = submerged(5, 1, "Prozessbeschleunigung");
+    LivingPersona persona = Objects.requireNonNull(c.getLivingPersona());
+    assertEquals(4 + 1, persona.processor());
+    assertEquals(5 + 1, persona.vrProcessor());
+    assertEquals(4 * 2 + 1 + 1, c.getMatrixInitiative());
+    assertEquals(4, c.getMatrixInitiativePasses());
+  }
+
+  @Test
+  void withoutEchoesUnchanged() {
+    Character c = submerged(5, 1, "Resonanzverbindung");
+    LivingPersona persona = Objects.requireNonNull(c.getLivingPersona());
+    assertEquals(PersonaEchoes.NONE, persona.echoes());
+    assertEquals(5, persona.firewall());
+    assertEquals(4 * 2 + 1, c.getMatrixInitiative());
+    assertEquals(3, c.getMatrixInitiativePasses());
   }
 }

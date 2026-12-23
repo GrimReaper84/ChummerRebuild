@@ -60,6 +60,7 @@ public final class TechniqueDataLoader {
 
   private static @NonNull TechniqueData parse(@NonNull Element el) {
     String maxTimes = childText(el, "maxtimes");
+    String personaBonus = childText(el, "personabonus");
     return new TechniqueData(
         childText(el, "name"),
         TechniqueKind.fromCode(childText(el, "kind")),
@@ -68,6 +69,7 @@ public final class TechniqueDataLoader {
         maxTimes.isEmpty() ? 1 : Integer.parseInt(maxTimes),
         childText(el, "effect"),
         childText(el, "source"),
-        childText(el, "page"));
+        childText(el, "page"),
+        personaBonus.isEmpty() ? null : PersonaBonus.fromCode(personaBonus));
   }
 }
