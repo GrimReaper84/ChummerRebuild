@@ -21,7 +21,8 @@ import org.jspecify.annotations.Nullable;
  *       Grade gibt. Reine Adepten lernen nur vier Metamagien (S. 232); Echos teils bis zu dreimal (S. 284).</li>
  *   <li>Sinkt der wirksame Wert später unter den Grad, verfallen laut GRW Grade und Techniken. Hier bleibt beides
  *       erhalten und {@link #isAboveAttribute()} meldet es (Nutzerentscheidung), die Spielrunde entscheidet.</li>
- *   <li>Wie alles im Karrieremodus wird nur gesteigert, nichts zurückgenommen.</li>
+ *   <li>Wie alles im Karrieremodus wird nur gesteigert, nichts zurückgenommen. Gelernte Techniken bleiben (S. 232);
+ *       nur die Spielleitung kann eine als Korrektur entfernen ({@link #forget}, ADR-093).</li>
  * </ul>
  */
 public class Initiation {
@@ -158,6 +159,33 @@ public class Initiation {
       throw new IllegalStateException(problem);
     }
     techniques.add(data);
+  }
+
+  /**
+   * Warum keine Technik entfernt werden kann, oder {@code null}: Laut GRW bleibt Gelerntes (S. 232), daher nur als
+   * Korrektur im Spielleiter-Modus (ADR-093).
+   */
+  public @Nullable String getForgetProblem() {
+    return owner.isGmMode() ? null : "Nur im Spielleiter-Modus";
+  }
+
+  /**
+   * Entfernt das zuletzt gelernte Vorkommen von {@code data}; der Platz wird wieder frei, Karma gibt es keins (Lernen
+   * kostet keins).
+   *
+   * @throws IllegalStateException wenn {@link #getForgetProblem()} einen Grund liefert oder {@code data} nicht gelernt
+   *                               ist
+   */
+  public void forget(@NonNull TechniqueData data) {
+    String problem = getForgetProblem();
+    if (problem != null) {
+      throw new IllegalStateException(problem);
+    }
+    int index = techniques.lastIndexOf(data);
+    if (index < 0) {
+      throw new IllegalStateException("Nicht gelernt: " + data.name());
+    }
+    techniques.remove(index);
   }
 
   /** Ob der Grad über dem wirksamen Magie- bzw. Resonanzwert liegt (laut GRW verfielen dann Grade und Techniken). */

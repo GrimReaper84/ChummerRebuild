@@ -139,7 +139,7 @@ Klingenwaffen (S. 148), die Schockhand über Waffenlosen Kampf (S. 149). Cybergu
 Essenz, Kapazität und Preise nennt. Eingebaute Waffen aus Rüstung und Implantaten tragen `<builtin/>`.
 **Warum:** Nutzerentscheidungen 2026-11-12; `docs/plaene/archiv/cybergliedmassen_plan.md`.
 
-### ADR-052: Initiation und Wandlung (2026-11-12)
+### ADR-052: Initiation und Wandlung (2026-11-12) — teilweise überholt durch ADR-093
 Ein Bereich in der Seitenleiste heißt bei Magie „Initiation“, bei Resonanz „Wandlung“ (`model.character.initiation`,
 Teilobjekt `Initiation` von `Character`). Nur im Karrieremodus (S. 112); jeder Grad kostet 10 + neuer Grad × 3 Karma
 und darf den wirksamen Magie- bzw. Resonanzwert (nach Essenzverlust) nicht übersteigen; das natürliche Maximum steigt
@@ -1122,3 +1122,18 @@ statt Verkauf mit Verlust), `docs/plaene/archiv/lebensstil_ausbau_plan.md`.
   der gesperrten Initiation eines Drakes steht weiter in den Status-Hinweisen.
 
 **Warum:** Nutzerentscheidungen 2026-12-20, `docs/plaene/archiv/technomancer_seite_plan.md`.
+
+### ADR-093: Seite „Initiation“ / „Wandlung“ aus Kopfleiste und Karten (2026-12-23)
+- **Eine Seite für beide Arten:** Die Vorlagen sind bis auf die Begriffe gleich, alle Texte kommen aus
+  `TechniqueKind`; die Seitenleiste zeigt die Seite unter „Initiation“ bzw. „Wandlung“ (ADR-092).
+- **Aufbau:** Kopfleiste (`PageHeaderBar`) mit Grad, wirksamem Maximum und freien Techniken; Karte mit dem Grad im
+  Kopf (Maximum und Kosten des nächsten Grades als Untertitel, „Grad steigern“ mit Grund gesperrt), darunter was der
+  Grad öffnet und bringt (`TechniqueKind.getGradeRule()`, GRW S. 233 bzw. 284) und Banner für Erschaffung und Grad
+  über dem Attribut; Karte „Metamagien“ bzw. „Echos“ mit „frei: n“, „Lernen“ (mit Grund gesperrt), Tabelle Technik /
+  Wirkung / Quelle (eigene Spalte wie die Vorlage) und leerem Zustand mit Lernknopf. Fehlendes Karma meldet der Klick.
+- **Entfernen nur im Spielleiter-Modus:** Gelerntes bleibt laut GRW (S. 232); als Korrektur entfernt die Spielleitung
+  eine Technik mit Rückfrage, der Platz wird frei, Karma fließt keins (`Initiation.forget`). Außerhalb des
+  Spielleiter-Modus fehlt die Spalte. Das überholt ADR-052 „kein Rückgängigmachen“ für diesen Fall.
+- **Weiter draußen:** Prüfung / Gruppe (−20 %) der Vorlage (nicht im GRW, ADR-052).
+
+**Warum:** Nutzerentscheidungen 2026-12-23, `docs/plaene/archiv/initiation_seite_plan.md`.

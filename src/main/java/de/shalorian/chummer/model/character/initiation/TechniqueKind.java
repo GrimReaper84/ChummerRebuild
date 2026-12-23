@@ -77,6 +77,23 @@ public enum TechniqueKind {
   }
 
   /**
+   * Zugang als Aussicht für noch nicht Initiierte bzw. Gewandelte: „Der erste Grad öffnet den Zugang zu den Metaebenen
+   * …“ (S. 233 bzw. 284).
+   */
+  public @NonNull String getFirstGradeAccessHint() {
+    return "Der erste Grad öffnet den " + accessHint;
+  }
+
+  /**
+   * Was jeder Grad bringt (S. 233 bzw. 284): „Jeder Initiationsgrad erhöht das Magie-Maximum um 1 und schaltet eine
+   * Metamagie frei.“
+   */
+  public @NonNull String getGradeRule() {
+    return "Jeder %s erhöht das %s-Maximum um 1 und schaltet %s frei.".formatted(gradeName, attributeName,
+        oneTechnique);
+  }
+
+  /**
    * Art zum Code in {@code <kind>}.
    *
    * @throws IllegalArgumentException bei unbekanntem Code

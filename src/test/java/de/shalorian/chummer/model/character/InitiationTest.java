@@ -164,4 +164,53 @@ class InitiationTest {
     assertEquals(0, c.getInitiation().getGrade());
     assertTrue(c.getInitiation().getTechniques().isEmpty());
   }
+
+  @Test
+  void forgetOnlyInGmMode() {
+    Initiation initiation = career("Zauberer", 3).getInitiation();
+    initiation.raiseGrade();
+    initiation.learn(technique("Zentrierung"));
+    assertEquals("Nur im Spielleiter-Modus", initiation.getForgetProblem());
+    assertThrows(IllegalStateException.class, () -> initiation.forget(technique("Zentrierung")));
+    assertEquals(1, initiation.getTechniques().size());
+  }
+
+  @Test
+  void forgetFreesChoice() {
+    Character c = career("Zauberer", 3);
+    Initiation initiation = c.getInitiation();
+    initiation.raiseGrade();
+    initiation.raiseGrade();
+    initiation.learn(technique("Zentrierung"));
+    initiation.learn(technique("Abschirmung"));
+    c.setGmMode(true);
+    assertNull(initiation.getForgetProblem());
+    initiation.forget(technique("Zentrierung"));
+    assertEquals(List.of(technique("Abschirmung")), initiation.getTechniques());
+    assertEquals(1, initiation.getFreeChoices());
+    assertThrows(IllegalStateException.class, () -> initiation.forget(technique("Zentrierung")));
+  }
+
+  @Test
+  void forgetRemovesOneOfRepeatedEcho() {
+    Character c = career("Technomancer", 4);
+    Initiation submersion = c.getInitiation();
+    submersion.raiseGrade();
+    submersion.raiseGrade();
+    submersion.learn(technique("Firewall-Upgrade"));
+    submersion.learn(technique("Firewall-Upgrade"));
+    c.setGmMode(true);
+    submersion.forget(technique("Firewall-Upgrade"));
+    assertEquals(1, submersion.count(technique("Firewall-Upgrade")));
+  }
+
+  @Test
+  void gradeRuleTexts() {
+    assertEquals("Jeder Initiationsgrad erhöht das Magie-Maximum um 1 und schaltet eine Metamagie frei.",
+        TechniqueKind.METAMAGIC.getGradeRule());
+    assertEquals("Jeder Wandlungsgrad erhöht das Resonanz-Maximum um 1 und schaltet ein Echo frei.",
+        TechniqueKind.ECHO.getGradeRule());
+    assertEquals("Der erste Grad öffnet den Zugang zu den Resonanzräumen der Matrix (GRW S. 284)",
+        TechniqueKind.ECHO.getFirstGradeAccessHint());
+  }
 }
