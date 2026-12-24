@@ -23,6 +23,5 @@ final class CyberwareHeader extends PageHeaderBar {
         AppText.numberSmall(Numbers.nuyen(character.getEquipment().getCyberwareNuyenCost())));
     summary.setAlignment(Pos.CENTER_LEFT);
     setTrailing(summary);
-    relayout();
   }
 }

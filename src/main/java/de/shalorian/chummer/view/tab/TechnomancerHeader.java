@@ -45,6 +45,5 @@ final class TechnomancerHeader extends PageHeaderBar {
     Spirits all = character.getSpirits();
     forms.setText(Numbers.integer(character.getComplexForms().size()));
     sprites.setText(Numbers.integer(all.countBound(SpiritKind.SPRITE)) + " / " + Numbers.integer(all.getBoundLimit()));
-    relayout();
   }
 }

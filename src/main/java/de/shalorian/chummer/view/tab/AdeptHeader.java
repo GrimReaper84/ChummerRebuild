@@ -48,7 +48,6 @@ final class AdeptHeader extends PageHeaderBar {
     } else {
       remaining.clearTone();
     }
-    relayout();
   }
 
   /**

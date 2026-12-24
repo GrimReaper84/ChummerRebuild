@@ -1190,3 +1190,17 @@ statt Verkauf mit Verlust), `docs/plaene/archiv/lebensstil_ausbau_plan.md`.
   findet sie über Name und Herkunft wieder. Die Fahrzeugseite behält ihre alte Werteansicht bis zu ihrem eigenen Plan.
 
 **Warum:** Nutzerentscheidungen 2026-12-24, `docs/plaene/archiv/waffen_seite_plan.md`.
+
+### ADR-097: Kopfleiste ohne Listener, Listen wählen beim Drücken, Waffen-Seite scrollt (2026-12-24)
+- **`PageHeaderBar` ordnet selbst an** (`HeaderRow`, Rechnung in `HeaderRowLayout`): rechter Teil am rechten Rand,
+  solange beide Teile nebeneinander passen, sonst linksbündig darunter. Vorher setzte ein Listener auf die Breite die
+  Mindestbreite eines Abstandshalters; nach dem Maximieren blieb sie groß, der Scroll-Bereich (`fitToWidth`) hielt
+  die Seite dann breit, und Kacheln ordneten sich beim Verkleinern nicht mehr um; dazu zitterte das Layout, weil
+  jedes Bild mit der Breite des vorigen rechnete. `relayout()` entfällt.
+- **`MasterDetail` wählt beim Drücken der Maus** und verbraucht das Ereignis; ebenso die Abschnittsköpfe. Sonst
+  holen sich `TabPane` (Register der Dokumente) und `ScrollPane` beim Drücken den Fokus, und die Fokusmarkierung der
+  Liste verschwand bis zum Loslassen. Die Markierung bleibt bei Mausbedienung sichtbar (Nutzerentscheidung).
+- **Waffen-Seite im `ScrollPane`** wie die übrigen umgestellten Seiten; Rüstung, Ausrüstung und Fahrzeuge folgen mit
+  ihrer Umstellung.
+
+**Warum:** Fehlerbericht und Nutzerentscheidungen 2026-12-24, `docs/plaene/archiv/layout_korrekturen_plan.md`.

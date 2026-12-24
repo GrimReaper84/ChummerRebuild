@@ -43,6 +43,5 @@ final class InitiationHeader extends PageHeaderBar {
     } else {
       free.clearTone();
     }
-    relayout();
   }
 }

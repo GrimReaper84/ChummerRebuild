@@ -21,6 +21,5 @@ final class WeaponHeader extends PageHeaderBar {
         AppText.small("Kosten:"), AppText.numberSmall(Numbers.nuyen(character.getEquipment().getWeaponNuyenCost())));
     summary.setAlignment(Pos.CENTER_LEFT);
     setTrailing(summary);
-    relayout();
   }
 }

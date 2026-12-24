@@ -16,6 +16,8 @@ import javafx.geometry.Pos;
 import javafx.scene.AccessibleRole;
 import javafx.scene.Node;
 import javafx.scene.input.KeyCode;
+import javafx.scene.input.MouseButton;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.Priority;
@@ -193,7 +195,12 @@ public class MasterDetail<T> extends Pane {
       }
       showSections(sections);
     };
-    header.setOnMouseClicked(_ -> toggle.run());
+    header.addEventHandler(MouseEvent.MOUSE_PRESSED, event -> {
+      if (event.getButton() == MouseButton.PRIMARY) {
+        toggle.run();
+        event.consume();
+      }
+    });
     header.setOnKeyPressed(event -> {
       if (event.getCode() == KeyCode.ENTER || event.getCode() == KeyCode.SPACE) {
         toggle.run();
@@ -230,9 +237,14 @@ public class MasterDetail<T> extends Pane {
     item.setAlignment(text.getChildren().size() > 1 ? Pos.BASELINE_LEFT : Pos.CENTER_LEFT);
     item.setAccessibleRole(AccessibleRole.LIST_ITEM);
     item.setAccessibleText(name.apply(row));
-    item.setOnMouseClicked(_ -> {
-      select(row);
-      list.requestFocus();
+    // beim Drücken statt beim Klick und verbraucht: sonst ziehen Register (TabPane) und Scroll-Bereich den Fokus an
+    // sich, und die Fokusmarkierung der Liste verschwindet bis zum Loslassen
+    item.addEventHandler(MouseEvent.MOUSE_PRESSED, event -> {
+      if (event.getButton() == MouseButton.PRIMARY) {
+        select(row);
+        list.requestFocus();
+        event.consume();
+      }
     });
     return item;
   }

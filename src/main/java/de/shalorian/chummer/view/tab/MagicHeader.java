@@ -69,6 +69,5 @@ final class MagicHeader extends PageHeaderBar {
     spirits.setText(Numbers.integer(all.countBound(SpiritKind.SPIRIT)) + " / "
         + Numbers.integer(all.getBoundLimit()));
     foci.setText(Numbers.integer(bound.getBound().size()) + " / " + Numbers.integer(bound.getMagic()));
-    relayout();
   }
 }
