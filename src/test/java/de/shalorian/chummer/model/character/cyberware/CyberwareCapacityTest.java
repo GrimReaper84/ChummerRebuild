@@ -91,4 +91,18 @@ class CyberwareCapacityTest {
     assertTrue(ears.uninstall(damper));
     assertEquals(0, ears.getUsedCapacity());
   }
+
+  @Test
+  void capacityFullProblem() {
+    Cyberware eyes = implant("Cyberaugen-Basissystem", 1);
+    eyes.install(implant("Restlichtverstärkung", 0));
+    assertNull(eyes.getCapacityFullProblem());
+    eyes.install(implant("Sichtverbesserung", 2));
+    assertEquals("Kapazität voll: 4 von 4 belegt", eyes.getCapacityFullProblem());
+  }
+
+  @Test
+  void noCapacityNoProblem() {
+    assertNull(implant("Datenbuchse", 0).getCapacityFullProblem());
+  }
 }

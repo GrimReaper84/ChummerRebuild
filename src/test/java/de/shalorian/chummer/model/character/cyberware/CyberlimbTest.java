@@ -91,4 +91,12 @@ class CyberlimbTest {
     assertEquals(BodyLocation.TORSO, LimbPart.TORSO.locations().getFirst());
     assertThrows(IllegalArgumentException.class, () -> LimbPart.fromCode("tail"));
   }
+
+  @Test
+  void limbCapacityFullProblem() {
+    Cyberware hand = limb("Hand/Fuß (offensichtlich)", BodyLocation.ARM_LEFT, LimbAttributes.STANDARD);
+    assertNull(hand.getCapacityFullProblem());
+    hand.install(part("Panzerungsverbesserung", 2));
+    assertEquals("Kapazität voll: 4 von 4 belegt", hand.getCapacityFullProblem());
+  }
 }

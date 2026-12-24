@@ -347,6 +347,20 @@ public class Cyberware {
     return installed.stream().mapToInt(c -> capacityNeed(c.data, c.rating)).sum();
   }
 
+  /**
+   * Warum gar nichts mehr eingebaut werden kann, oder {@code null}: Zubehör belegt Kapazität des Basissystems bzw. des
+   * Glieds (GRW S. 388, 391); ist alles belegt, passt nichts mehr hinein. Implantate ohne Kapazität liefern
+   * {@code null}, für sie gibt es keinen Einbau.
+   */
+  public @Nullable String getCapacityFullProblem() {
+    int capacity = getCapacity();
+    int used = getUsedCapacity();
+    if (capacity <= 0 || used < capacity) {
+      return null;
+    }
+    return "Kapazität voll: %d von %d belegt".formatted(used, capacity);
+  }
+
   /** Kapazität, die {@code child} hier belegt: in Gliedern der eckige Gliedwert, in Basissystemen der Zubehörwert. */
   public int capacityNeed(@NonNull CyberwareData child, int childRating) {
     return data.limb().isLimb() ? child.limbCapacityCostFor(childRating) : child.capacityCostFor(childRating);

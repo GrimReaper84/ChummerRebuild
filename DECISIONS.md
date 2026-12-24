@@ -1152,3 +1152,21 @@ statt Verkauf mit Verlust), `docs/plaene/archiv/lebensstil_ausbau_plan.md`.
   „Firewall-Upgrade 2×: +2“, der Kartenkopf „Echos kommen dazu“; ohne Echo bleibt alles wie vorher.
 
 **Warum:** Nutzerentscheidungen 2026-12-23, `docs/plaene/archiv/echo_persona_plan.md`.
+
+### ADR-095: Seite „Cyber- & Bioware“ aus Kopfleiste und Karten (2026-12-23)
+- **Aufbau:** Kopfleiste mit Essenz, getrennten Verlusten durch Cyber- und Bioware (GRW S. 111) und Kosten; Karten
+  Cyberware, Bioware und Cybergliedmaßen mit Zahl der Einträge, „… hinzufügen“ und Tabelle Implantat (darunter
+  Kategorie und Grad sowie die Wirkung, Seite als Tooltip) / Stufe / Essenz / Preis / Knöpfe. Zubehör, eingebautes
+  Kommlink und dessen Einbauten stehen eingerückt mit „↳“ darunter. Die Wirkung steht anders als in der Vorlage unter
+  dem Namen statt in einer eigenen Spalte, und der Kopf heißt nur „Essenz“: Mit sechs Spalten brachen die Namen bei
+  580 px mitten im Wort um.
+- **Anordnung:** Karten mit Einträgen in voller Breite untereinander; aufeinanderfolgende leere Karten teilen sich eine
+  Zeile (`AdaptiveGrid`).
+- **Hinweise als Banner statt Dialog:** Essenz bei der Erschaffung auf 0 oder darunter und Stellen mit mehreren
+  angeschlossenen Gliedern stehen als Banner auf der Seite, solange der Zustand besteht; die Dialoge nach Kauf bzw.
+  An-/Abnehmen entfallen.
+- **Knöpfe:** in Tabellenzeilen nur Icons (ADR-071); Einbauen ist bei voller Kapazität mit Grund gesperrt
+  (`Cyberware.getCapacityFullProblem()`, ADR-069). Entfernen eines Implantats oder Glieds fragt nach, weil Zubehör,
+  Einbauten und Kommlink mit wegfallen; einzelnes Zubehör, Kommlink und Programme baut ein Klick aus.
+
+**Warum:** Nutzerentscheidungen 2026-12-23, `docs/plaene/archiv/cyberware_seite_plan.md`.
