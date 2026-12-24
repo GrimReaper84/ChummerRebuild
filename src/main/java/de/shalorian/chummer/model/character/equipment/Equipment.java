@@ -374,7 +374,7 @@ public class Equipment {
    */
   public @NonNull Weapon getUnarmedAttack() {
     return new Weapon(Objects.requireNonNull(WeaponDataLoader.findByName(UNARMED_ATTACK), UNARMED_ATTACK),
-        "immer vorhanden", null);
+        Weapon.ALWAYS_AVAILABLE, null);
   }
 
   /**
@@ -634,7 +634,7 @@ public class Equipment {
    */
   public @NonNull List<Gear> getAmmoCandidates(@NonNull Weapon weapon) {
     WeaponData data = weapon.getData();
-    if (!data.category().usesAmmunition() || data.builtIn()) {
+    if (!weapon.loadsAmmunition()) {
       return List.of();
     }
     return gear.stream()

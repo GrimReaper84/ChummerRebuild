@@ -1,5 +1,6 @@
 package de.shalorian.chummer.view.tab;
 
+import static de.shalorian.chummer.view.grid.GridSupport.addHeaderRow;
 import static de.shalorian.chummer.view.grid.GridSupport.addRowCells;
 import static de.shalorian.chummer.view.grid.GridSupport.detailHint;
 import static de.shalorian.chummer.view.grid.GridSupport.detailKey;
@@ -9,6 +10,7 @@ import static de.shalorian.chummer.view.grid.GridSupport.installButton;
 import static de.shalorian.chummer.view.grid.StyleClasses.STYLE_ATTR_GRID;
 import static de.shalorian.chummer.view.grid.StyleClasses.STYLE_ATTR_SCROLL;
 import static de.shalorian.chummer.view.grid.StyleClasses.STYLE_BP_LABEL;
+import static de.shalorian.chummer.view.grid.StyleClasses.STYLE_DETAIL_KEY;
 import static de.shalorian.chummer.view.grid.StyleClasses.STYLE_SECTION_TITLE;
 
 import de.shalorian.chummer.model.character.Character;
@@ -24,13 +26,16 @@ import de.shalorian.chummer.view.dialog.DialogHandle;
 import de.shalorian.chummer.view.dialog.GearSelectDialogController;
 import de.shalorian.chummer.view.dialog.VehicleSelectDialogController;
 import de.shalorian.chummer.view.dialog.WeaponSelectDialogController;
+import de.shalorian.chummer.view.grid.GridSupport;
 import java.io.IOException;
 import java.util.EnumMap;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.Consumer;
 import javafx.beans.binding.Bindings;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
@@ -60,6 +65,10 @@ import org.tbee.javafx.scene.layout.MigPane;
  * Auswahl erhalten. Im Karrieremodus wird jeder Kauf über das Nuyen-Log abgebucht.
  */
 public final class VehicleTabBuilder {
+
+  /** Spaltenköpfe des Reichweitenblocks mit den Modifikatoren laut GRW S. 179. */
+  private static final String[] RANGE_HEADERS =
+      {"Kurz (±0)", "Mittel (−1)", "Weit (−3)", "Extrem (−6)"};
 
   private final @NonNull VBox container;
   private final @NonNull CharacterTabHost host;
@@ -381,8 +390,8 @@ public final class VehicleTabBuilder {
     WeaponDetails d = WeaponDetails.ofMounted(weapon);
     Label title = new Label(d.name());
     title.getStyleClass().add(STYLE_SECTION_TITLE);
-    details.getChildren().addAll(title, WeaponTabBuilder.buildValueGrid(d),
-        WeaponTabBuilder.buildRangeSection(d),
+    details.getChildren().addAll(title, buildValueGrid(d),
+        buildRangeSection(d),
         detailHint("Fahrzeugwaffe: nur Tabellenwerte, Würfelpools für Rigger und Drohnen folgen später"
             + " (GRW S. 203, 287)."));
     if (!d.note().isEmpty()) {
@@ -645,5 +654,57 @@ public final class VehicleTabBuilder {
   private void onChanged(@NonNull Character character, @Nullable Object selected) {
     build(character, selected);
     host.onNuyenSpentChanged();
+  }
+
+  /**
+   * Werte der Halterungswaffe in Label/Wert-Paaren, gruppiert wie die Detail-Labels in {@code tabWeapons} (bis
+   * ADR-096 gemeinsam mit der Waffen-Seite; bleibt bis zur Umstellung der Fahrzeuge auf die Bausteine).
+   */
+  private static @NonNull MigPane buildValueGrid(@NonNull WeaponDetails d) {
+    MigPane grid = new MigPane("", "[][]24[][]24[][]");
+    grid.getStyleClass().add(STYLE_ATTR_GRID);
+    Label pool = DicePoolLabel.create();
+    DicePoolLabel.show(pool, Optional.ofNullable(d.dicePool()), d.skillRating(), d.specialization());
+    addRowCells(grid, 0, detailKey("Kategorie"), detailValue(d.category()),
+        detailKey("Fertigkeit"), detailValue(d.skill()),
+        detailKey("Würfelpool"), pool);
+    addRowCells(grid, 1, detailKey("Schaden"), damage(d),
+        detailKey("RK"), detailValue(d.recoil()),
+        detailKey("PB"), detailValue(d.armorPiercing()));
+    addRowCells(grid, 2, detailKey("RW"), detailValue(d.reach()),
+        detailKey("Modus"), detailValue(d.mode()),
+        detailKey("Munition"), detailValue(d.ammo()));
+    addRowCells(grid, 3, detailKey("Verf."), detailValue(d.availability()),
+        detailKey("Preis"), detailValue(d.cost()),
+        detailKey("Quelle"), detailValue(d.source()));
+    if (!d.armorType().isEmpty()) {
+      addRowCells(grid, 4, detailKey("Panzerung"), detailValue(d.armorType()));
+    }
+    return grid;
+  }
+
+  /** Berechneter Schaden, bei einer GRW-Formel mit dieser klein dahinter. */
+  private static @NonNull Node damage(@NonNull WeaponDetails d) {
+    if (d.damageFormula().isEmpty()) {
+      return detailValue(d.damage());
+    }
+    HBox box = new HBox(6, detailValue(d.damage()), detailHint("(GRW: " + d.damageFormula() + ")"));
+    box.setAlignment(Pos.BASELINE_LEFT);
+    return box;
+  }
+
+  /** Reichweitenstufen mit den GRW-Modifikatoren als Spaltenköpfe (S. 179). */
+  private static @NonNull VBox buildRangeSection(@NonNull WeaponDetails d) {
+    Label title = new Label("Reichweiten");
+    title.getStyleClass().add(STYLE_DETAIL_KEY);
+    if (d.rangeBands().isEmpty()) {
+      return new VBox(4, title, detailHint("Nahkampfwaffe, Reichweite siehe RW"));
+    }
+    MigPane grid = new MigPane("", "[center]24[center]24[center]24[center]");
+    grid.getStyleClass().add(STYLE_ATTR_GRID);
+    addHeaderRow(grid, RANGE_HEADERS);
+    addRowCells(grid, 1,
+        d.rangeBands().stream().map(GridSupport::detailValue).toArray(Node[]::new));
+    return new VBox(4, title, grid, detailHint(d.rangeNote()));
   }
 }

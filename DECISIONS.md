@@ -1170,3 +1170,23 @@ statt Verkauf mit Verlust), `docs/plaene/archiv/lebensstil_ausbau_plan.md`.
   Einbauten und Kommlink mit wegfallen; einzelnes Zubehör, Kommlink und Programme baut ein Klick aus.
 
 **Warum:** Nutzerentscheidungen 2026-12-23, `docs/plaene/archiv/cyberware_seite_plan.md`.
+
+### ADR-096: Seite „Waffen“ aus Kopfleiste, Karte und Master-Detail (2026-12-24)
+- **Aufbau:** Kopfleiste mit Zahl und Kosten der gekauften Waffen; Karte „Waffen“ mit „Waffe hinzufügen“,
+  „Verkaufen“ (nur Karriere) und „Entfernen“ im Kopf, darunter `MasterDetail` statt Baum: links die Waffen nach
+  Kategorie mit dem Schaden rechts, Zubehör und Pfeile als graue „↳“-Zeilen darunter (`MasterDetail.withSubLines`,
+  nicht einzeln wählbar); rechts Kategorie, Name, Würfelpool, Werte als Kacheln, Hinweise als Banner, Reichweiten
+  (GRW S. 179), geladene Munition (S. 369), Zubehör als Tabelle mit „Einbauen“ und beim Bogen die Pfeile mit
+  Mengen-Stepper und „Pfeile kaufen“ (S. 361).
+- **Abweichung von der Vorlage:** keine Werkzeugleiste über Liste und Detail (Knöpfe im Kopf und in den Abschnitten),
+  keine Tarnstufe (das Modell hat keinen Wert dafür).
+- **Gesperrt mit Grund:** Entfernen und Verkaufen bei waffenlosem Angriff (S. 188) und eingebauten Waffen
+  (`Weapon.getRemovalProblem()`), Einbauen bei Nahkampf-, Wurf- und eingebauten Waffen (`getAccessoryProblem()`),
+  Ausbauen fest eingebauter Teile (`accessoryRemovalProblem`, S. 367) und mitgelieferter Teile ohne Regel-Option
+  (ADR-071).
+- **Rückfragen:** Entfernen von Waffe, Zubehör, mitgeliefertem Teil und Pfeilen fragt nach, in der Karriere mit dem
+  Hinweis, dass bezahlte Nuyen nicht erstattet werden.
+- **Auswahl bleibt:** Die Karte lebt so lange wie der Charakter; eingebaute Waffen, die bei jedem Aufbau neu entstehen,
+  findet sie über Name und Herkunft wieder. Die Fahrzeugseite behält ihre alte Werteansicht bis zu ihrem eigenen Plan.
+
+**Warum:** Nutzerentscheidungen 2026-12-24, `docs/plaene/archiv/waffen_seite_plan.md`.

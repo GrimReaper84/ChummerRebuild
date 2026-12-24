@@ -36,7 +36,7 @@ Löschen. Farbe trägt Bedeutung, nicht Dekoration.
 | Eine von wenigen Möglichkeiten | `SegmentedControl`, als Filter `.asChips()` |
 | Reiter innerhalb einer Seite | `SubTabs` |
 | Tabelle | `DataGrid` mit `GridColumn`, Zwischenüberschriften mit `showSections`, Filter von außen mit `setFilter`, Einzelheiten je Zeile mit `expandable`; sehr lange oder sortierbare Listen weiter `TableView` |
-| Liste nach Kategorien, Einzelheiten des gewählten Eintrags daneben (ADR-035) | `MasterDetail` mit `showSections`, `setFilter`, `selectedProperty` |
+| Liste nach Kategorien, Einzelheiten des gewählten Eintrags daneben (ADR-035) | `MasterDetail` mit `showSections`, `setFilter`, `selectedProperty`, Unterzeilen je Eintrag mit `withSubLines` |
 | Meldung, Ja/Nein, Löschfrage, Texteingabe, zwei bis drei Aktionen | `AppDialogs` |
 | Rückfrage mit Auswirkungen oder Häkchen | `ConfirmDialog` |
 | Auswahl aus einer Liste, einzeln oder mehrfach | `SelectionDialog` |

@@ -1,6 +1,7 @@
 package de.shalorian.chummer.model.character.weapon;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import de.shalorian.chummer.model.character.equipment.Availability;
@@ -39,5 +40,17 @@ class WeaponTest {
     assertEquals("Test", new Weapon(knife).getDisplayName());
     assertEquals(20, new Weapon(knife).getNuyenCost());
     assertThrows(IllegalArgumentException.class, () -> new Weapon(knife, 1));
+  }
+
+  @Test
+  void removalProblemForBuiltInWeapons() {
+    WeaponData shield = Objects.requireNonNull(WeaponDataLoader.findByName("Schutzschild"));
+    WeaponData unarmed = Objects.requireNonNull(WeaponDataLoader.findByName("Waffenloser Angriff"));
+
+    assertNull(new Weapon(Objects.requireNonNull(WeaponDataLoader.findByName("Katana"))).getRemovalProblem());
+    assertEquals("Kommt mit: aus Rüstung",
+        new Weapon(shield, "aus Rüstung", null).getRemovalProblem());
+    assertEquals("Immer vorhanden (GRW S. 188)",
+        new Weapon(unarmed, Weapon.ALWAYS_AVAILABLE, null).getRemovalProblem());
   }
 }

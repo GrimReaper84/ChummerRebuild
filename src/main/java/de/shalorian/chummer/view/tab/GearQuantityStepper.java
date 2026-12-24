@@ -13,10 +13,10 @@ import javafx.scene.layout.HBox;
 import org.jspecify.annotations.NonNull;
 
 /**
- * Mengen-Stepper (−/Menge/+) in Packungsschritten für Ausrüstung im Ausrüstungs-Tab und Pfeile am
- * Bogen im Waffen-Tab. Erhöhen kostet im Karrieremodus Nuyen über das Log, Verringern gilt als
- * Verbrauch und erstattet nichts (Nutzerentscheidung 2026-10-04). Mindestens eine Packung bleibt;
- * ganz entfernen geht über die Werkzeugleiste des Tabs.
+ * Mengen-Stepper (−/Menge/+) in Packungsschritten für Ausrüstung im Ausrüstungs-Tab (die Pfeile der Waffen-Seite
+ * nutzen seit ADR-096 den Baustein {@code Stepper} mit derselben Regel). Erhöhen kostet im Karrieremodus Nuyen
+ * über das Log, Verringern gilt als Verbrauch und erstattet nichts (Nutzerentscheidung 2026-10-04). Mindestens eine
+ * Packung bleibt; ganz entfernen geht über die Werkzeugleiste des Tabs.
  */
 final class GearQuantityStepper {
 

@@ -111,7 +111,8 @@ final class StructureSamples {
   private static @NonNull Node masterDetail() {
     MasterDetail<SampleSkill> view = new MasterDetail<>(SampleSkill::name, skill -> Numbers.integer(skill.pool()),
         skill -> new VBox(8, AppText.overline(skill.attribute()), AppText.headline(skill.name()),
-            AppText.body("Stufe " + Numbers.integer(skill.rating()) + ", Pool " + Numbers.integer(skill.pool()))));
+            AppText.body("Stufe " + Numbers.integer(skill.rating()) + ", Pool " + Numbers.integer(skill.pool()))))
+        .withSubLines(skill -> skill.rating() > 4 ? List.of("Spezialisierung Kampfzauber") : List.of());
     view.showSections(List.of(
         new GridSection<>("Magie", List.of(new SampleSkill("Spruchzauberei", "MAG", 5, 10),
             new SampleSkill("Herbeirufen", "MAG", 3, 8))),

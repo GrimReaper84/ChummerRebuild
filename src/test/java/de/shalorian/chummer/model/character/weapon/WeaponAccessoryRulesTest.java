@@ -197,4 +197,19 @@ class WeaponAccessoryRulesTest {
     assertEquals(500 + 500 + 300, rifle.getTotalNuyenCost());
     assertEquals(500, rifle.getNuyenCost());
   }
+
+  @Test
+  void accessoryProblemOnlyForMeleeThrowingAndBuiltIn() {
+    assertNull(weapon("Colt America L36").getAccessoryProblem());
+    assertEquals("Nahkampf- und Wurfwaffen haben kein Zubehör", weapon("Katana").getAccessoryProblem());
+    Weapon shield = new Weapon(Objects.requireNonNull(WeaponDataLoader.findByName("Taserschild")), "aus Rüstung", null);
+    assertEquals("Eingebaute Waffen nehmen kein Zubehör auf", shield.getAccessoryProblem());
+  }
+
+  @Test
+  void permanentAccessoryCannotBeRemoved() {
+    assertNull(Weapon.accessoryRemovalProblem(new WeaponAccessory(accessory("Lasermarkierer"), Mount.TOP)));
+    assertEquals("Fest eingebaut (GRW S. 367)",
+        Weapon.accessoryRemovalProblem(new WeaponAccessory(accessory("Gasventilsystem 2"), Mount.BARREL)));
+  }
 }

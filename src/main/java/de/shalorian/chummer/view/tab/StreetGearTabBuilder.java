@@ -8,7 +8,9 @@ import org.jspecify.annotations.NonNull;
  * Baut die Ausrüstungsbereiche Rüstung, Waffen und Ausrüstung (ursprünglich der Tab {@code tabStreetGearTabs} aus
  * {@code frmCreate.Designer.cs}; die Rüstung baut {@link ArmorTabBuilder}, die Waffen {@link WeaponTabBuilder}, die
  * Ausrüstung {@link GearTabBuilder}; der Lebensstil hat mit {@link LifestyleTabBuilder} eine eigene Seite).
- * Die Bereiche werden bei jeder Änderung komplett neu aufgebaut; die Rüstungs-Kopfzeile (Konstitution) und die
+ * Rüstung und Ausrüstung werden bei jeder Änderung komplett neu aufgebaut; die Waffen-Seite behält ihre Karte für
+ * denselben Charakter (Auswahl und zugeklappte Kategorien bleiben, ADR-096) und zieht nur Liste und Einzelheiten
+ * nach. Die Rüstungs-Kopfzeile (Konstitution) und die
  * Waffenwerte (Stärke, Fertigkeiten) hängen zusätzlich am Charakter und werden deshalb über {@link #refresh()} beim
  * Refresh des {@code CharacterViewController} nachgezogen.
  */

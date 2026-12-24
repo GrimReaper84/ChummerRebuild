@@ -26,6 +26,9 @@ import org.jspecify.annotations.Nullable;
  */
 public class Weapon {
 
+  /** Herkunft des waffenlosen Grundangriffs (GRW S. 188), den jeder Charakter hat. */
+  public static final String ALWAYS_AVAILABLE = "immer vorhanden";
+
   /** Gratis-Anteil (Nuyen) aus dem Spielleiter-Modus bei der Erschaffung, ADR-070; zählt nicht ins Restgeld. */
   private int gmFreeNuyen;
   private final @NonNull WeaponData data;
@@ -190,6 +193,47 @@ public class Weapon {
   /** Mitgeliefertes Teil mit demselben Namen wie {@code accessory} (z.B. ein zweiter Schallunterdrücker), oder null. */
   public @Nullable IncludedAccessory includedDuplicate(@NonNull AccessoryData accessory) {
     return getIncluded().stream().filter(i -> i.name().equals(accessory.name())).findFirst().orElse(null);
+  }
+
+  /**
+   * Warum die Waffe nicht entfernt oder verkauft werden kann, oder {@code null} bei einer gekauften Waffe. Eingebaute
+   * Waffen kommen und gehen mit ihrer Herkunft (Schilde und Schockstreifen der Rüstung, GRW S. 373; Implantate; Gaben),
+   * den waffenlosen Angriff hat jeder Charakter (GRW S. 188).
+   */
+  public @Nullable String getRemovalProblem() {
+    if (!data.builtIn()) {
+      return null;
+    }
+    return ALWAYS_AVAILABLE.equals(builtInSource) ? "Immer vorhanden (GRW S. 188)"
+        : "Kommt mit: " + builtInSource;
+  }
+
+  /**
+   * Warum in diese Waffe kein Zubehör eingebaut werden kann, oder {@code null}: Eingebaute Waffen werden nicht
+   * aufgerüstet, Nahkampf- und Wurfwaffen haben kein Zubehör (nur Feuer- und Projektilwaffen nehmen welches auf).
+   * Ob ein bestimmtes Teil passt, prüft {@link #mountProblem}.
+   */
+  public @Nullable String getAccessoryProblem() {
+    if (data.builtIn()) {
+      return "Eingebaute Waffen nehmen kein Zubehör auf";
+    }
+    return data.category().acceptsAccessories() ? null : "Nahkampf- und Wurfwaffen haben kein Zubehör";
+  }
+
+  /**
+   * Ob die Waffe Munition aus der Ausrüstung laden kann: Feuerwaffen mit gekaufter Munition (GRW S. 369), aber keine
+   * eingebauten Waffen.
+   */
+  public boolean loadsAmmunition() {
+    return data.category().usesAmmunition() && !data.builtIn();
+  }
+
+  /**
+   * Warum {@code accessory} nicht ausgebaut werden kann, oder {@code null}: Fest eingebaute Teile wie das
+   * Gasventilsystem bleiben in der Waffe (GRW S. 367).
+   */
+  public static @Nullable String accessoryRemovalProblem(@NonNull WeaponAccessory accessory) {
+    return accessory.data().isPermanent() ? "Fest eingebaut (GRW S. 367)" : null;
   }
 
   /**

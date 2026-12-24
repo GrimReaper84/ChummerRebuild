@@ -38,6 +38,9 @@ import org.kordamp.ikonli.javafx.FontIcon;
  * spells.setFilter(spell -> "Kampf".equals(spell.category()));
  * }</pre>
  *
+ * <p>Mit {@link #withSubLines} stehen unter dem Namen kleine, gedämpfte Zeilen mit „↳“, z.B. das Zubehör einer Waffe;
+ * sie gehören zum Eintrag und lassen sich nicht einzeln wählen.
+ *
  * <p>Die Auswahl bleibt bei {@link #showSections}, solange der Eintrag noch da und sichtbar ist, sonst springt sie auf
  * den ersten sichtbaren ({@link MasterDetailSelection}). Bedienung mit der Maus oder mit Pfeil hoch/runter in der
  * Liste.
@@ -65,6 +68,7 @@ public class MasterDetail<T> extends Pane {
   private @NonNull List<GridSection<T>> sections = List.of();
   private @NonNull Predicate<T> filter = _ -> true;
   private @Nullable EmptyState emptyState;
+  private @NonNull Function<T, List<String>> subLines = _ -> List.of();
 
   /**
    * @param name     Name in der Liste
@@ -93,6 +97,13 @@ public class MasterDetail<T> extends Pane {
   /** Was ohne Einträge statt Liste und Einzelheiten erscheint. */
   public @NonNull MasterDetail<T> withEmptyState(@NonNull EmptyState state) {
     emptyState = state;
+    showSections(sections);
+    return this;
+  }
+
+  /** Zeilen unter dem Namen eines Eintrags, z.B. sein Zubehör; leer für keine. */
+  public @NonNull MasterDetail<T> withSubLines(@NonNull Function<T, List<String>> lines) {
+    subLines = lines;
     showSections(sections);
     return this;
   }
@@ -196,9 +207,18 @@ public class MasterDetail<T> extends Pane {
     AppText label = AppText.body(name.apply(row));
     label.setWrapText(true);
     label.setMinWidth(0);
-    HBox.setHgrow(label, Priority.ALWAYS);
     label.setMaxWidth(Double.MAX_VALUE);
-    HBox item = new HBox(8, label);
+    VBox text = new VBox(2, label);
+    for (String line : subLines.apply(row)) {
+      AppText sub = AppText.small("↳\u00A0" + line);
+      sub.setWrapText(true);
+      sub.setMinWidth(0);
+      text.getChildren().add(sub);
+    }
+    text.setMinWidth(0);
+    text.setMaxWidth(Double.MAX_VALUE);
+    HBox.setHgrow(text, Priority.ALWAYS);
+    HBox item = new HBox(8, text);
     String value = trailing.apply(row);
     if (!value.isEmpty()) {
       AppText number = AppText.numberSmall(value);
@@ -206,7 +226,8 @@ public class MasterDetail<T> extends Pane {
       item.getChildren().add(number);
     }
     item.getStyleClass().add("app-master-detail-item");
-    item.setAlignment(Pos.CENTER_LEFT);
+    // mit Unterzeilen steht der Wert rechts auf der Höhe des Namens
+    item.setAlignment(text.getChildren().size() > 1 ? Pos.BASELINE_LEFT : Pos.CENTER_LEFT);
     item.setAccessibleRole(AccessibleRole.LIST_ITEM);
     item.setAccessibleText(name.apply(row));
     item.setOnMouseClicked(_ -> {
