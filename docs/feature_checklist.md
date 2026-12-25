@@ -374,7 +374,7 @@
 | Beta-Menü und Durchklick-Checkliste                                   | ✅      | 2026-11-19 (ADR-063): nur mit `./gradlew run`; Testfälle über `./gradlew generateSamples`; `docs/beta_checkliste.md` |
 | Gratis-Käufe in der Karriere                                         | ✅      | 2026-11-24 (ADR-071): Haken im Kaufdialog (Karma und Nuyen), Eintrag mit 0 im Protokoll |
 | Komponentenbibliothek und Basisdialoge nach dem neuen Designsystem   | ✅      | 2026-12-17 (ADR-082): `view.component`, Musterseite unter Beta › „Komponenten“; neue Farben und Schriften gelten überall |
-| Rahmen, Seiten und Dialoge auf die Bausteine umstellen               | ⚠️      | 2026-12-17 (ADR-082): schrittweise mit eigenen Plänen; umgestellt: Biografie, Attribute, Fertigkeiten, Gaben & Handicaps, Kontakte & Ruf, Lebensstil, Magie (ADR-090, mit Geister-Karte der Technomancer- und Pool-Karte der Adepten-Seite), Adeptenkräfte (ADR-091), Technomancer (ADR-092, dazu Seitenleiste „Magie & Resonanz“ neu sortiert und ausblendend), Initiation/Wandlung (ADR-093), Cyber- & Bioware (ADR-095), Waffen (ADR-096) |
+| Rahmen, Seiten und Dialoge auf die Bausteine umstellen               | ⚠️      | 2026-12-17 (ADR-082): schrittweise mit eigenen Plänen; umgestellt: Biografie, Attribute, Fertigkeiten, Gaben & Handicaps, Kontakte & Ruf, Lebensstil, Magie (ADR-090, mit Geister-Karte der Technomancer- und Pool-Karte der Adepten-Seite), Adeptenkräfte (ADR-091), Technomancer (ADR-092, dazu Seitenleiste „Magie & Resonanz“ neu sortiert und ausblendend), Initiation/Wandlung (ADR-093), Cyber- & Bioware (ADR-095), Waffen (ADR-096), Rüstung (ADR-098) |
 
 ---
 

@@ -143,6 +143,16 @@ public class Armor {
   }
 
   /**
+   * Warum in dieses Teil gar nichts eingebaut werden kann, oder {@code null}, wenn mindestens ein Zubehör oder eine
+   * Modifikation aus dem Katalog grundsätzlich passt ({@link #fitProblem}). Sperrt „Einbauen“ auf der Rüstungsseite;
+   * ob ein bestimmter Einbau verfügbar oder schon vorhanden ist, prüft der Einbau-Dialog.
+   */
+  public @Nullable String installProblem() {
+    boolean anyFits = ArmorModDataLoader.getAllMods().values().stream().anyMatch(this::fits);
+    return anyFits ? null : data.name() + " nimmt keine Modifikationen auf";
+  }
+
+  /**
    * Warum {@code mod} in Stufe {@code rating} nicht eingebaut werden kann, oder {@code null}: {@link #fitProblem};
    * jeder Einbau einmal; Voraussetzung (Schockstreifen braucht Elektrische Isolierung) am selben Teil; zulässige
    * Stufe.

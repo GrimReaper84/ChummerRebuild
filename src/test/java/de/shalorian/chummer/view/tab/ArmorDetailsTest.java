@@ -32,7 +32,6 @@ class ArmorDetailsTest {
     assertEquals(List.of(new SpecialProtection("gegen Elektrizität", "11/9"),
         new SpecialProtection("Infiltration gegen IR", "+2 Würfel")), d.special());
     assertEquals((900 + 600 + 1000) + " ¥", d.price());
-    assertEquals("angelegt", d.state());
   }
 
   @Test
@@ -60,13 +59,12 @@ class ArmorDetailsTest {
   }
 
   @Test
-  void shieldShowsBonusAndPenaltyHint() {
-    Armor shield = armor("Schutzschild");
-    shield.setEquipped(false);
-    ArmorDetails d = ArmorDetails.of(shield);
+  void shieldShowsBonusWithSign() {
+    ArmorDetails d = ArmorDetails.of(armor("Schutzschild"));
+    assertEquals("+2", d.ballistic());
+    assertEquals("+6", d.impact());
     assertEquals("+2/+6", d.protection());
-    assertEquals("Helme und Schilde (Schild: −1 auf körperliche Proben)", d.category());
-    assertEquals("abgelegt", d.state());
+    assertEquals("Helme und Schilde", d.category());
   }
 
   @Test

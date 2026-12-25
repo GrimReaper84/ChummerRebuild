@@ -164,6 +164,8 @@ public class CharacterViewController implements CharacterTabHost {
   @FXML
   private Node implantsPage;
   @FXML
+  private Node armorPage;
+  @FXML
   private Node weaponsPage;
   @FXML
   private Node lifestylePage;
@@ -356,7 +358,7 @@ public class CharacterViewController implements CharacterTabHost {
     pages.put(CharacterSection.SUBMERSION, initiationPage);
     pages.put(CharacterSection.IMPLANTS, implantsPage);
     pages.put(CharacterSection.LIFESTYLE, lifestylePage);
-    pages.put(CharacterSection.ARMOR, armorContainer);
+    pages.put(CharacterSection.ARMOR, armorPage);
     pages.put(CharacterSection.WEAPONS, weaponsPage);
     pages.put(CharacterSection.GEAR, gearContainer);
     pages.put(CharacterSection.VEHICLES, vehicleContainer);

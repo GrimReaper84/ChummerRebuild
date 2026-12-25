@@ -1204,3 +1204,21 @@ statt Verkauf mit Verlust), `docs/plaene/archiv/lebensstil_ausbau_plan.md`.
   ihrer Umstellung.
 
 **Warum:** Fehlerbericht und Nutzerentscheidungen 2026-12-24, `docs/plaene/archiv/layout_korrekturen_plan.md`.
+
+### ADR-098: Seite „Rüstung“ aus Kopfleiste, Karte und Master-Detail (2026-12-25)
+- **Aufbau:** Kopfleiste links mit „Alle anlegen“ und „Alle ablegen“, rechts Schutz, Behinderung (bei Malus als
+  Etikett im Warnton) und Kosten; Karte „Rüstung“ mit „Rüstung hinzufügen“, „Verkaufen“ (nur Karriere) und
+  „Entfernen“ im Kopf, darunter `MasterDetail` statt Baum: links die Teile nach Kategorie mit dem Schutz rechts,
+  abgelegte mit „(abgelegt)“, Einbauten als graue „↳“-Zeilen; rechts Kategorie, Name, Quelle, Haken „angelegt“,
+  Werte und Sonderschutz als Kacheln (GRW S. 372), Hinweise zu Schild und Waffe aus dem Teil als Banner, Einbauten als
+  Tabelle mit „Einbauen“ und „Ausbauen“. Die Seite liegt im `ScrollPane` (ADR-097).
+- **Abweichung von der Vorlage:** keine Werkzeugleiste über Liste und Detail; „Alle anlegen/ablegen“ (nicht in der
+  Vorlage, aber im alten Chummer) stehen in der Kopfleiste; die Behinderung rechnet weiter nach GRW S. 190, nicht nach
+  der Formel der Vorlage.
+- **Gesperrt mit Grund:** „Einbauen“, wenn gar nichts an das Teil passt (`Armor.installProblem()`, z.B. Kleidung,
+  einfacher Helm); Ausbauen, solange ein anderer Einbau den Einbau braucht (`Armor.uninstallProblem`).
+- **Rückfragen:** Entfernen eines Teils und Ausbauen eines Einbaus fragen nach, in der Karriere mit dem Hinweis, dass
+  bezahlte Nuyen nicht erstattet werden.
+- **Auswahl bleibt:** Die Karte lebt so lange wie der Charakter; Rüstungsteile sind dauerhafte Instanzen.
+
+**Warum:** Nutzerentscheidungen 2026-12-25, `docs/plaene/archiv/ruestung_seite_plan.md`.
