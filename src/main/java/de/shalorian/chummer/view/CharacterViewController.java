@@ -10,16 +10,18 @@ import de.shalorian.chummer.model.character.initiation.TechniqueKind;
 import de.shalorian.chummer.model.character.metatype.MetatypeData;
 import de.shalorian.chummer.model.character.option.RuleOptions;
 import de.shalorian.chummer.model.character.quality.CharacterQuality;
+import de.shalorian.chummer.model.character.vehicle.Vehicle;
 import de.shalorian.chummer.utils.Numbers;
 import de.shalorian.chummer.view.converter.MetatypeListCell;
 import de.shalorian.chummer.view.dialog.DialogButtons;
 import de.shalorian.chummer.view.dialog.DialogHandle;
 import de.shalorian.chummer.view.dialog.FinalizeDialogController;
 import de.shalorian.chummer.view.shell.CharacterSection;
-import de.shalorian.chummer.view.shell.FloatingButtonPosition;
 import de.shalorian.chummer.view.shell.FooterText;
 import de.shalorian.chummer.view.shell.SectionNavigator;
-import de.shalorian.chummer.view.shell.SlidePanel;
+import de.shalorian.chummer.view.shell.StatusPanel;
+import de.shalorian.chummer.view.shell.StatusPinSetting;
+import de.shalorian.chummer.view.shell.StatusToggle;
 import de.shalorian.chummer.view.tab.AdeptTabBuilder;
 import de.shalorian.chummer.view.tab.AttributeTabBuilder;
 import de.shalorian.chummer.view.tab.BiographyTabBuilder;
@@ -35,6 +37,7 @@ import de.shalorian.chummer.view.tab.MagicTabBuilder;
 import de.shalorian.chummer.view.tab.QualityTabBuilder;
 import de.shalorian.chummer.view.tab.SkillTabBuilder;
 import de.shalorian.chummer.view.tab.StatusOverviewBuilder;
+import de.shalorian.chummer.view.tab.StatusPanelState;
 import de.shalorian.chummer.view.tab.StreetGearTabBuilder;
 import de.shalorian.chummer.view.tab.TabServices;
 import de.shalorian.chummer.view.tab.TechnomancerTabBuilder;
@@ -50,7 +53,6 @@ import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import javafx.css.PseudoClass;
 import javafx.fxml.FXML;
-import javafx.geometry.Insets;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
@@ -122,6 +124,8 @@ public class CharacterViewController implements CharacterTabHost {
   private Label nuyenTotalLabel;
   @FXML
   private Label footerLabel;
+  @FXML
+  private HBox footerBar;
   @FXML
   private VBox qualitiesContainer;
   @FXML
@@ -230,11 +234,12 @@ public class CharacterViewController implements CharacterTabHost {
   private LogTabBuilder logTab;
   @SuppressWarnings("NullAway.Init")
   private SectionNavigator navigator;
-  /** Seite des Status als fester Bereich (Einstellung „Status statisch anzeigen“). */
-  private final @NonNull ScrollPane statusPage = new ScrollPane();
-  /** Slide-Panel mit dem Status; erst nach {@link #configureStatus} vorhanden. */
-  private @Nullable SlidePanel slidePanel;
-  private boolean statusStatic;
+  /** Status-Panel rechts; erst nach {@link #configureStatus} vorhanden. */
+  private @Nullable StatusPanel statusPanel;
+  /** Knopf „Status“ mit Verletzungsanzeige in der Fußzeile. */
+  private final @NonNull StatusToggle statusToggle = new StatusToggle(() -> statusPanel().toggle());
+  /** Was im Status-Panel zugeklappt ist; bleibt über Neuaufbauten des Panels. */
+  private final @NonNull StatusPanelState statusState = new StatusPanelState();
 
   @FXML
   public void initialize() {
@@ -271,28 +276,26 @@ public class CharacterViewController implements CharacterTabHost {
     });
 
     navigator = new SectionNavigator(contentHost, sectionPages());
-    navigator.setShown(CharacterSection.STATUS, false);
     rootPane.setLeft(navigator.node());
   }
 
   /**
-   * Legt fest, wo der Status erscheint: im Slide-Panel mit schwebendem Knopf an {@code buttonPosition} oder, bei
-   * {@code statusStatic}, als oberster Bereich unter „Charakter“. Einmal vor {@link #setCharacter} aufzurufen; danach
-   * schaltet {@link #setStatusStatic} um.
+   * Legt das Status-Panel an (ADR-101): angepinnt neben der Seite oder schwebend darüber, je nach dem gemeinsamen
+   * {@code pin}. Einmal vor {@link #setCharacter} aufzurufen.
    */
-  public void configureStatus(boolean statusStatic, @NonNull FloatingButtonPosition buttonPosition) {
-    slidePanel = new SlidePanel(rootPane, FontAwesomeSolid.HEARTBEAT, "Status (zum Verschieben ziehen)",
-        buttonPosition);
-    setStatusStatic(statusStatic);
+  public void configureStatus(@NonNull StatusPinSetting pin) {
+    statusPanel = new StatusPanel(rootPane, pin);
+    footerBar.getChildren().addFirst(statusToggle);
+    updateSummary();
   }
 
-  /** Der Charakterbogen samt Slide-Panel, so wie er ins Hauptfenster gehört. */
+  /** Der Charakterbogen samt Status-Panel, so wie er ins Hauptfenster gehört. */
   public @NonNull Node node() {
-    return slidePanel().node();
+    return statusPanel().node();
   }
 
-  private @NonNull SlidePanel slidePanel() {
-    return Objects.requireNonNull(slidePanel, "configureStatus wurde nicht aufgerufen");
+  private @NonNull StatusPanel statusPanel() {
+    return Objects.requireNonNull(statusPanel, "configureStatus wurde nicht aufgerufen");
   }
 
   /** Inhalte des Bereichs „Cheat-Sheet“ (Anzeige-Einstellung, ADR-065); wirken beim nächsten Aufbau des Bereichs. */
@@ -305,24 +308,9 @@ public class CharacterViewController implements CharacterTabHost {
     wiring.setCostColumnShown(shown);
   }
 
-  public boolean isStatusStatic() {
-    return statusStatic;
-  }
-
-  /** Zeigt den Status sofort als festen Bereich oder im Slide-Panel. */
-  public void setStatusStatic(boolean statusStatic) {
-    this.statusStatic = statusStatic;
-    slidePanel().setAvailable(!statusStatic);
-    navigator.setShown(CharacterSection.STATUS, statusStatic);
-    if (statusStatic) {
-      navigator.select(CharacterSection.STATUS);
-    }
-    updateSummary();
-  }
-
   /**
    * Aktualisiert, was den ganzen Charakter zusammenfasst: Fußzeile ({@link FooterText}, rot bei überzogener Erschaffung)
-   * und Status-Übersicht dort, wo sie gerade angezeigt wird. Einzige Stelle dafür; {@link #refreshRows()} ruft sie auf,
+   * mit Verletzungsanzeige des Status-Knopfs und Status-Panel. Einzige Stelle dafür; {@link #refreshRows()} ruft sie auf,
    * Pfade ohne Zeilen-Refresh direkt.
    */
   private void updateSummary() {
@@ -335,21 +323,26 @@ public class CharacterViewController implements CharacterTabHost {
     }
     footerLabel.setText(FooterText.of(character));
     setWarnStyle(footerLabel, character.isCreationOverspent());
-    Node overview = StatusOverviewBuilder.build(character, services(), this::refreshRows);
-    if (statusStatic) {
-      statusPage.setContent(overview);
-    } else {
-      slidePanel().setContent(overview);
+    statusToggle.showWound(character.getWoundModifier());
+    if (statusPanel != null) {
+      statusPanel.setContent(StatusOverviewBuilder.build(character, services(), statusState,
+          statusPanel.headerActions(), this::refreshRows, this::showVehicle));
     }
+  }
+
+  /**
+   * Sprung aus dem Status-Panel zur Seite „Fahrzeuge & Drohnen“ mit {@code vehicle} gewählt; ein schwebendes Panel
+   * schließt dabei, damit die Seite zu sehen ist.
+   */
+  private void showVehicle(@NonNull Vehicle vehicle) {
+    navigator.select(CharacterSection.VEHICLES);
+    vehicleTab.select(vehicle);
+    statusPanel().closeIfFloating();
   }
 
   /** Die Seite je Bereich in der Reihenfolge von {@link CharacterSection}. */
   private @NonNull Map<CharacterSection, Node> sectionPages() {
-    statusPage.setFitToWidth(true);
-    statusPage.getStyleClass().add("attr-scroll");
-    statusPage.setPadding(new Insets(12, 36, 24, 36));
     Map<CharacterSection, Node> pages = new EnumMap<>(CharacterSection.class);
-    pages.put(CharacterSection.STATUS, statusPage);
     pages.put(CharacterSection.BIOGRAPHY, biographyPage);
     pages.put(CharacterSection.ATTRIBUTES, attributesPage);
     pages.put(CharacterSection.SKILLS, skillsPage);

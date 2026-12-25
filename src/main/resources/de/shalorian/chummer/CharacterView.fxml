@@ -21,7 +21,9 @@
   styleClass="character-view"
   fx:controller="de.shalorian.chummer.view.CharacterViewController">
   <bottom>
-    <HBox alignment="CENTER_RIGHT" styleClass="footer-bar">
+    <!-- Links der Status-Knopf (ADR-101, vom Controller eingesetzt), rechts BP | Nuyen | Essenz -->
+    <HBox alignment="CENTER_LEFT" styleClass="footer-bar" fx:id="footerBar">
+      <Region HBox.hgrow="ALWAYS"/>
       <Label styleClass="footer-text" fx:id="footerLabel"/>
     </HBox>
   </bottom>

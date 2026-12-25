@@ -14,14 +14,15 @@ import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Bausteine im Kartenstil (Designsystem, ADR-049), gemeinsam für Status-Übersicht und Cheat-Sheet, damit beide gleich
- * aussehen: Karte, Kartentitel, Kennzahl mit Beschriftung, Pool-Zeile und gleich breite Spalten.
+ * Bausteine im alten Kartenstil (ADR-049) für das Cheat-Sheet: Karte, Kartentitel, Kennzahl mit Beschriftung,
+ * Pool-Zeile und gleich breite Spalten. Das Status-Panel nutzt seit ADR-101 die Bausteine aus {@code view.component};
+ * diese Klasse entfällt mit der Umstellung des Cheat-Sheets.
  */
 final class StatusCards {
 
   /** Abstand zwischen den Karten. */
   static final double CARD_GAP = 12;
-  /** Bevorzugte Breite der Karten; das Slide-Panel misst die Übersicht und ist mindestens so breit. */
+  /** Bevorzugte Breite der Karten. */
   static final double CARD_WIDTH = 400;
 
   private StatusCards() {

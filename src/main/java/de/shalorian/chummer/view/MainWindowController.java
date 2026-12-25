@@ -29,7 +29,7 @@ import de.shalorian.chummer.view.document.DocumentTabs;
 import de.shalorian.chummer.view.document.NpcGroupDocument;
 import de.shalorian.chummer.view.document.OpenDocument;
 import de.shalorian.chummer.view.gallery.ComponentGallery;
-import de.shalorian.chummer.view.shell.FloatingButtonPosition;
+import de.shalorian.chummer.view.shell.StatusPinSetting;
 import de.shalorian.chummer.view.tab.TabServices;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -90,8 +90,6 @@ public class MainWindowController {
   @FXML
   private CheckMenuItem gmModeItem;
 
-  /** Einstellung: Status als fester Bereich statt als Slide-Panel (Einstellungsdialog). */
-  private static final String STATUS_STATIC_KEY = "character.statusStatic";
   private static final String COST_COLUMN_KEY = "display.costColumnShown";
   private static final String GROUP_THOUSANDS_KEY = "display.groupThousands";
   private static final String DECIMAL_COMMA_KEY = "display.decimalComma";
@@ -101,9 +99,8 @@ public class MainWindowController {
    */
   private static final String CHEAT_SHEET_KEY_PREFIX = "display.statusTest.";
   private final @NonNull ViewPreferences preferences = ViewPreferences.user();
-  /** Position des Status-Knopfs, gemeinsam für alle Charaktere und gemerkt zwischen den Starts. */
-  private final @NonNull FloatingButtonPosition statusButtonPosition =
-      new FloatingButtonPosition(preferences, "character.statusButtonPosition");
+  /** Ob das Status-Panel angepinnt ist, gemeinsam für alle Charaktere und gemerkt zwischen den Starts (ADR-101). */
+  private final @NonNull StatusPinSetting statusPin = new StatusPinSetting(preferences);
   private static final String PDF_EXT = ".pdf";
   private final @NonNull DocumentTabs documents = new DocumentTabs(this::save, this::onDocumentsChanged);
 
@@ -192,14 +189,13 @@ public class MainWindowController {
         items.add(item);
       }
     }
-    return new SettingsResult(numberStyle, preferences.getBoolean(STATUS_STATIC_KEY, false), items,
+    return new SettingsResult(numberStyle, items,
         preferences.getBoolean(COST_COLUMN_KEY, true));
   }
 
   private void storeDisplaySettings(@NonNull SettingsResult settings) {
     preferences.putBoolean(GROUP_THOUSANDS_KEY, settings.numberStyle().groupThousands());
     preferences.putBoolean(DECIMAL_COMMA_KEY, settings.numberStyle().decimalComma());
-    preferences.putBoolean(STATUS_STATIC_KEY, settings.statusStatic());
     preferences.putBoolean(COST_COLUMN_KEY, settings.costColumnShown());
     for (CheatSheetItem item : CheatSheetItem.values()) {
       preferences.putBoolean(CHEAT_SHEET_KEY_PREFIX + item.name(), settings.cheatSheetItems().contains(item));
@@ -452,7 +448,7 @@ public class MainWindowController {
 
   private @NonNull CharacterDocument characterDocument(@NonNull Character character, @NonNull DocumentState state)
       throws IOException {
-    return CharacterDocument.create(character, state, displaySettings(), statusButtonPosition);
+    return CharacterDocument.create(character, state, displaySettings(), statusPin);
   }
 
   /** Leere Gruppe (Stufe 0, 4 Mitglieder, Mensch mit Mindestwerten) oder eine Gruppe aus der GRW-Vorlage. */

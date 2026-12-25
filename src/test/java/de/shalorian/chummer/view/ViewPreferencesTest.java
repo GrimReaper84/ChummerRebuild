@@ -30,17 +30,17 @@ class ViewPreferencesTest {
 
   @Test
   void returnsDefaultsWhenNothingStored() {
-    assertFalse(preferences.getBoolean("character.statusStatic", false));
-    assertEquals(0.5, preferences.getDouble("character.statusButtonPosition", 0.5));
+    assertFalse(preferences.getBoolean("test.boolean", false));
+    assertEquals(0.5, preferences.getDouble("test.double", 0.5));
   }
 
   @Test
   void storedValuesAreReadBack() {
-    preferences.putBoolean("character.statusStatic", true);
-    preferences.putDouble("character.statusButtonPosition", 0.25);
+    preferences.putBoolean("test.boolean", true);
+    preferences.putDouble("test.double", 0.25);
 
-    assertTrue(preferences.getBoolean("character.statusStatic", false));
-    assertEquals(0.25, preferences.getDouble("character.statusButtonPosition", 0));
+    assertTrue(preferences.getBoolean("test.boolean", false));
+    assertEquals(0.25, preferences.getDouble("test.double", 0));
   }
 
   @Test

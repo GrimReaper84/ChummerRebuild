@@ -8,7 +8,7 @@ import java.util.prefs.Preferences;
 import org.jspecify.annotations.NonNull;
 
 /**
- * Einstellungen der Oberfläche, die Neuaufbau und Neustart überdauern, z.B. ob der Status statisch angezeigt wird. Sie
+ * Einstellungen der Oberfläche, die Neuaufbau und Neustart überdauern, z.B. ob das Status-Panel angepinnt ist. Sie
  * gelten für alle Charaktere und liegen in den Java-Preferences des Benutzers, nie in der Charakterdatei. Ein
  * defektes Preferences-Backend kostet nur diese Einstellungen: Lesen liefert die Standardwerte, Schreiben entfällt
  * (übernommen aus dem Fallout2d20-Projekt).

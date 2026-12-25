@@ -5,7 +5,7 @@ import de.shalorian.chummer.model.character.Character;
 import de.shalorian.chummer.persistence.CharacterStore;
 import de.shalorian.chummer.view.CharacterViewController;
 import de.shalorian.chummer.view.dialog.SettingsResult;
-import de.shalorian.chummer.view.shell.FloatingButtonPosition;
+import de.shalorian.chummer.view.shell.StatusPinSetting;
 import java.io.File;
 import java.io.IOException;
 import java.util.Objects;
@@ -31,11 +31,11 @@ public final class CharacterDocument extends OpenDocument {
 
   /** Baut die Ansicht für {@code character} mit den Anzeige-Einstellungen {@code display}. */
   public static @NonNull CharacterDocument create(@NonNull Character character, @NonNull DocumentState state,
-      @NonNull SettingsResult display, @NonNull FloatingButtonPosition statusButtonPosition) throws IOException {
+      @NonNull SettingsResult display, @NonNull StatusPinSetting statusPin) throws IOException {
     FXMLLoader loader = new FXMLLoader(Objects.requireNonNull(App.class.getResource("CharacterView.fxml")));
     loader.load();
     CharacterViewController view = loader.getController();
-    view.configureStatus(display.statusStatic(), statusButtonPosition);
+    view.configureStatus(statusPin);
     view.setCheatSheetItems(display.cheatSheetItems());
     view.setCostColumnShown(display.costColumnShown());
     view.setCharacter(character);
@@ -56,9 +56,6 @@ public final class CharacterDocument extends OpenDocument {
   public void applyDisplay(@NonNull SettingsResult display) {
     view.setCheatSheetItems(display.cheatSheetItems());
     view.setCostColumnShown(display.costColumnShown());
-    if (view.isStatusStatic() != display.statusStatic()) {
-      view.setStatusStatic(display.statusStatic());
-    }
   }
 
   /** Spielleiter-Modus des Charakters (ADR-060, nicht gespeichert). */

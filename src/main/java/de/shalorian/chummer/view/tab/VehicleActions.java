@@ -29,18 +29,12 @@ final class VehicleActions {
   private final @NonNull CharacterTabHost host;
   private final @NonNull Character character;
   private final @NonNull Runnable onChanged;
-  private final @NonNull Runnable onRedraw;
 
-  /**
-   * @param onChanged zieht die Seite nach und meldet die geänderten Kosten an den Charakterbogen
-   * @param onRedraw  zieht nur die Seite nach (Schaden ändert keine Kosten)
-   */
-  VehicleActions(@NonNull CharacterTabHost host, @NonNull Character character, @NonNull Runnable onChanged,
-      @NonNull Runnable onRedraw) {
+  /** @param onChanged zieht die Seite nach und meldet die geänderten Kosten an den Charakterbogen */
+  VehicleActions(@NonNull CharacterTabHost host, @NonNull Character character, @NonNull Runnable onChanged) {
     this.host = host;
     this.character = character;
     this.onChanged = onChanged;
-    this.onRedraw = onRedraw;
   }
 
   private void change(@NonNull Runnable mutation) {
@@ -249,10 +243,13 @@ final class VehicleActions {
     }
   }
 
-  /** Schaden am Zustandsmonitor (nur Karriere, die Kästchen sperren sonst selbst). */
+  /**
+   * Schaden am Zustandsmonitor (nur Karriere, die Kästchen sperren sonst selbst). Kosten ändern sich nicht; der
+   * Zeilen-Refresh zieht diese Seite und den Fahrzeugzustand im Status-Panel nach (ADR-101).
+   */
   void setDamage(@NonNull Vehicle vehicle, int damage) {
     vehicle.setDamage(damage);
-    onRedraw.run();
+    host.refreshRows();
   }
 
   /**

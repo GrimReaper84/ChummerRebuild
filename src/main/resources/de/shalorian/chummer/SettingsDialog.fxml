@@ -23,7 +23,6 @@
                     <ToggleButton fx:id="decimalPointBtn" text="Punkt (5.80)" toggleGroup="$decimalGroup"
                                   styleClass="toggle-button"/>
                 </HBox>
-                <CheckBox fx:id="statusStaticBox" text="Status statisch anzeigen"/>
                 <CheckBox fx:id="costColumnBox" text="Kostenspalte (BP bzw. Karma) neben den +/−-Knöpfen anzeigen"/>
             </VBox>
         </Tab>

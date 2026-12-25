@@ -14,8 +14,8 @@ class CharacterSectionTest {
   }
 
   @Test
-  void characterGroupStartsWithStatus() {
-    assertEquals(List.of("Status", "Biografie", "Attribute", "Fertigkeiten", "Gaben & Handicaps", "Kontakte & Ruf",
+  void characterGroupInOrder() {
+    assertEquals(List.of("Biografie", "Attribute", "Fertigkeiten", "Gaben & Handicaps", "Kontakte & Ruf",
         "Lebensstil"),
         titles(SectionGroup.CHARACTER));
   }

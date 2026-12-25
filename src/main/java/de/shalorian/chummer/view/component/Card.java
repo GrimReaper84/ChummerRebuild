@@ -1,14 +1,18 @@
 package de.shalorian.chummer.view.component;
 
 import javafx.beans.DefaultProperty;
+import javafx.beans.property.BooleanProperty;
+import javafx.beans.property.SimpleBooleanProperty;
 import javafx.collections.ObservableList;
 import javafx.geometry.Pos;
+import javafx.scene.Cursor;
 import javafx.scene.Node;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
+import org.kordamp.ikonli.fontawesome6.FontAwesomeSolid;
 
 /**
  * Karte mit Titel, Inhalt und optional einem Zusatz rechts im Kopf sowie Knöpfen im Fuß. Drei Formen ({@link CardKind}):
@@ -26,9 +30,15 @@ import org.jspecify.annotations.Nullable;
  * }</pre>
  *
  * <p>In FXML: {@code <Card title="Initiative">…</Card>}, der Inhalt steht direkt in der Karte.
+ *
+ * <p>{@link #setCollapsible zuklappbar}: Ein Chevron vor dem Titel und ein Klick auf den Titel klappen Inhalt und Fuß
+ * ein und aus; Kopf und Zusatz bleiben sichtbar. Wird die Karte bei jeder Änderung neu gebaut, hält der Aufrufer den
+ * Zustand und setzt ihn über {@link #expandedProperty()} wieder.
  */
 @DefaultProperty("content")
 public class Card extends VBox {
+
+  private static final @NonNull String STYLE_COLLAPSIBLE = "app-card-collapsible";
 
   private final @NonNull VBox titles = new VBox();
   private final @NonNull HBox header = new HBox(titles);
@@ -37,6 +47,11 @@ public class Card extends VBox {
   private @NonNull String title = "";
   private @NonNull String subtitle = "";
   private @NonNull CardKind kind = CardKind.FLAT;
+  private @Nullable Node trailing;
+  private boolean collapsible;
+  private final @NonNull BooleanProperty expanded = new SimpleBooleanProperty(this, "expanded", true);
+  /** Chevron zum Zuklappen; erst angelegt, wenn die Karte zuklappbar wird. */
+  private @Nullable AppButton toggle;
 
   public Card() {
     getStyleClass().addAll("app-card", kind.getStyleClass());
@@ -47,6 +62,12 @@ public class Card extends VBox {
     header.setAlignment(Pos.TOP_LEFT);
     footer.setAlignment(Pos.CENTER_RIGHT);
     footer.getChildren().subscribe(this::rebuild);
+    expanded.subscribe(this::rebuild);
+    titles.setOnMouseClicked(_ -> {
+      if (collapsible) {
+        setExpanded(!isExpanded());
+      }
+    });
     getChildren().add(content);
   }
 
@@ -120,19 +141,66 @@ public class Card extends VBox {
   }
 
   public @Nullable Node getTrailing() {
-    return header.getChildren().size() > 1 ? header.getChildren().getLast() : null;
+    return trailing;
   }
 
   public void setTrailing(@Nullable Node node) {
-    header.getChildren().setAll(titles);
-    if (node != null) {
-      header.getChildren().add(node);
+    trailing = node;
+    rebuild();
+  }
+
+  /** Zuklappbar machen, z.B. für Karten, die nicht immer gebraucht werden. */
+  public @NonNull Card withCollapsible(boolean startExpanded) {
+    setCollapsible(true);
+    setExpanded(startExpanded);
+    return this;
+  }
+
+  public boolean isCollapsible() {
+    return collapsible;
+  }
+
+  public void setCollapsible(boolean value) {
+    collapsible = value;
+    if (value && toggle == null) {
+      toggle = AppButton.icon(FontAwesomeSolid.CHEVRON_DOWN, "Zuklappen", () -> setExpanded(!isExpanded())).compact();
+    }
+    titles.setCursor(value ? Cursor.HAND : null);
+    getStyleClass().remove(STYLE_COLLAPSIBLE);
+    if (value) {
+      getStyleClass().add(STYLE_COLLAPSIBLE);
     }
     rebuild();
   }
 
+  /** Ob der Inhalt zu sehen ist; ohne {@link #setCollapsible zuklappbar} immer. */
+  public @NonNull BooleanProperty expandedProperty() {
+    return expanded;
+  }
+
+  public boolean isExpanded() {
+    return expanded.get();
+  }
+
+  public void setExpanded(boolean value) {
+    expanded.set(value);
+  }
+
   /** Setzt Kopf und Fuß neu zusammen; leere Teile entfallen samt Trennlinie. */
   private void rebuild() {
+    header.getChildren().setAll(titles);
+    // zuklappbar steht der Titel mittig neben dem Chevron, sonst oben bündig (Untertitel, hoher Zusatz)
+    header.setAlignment(collapsible ? Pos.CENTER_LEFT : Pos.TOP_LEFT);
+    titles.setAlignment(collapsible ? Pos.CENTER_LEFT : Pos.TOP_LEFT);
+    if (collapsible && toggle != null) {
+      boolean open = isExpanded();
+      toggle.withIcon(open ? FontAwesomeSolid.CHEVRON_DOWN : FontAwesomeSolid.CHEVRON_RIGHT);
+      toggle.setHint(open ? "Zuklappen" : "Aufklappen");
+      header.getChildren().addFirst(toggle);
+    }
+    if (trailing != null) {
+      header.getChildren().add(trailing);
+    }
     titles.getChildren().clear();
     if (!title.isEmpty()) {
       titles.getChildren().add(kind.title(title));
@@ -140,11 +208,15 @@ public class Card extends VBox {
     if (!subtitle.isEmpty()) {
       titles.getChildren().add(AppText.small(subtitle));
     }
-    getChildren().setAll(content);
+    boolean open = !collapsible || isExpanded();
+    getChildren().clear();
+    if (open) {
+      getChildren().add(content);
+    }
     if (!titles.getChildren().isEmpty() || header.getChildren().size() > 1) {
       getChildren().addFirst(header);
     }
-    if (!footer.getChildren().isEmpty()) {
+    if (open && !footer.getChildren().isEmpty()) {
       getChildren().add(footer);
     }
   }

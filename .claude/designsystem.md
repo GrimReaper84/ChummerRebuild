@@ -20,7 +20,7 @@ Löschen. Farbe trägt Bedeutung, nicht Dekoration.
 | Knopf gerade nicht nutzbar | `button.block("Grund")`, nie `setDisable` (ADR-069); der Klick nennt den Grund als Hinweis, in Dialogen unten links |
 | Überschriften, Text, Beschriftung, Zahl | `AppText.pageTitle`, `.headline`, `.section`, `.title`, `.body`, `.small`, `.overline`, `.number`, `.numberSmall` |
 | Kurzer Wert als Etikett (Verfügbarkeit, Seite) | `Badge` mit `Tone` |
-| Übersichtskarte; Abschnitt einer Seite; Gegenstand mit Knöpfen | `Card.flat`, `Card.section`, `Card.detail` |
+| Übersichtskarte; Abschnitt einer Seite; Gegenstand mit Knöpfen | `Card.flat`, `Card.section`, `Card.detail`; zuklappbar mit `withCollapsible(offen)`, Zustand über Neuaufbauten mit `expandedProperty` |
 | Kopfleiste einer Seite: Einstellungen links, Zusammenfassung rechts, Linie darunter | `PageHeaderBar` |
 | Abschnitt in Karte oder Detail: Überschrift links, Aktion rechts | `SectionHeader` |
 | Felder oder Karten nebeneinander, Spaltenzahl nach Breite | `AdaptiveGrid`, mit `setColumnStep` nur Vielfache (z.B. 6 oder 3) |
@@ -93,5 +93,5 @@ Bis zu ihrem eigenen Plan nutzen sie die alten Klassen weiter: `.card`, `.hint-c
 übernehmen.
 
 **Rahmen (ADR-049):** gruppierte Seitenleiste, schmale Kopfzeile, Fußzeile `BP | Nuyen | Essenz` bzw.
-`Karma | Nuyen | Essenz`, Status als Slide-Panel oder statisch; Listen mit Kategorien als Master-Detail
+`Karma | Nuyen | Essenz`, Status-Panel angepinnt oder schwebend, geöffnet über den Status-Knopf der Fußzeile (ADR-101); Listen mit Kategorien als Master-Detail
 (Liste links, Einzelheiten rechts, ADR-035) über `MasterDetail`.

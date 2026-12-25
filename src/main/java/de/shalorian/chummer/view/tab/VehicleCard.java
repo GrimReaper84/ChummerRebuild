@@ -78,7 +78,7 @@ final class VehicleCard extends Card {
     updateButtons(items.getSelected());
   }
 
-  private void select(@NonNull Vehicle vehicle) {
+  void select(@NonNull Vehicle vehicle) {
     items.select(vehicle);
   }
 

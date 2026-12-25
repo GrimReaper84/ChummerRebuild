@@ -354,6 +354,11 @@
     -fx-spacing: 8;
 }
 
+/* Zuklappbare Karte: Chevron dicht vor dem Titel, der Titel klappt per Klick */
+.app-card-collapsible > .app-card-header {
+    -fx-spacing: 6;
+}
+
 .app-card-section > .app-card-content {
     -fx-spacing: 12;
 }
@@ -1194,12 +1199,6 @@
     -fx-padding: 12 16 12 16;
 }
 
-.hint-card-title {
-    -fx-font-size: 11px;
-    -fx-font-family: "Inter SemiBold";
-    -fx-text-fill: -ds-warning;
-}
-
 .hint-text {
     -fx-text-fill: -ds-on-warning-container;
 }
@@ -1273,28 +1272,10 @@
     -fx-text-fill: -ds-on-surface-variant;
 }
 
-.floating-button {
-    -fx-background-color: -ds-secondary-container;
-    -fx-border-color: -ds-primary-border;
-    -fx-border-width: 1;
-    -fx-background-radius: 28;
-    -fx-border-radius: 28;
-    -fx-padding: 0;
-    -fx-cursor: hand;
-}
-
-.floating-button:hover {
-    -fx-background-color: -ds-secondary-container-hover;
-}
-
-.floating-button .ikonli-font-icon {
-    -fx-icon-color: -ds-primary;
-}
-
 .slide-panel,
 .slide-panel > .viewport {
-    -fx-background-color: -ds-surface-container-low;
-    -fx-background: -ds-surface-container-low;
+    -fx-background-color: -ds-surface-container-lowest;
+    -fx-background: -ds-surface-container-lowest;
 }
 
 .slide-panel {
@@ -2265,12 +2246,6 @@
 /* Seite eines Bereichs: Seitentitel über dem Inhalt (SectionNavigator) */
 .page {
     -fx-background-color: -ds-surface;
-}
-
-/* Wirkung eines Implantats (Cyber- & Bioware) */
-.effect-text {
-    -fx-font-size: 12px;
-    -fx-text-fill: -ds-primary;
 }
 
 /* Symbol in Eingabe-, Rückfrage- und Fehlerdialogen statt des Java-Standardsymbols */

@@ -6,11 +6,9 @@ import org.jspecify.annotations.NonNull;
 
 /**
  * Bereiche des Charakterbogens in der Reihenfolge der Seitenleiste, wie in den Vorlagen des Designsystems
- * ({@code docs/designsystem_neu/screens}). Der Status steht nur dort, wenn er statisch
- * angezeigt wird (Einstellungen), sonst liegt er im Slide-Panel.
+ * ({@code docs/designsystem_neu/screens}). Der Status steht nicht in der Leiste, sondern im Status-Panel (ADR-101).
  */
 public enum CharacterSection {
-  STATUS("Status", SectionGroup.CHARACTER),
   BIOGRAPHY("Biografie", SectionGroup.CHARACTER),
   ATTRIBUTES("Attribute", SectionGroup.CHARACTER),
   SKILLS("Fertigkeiten", SectionGroup.CHARACTER),

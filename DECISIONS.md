@@ -88,7 +88,7 @@ Wirkungssummen liegen in `Implants` (Unterobjekt von `Character`), die Implantat
 **Warum:** Nutzerentscheidungen 2026-11-12 (Kapazität und Einzelkauf, dauerhafte Wirkungen, sperren statt warnen,
 Preise wie im C#, Kommlink mit Einbau); `docs/plaene/archiv/implantate_plan.md`.
 
-### ADR-049: UI-Rework: Seitenleiste, Status-Panel, Kartenstil (2026-11-12) — teilweise überholt durch ADR-065, ADR-082 und ADR-092
+### ADR-049: UI-Rework: Seitenleiste, Status-Panel, Kartenstil (2026-11-12) — teilweise überholt durch ADR-065, ADR-082, ADR-092 und ADR-101
 Der Charakterbogen hat statt Tabs eine gruppierte Seitenleiste (Charakter, Magie & Resonanz, Ausrüstung, Netzwerk &
 Protokoll; die Ebene Straßenausrüstung entfällt), eine schmale Kopfzeile (Name, Metatyp, Ressourcen-BP, Abschließen)
 und eine Fußzeile `BP | Nuyen | Essenz` bei der Erschaffung bzw. `Karma | Nuyen | Essenz` in der Karriere. Die
@@ -333,7 +333,7 @@ Essenz (6 + 1W6), angesetzt mit 9.
 führt Rudel wie Schergen. Nur die Kräfte zu rechnen, die Pools und Panzerung ändern, hält die übrigen Regeln dort, wo
 sie hingehören: bei der Spielleitung.
 
-### ADR-065: Status-Panel und Cheat-Sheet statt Bereich „Zustand“ (2026-11-19) — Attributproben überholt durch ADR-083
+### ADR-065: Status-Panel und Cheat-Sheet statt Bereich „Zustand“ (2026-11-19) — Attributproben überholt durch ADR-083, Darstellung des Status-Panels teilweise überholt durch ADR-101
 Zustandsmonitor und Initiative stehen nur noch im Status-Panel (überholt den eigenen Tab aus ADR-045). Die
 Überzahl-Kästchen (S. 192/193) hängen dort hinter „‖“ an der körperlichen Reihe, sind gestrichelt und im Karrieremodus
 klickbar. Die vier Attributproben (S. 166/167) stehen fest als Karte im Status. Der Höchstwert der Initiative steht im
@@ -1269,3 +1269,26 @@ statt Verkauf mit Verlust), `docs/plaene/archiv/lebensstil_ausbau_plan.md`.
   keepExpanded)`), weil jede Änderung das Detail neu baut.
 
 **Warum:** Nutzerentscheidungen 2026-12-25, `docs/plaene/archiv/fahrzeuge_seite_plan.md`.
+
+### ADR-101: Status-Panel nach den Vorlagen: Status-Knopf, Pin, Fahrzeug- und Drohnenzustand (2026-12-25)
+- **Rahmen:** Ein türkiser Knopf „Status“ links in der Fußzeile öffnet und schließt das Panel; daneben steht „OK“ bzw. der
+  Verletzungsmodifikator. Eine Pinnadel im Panelkopf dockt das Panel als 340 px breite Spalte neben die Seite
+  (`StatusPanel`), ohne Pin schwebt es mit Abdeckung über der Seite. Angepinnt dockt es erst ab 1100 px Breite des
+  Bogens an, darunter schwebt es trotzdem. Der Pin gilt für alle Charaktere und wird gemerkt
+  (`character.statusPinned`); fehlt er, gilt die frühere Einstellung „statisch“ (`StatusPinSetting`). Beim Öffnen
+  eines Charakters ist ein angepinntes Panel nur offen, wenn es andocken kann, damit bei schmalem Fenster keine
+  Abdeckung die Seite verdeckt (Review-Befund).
+- **Entfallen:** der runde, verschiebbare Knopf (`SlidePanel`, `FloatingButtonPosition`), der Bereich „Status“ in der
+  Seitenleiste und die Einstellung „Status statisch anzeigen“ (überholt die Teile aus ADR-049).
+- **Karten** aus den Bausteinen (`Card.flat`): Initiative knapp „Init / DG“ mit Zusammensetzung und Höchstwert im
+  Tooltip, Matrixzugang in Klammern, VR-Hinweis als kleine Zeile; Zustandsmonitor wie bisher mit Trennern, Überzahl als
+  eigene Zeile, sobald belegt; Fahrzeug- und Drohnenzustand; Panzerung und Essenz; Sonderattribute mit Edge-Knöpfen,
+  die gesperrt mit Grund statt deaktiviert sind; Manisch-depressiv als `SegmentedControl`; situative Pools; Hinweise
+  als `Banner.warning`. Alles, was das Panel vorher zeigte, bleibt.
+- **Fahrzeug- und Drohnenzustand:** nur mit Fahrzeugen bzw. Drohnen, zuklappbar (neu: `Card.withCollapsible`, Zustand
+  im `StatusPanelState` über Neuaufbauten), Zusammenfassung „n intakt“ / „n beschädigt · m zerstört“
+  (`StatusLabels`). Kästchen nur in der Karriere klickbar (GRW S. 197); der Name springt zur Fahrzeugseite und wählt
+  das Fahrzeug. Schaden auf der Fahrzeugseite läuft über `refreshRows`, damit Panel und Knopf nachziehen.
+
+**Warum:** Nutzerentscheidungen 2026-12-25; die Vorlage `Fahrzeuge.html` zeigt das Panel vollständig.
+`docs/plaene/archiv/status_panel_neu_plan.md`.

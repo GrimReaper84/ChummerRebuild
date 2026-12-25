@@ -1,6 +1,7 @@
 package de.shalorian.chummer.view.tab;
 
 import de.shalorian.chummer.model.character.Character;
+import de.shalorian.chummer.model.character.vehicle.Vehicle;
 import javafx.scene.layout.VBox;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
@@ -33,7 +34,7 @@ public final class VehicleTabBuilder {
   public void build(@NonNull Character newCharacter) {
     if (card == null || newCharacter != character) {
       character = newCharacter;
-      card = new VehicleCard(newCharacter, new VehicleActions(host, newCharacter, this::changed, this::redraw));
+      card = new VehicleCard(newCharacter, new VehicleActions(host, newCharacter, this::changed));
     } else {
       card.refresh();
     }
@@ -44,6 +45,13 @@ public final class VehicleTabBuilder {
   public void refresh() {
     if (card != null) {
       card.refresh();
+    }
+  }
+
+  /** Wählt {@code vehicle} in der Liste, z.B. nach einem Sprung aus dem Status-Panel. */
+  public void select(@NonNull Vehicle vehicle) {
+    if (card != null) {
+      card.select(vehicle);
     }
   }
 

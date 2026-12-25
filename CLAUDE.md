@@ -42,7 +42,7 @@ Package überschaubar bleibt:
 - `view` (Wurzel): `MainWindowController`, `CharacterViewController`, `ViewPreferences` (Einstellungen der
   Oberfläche in den Java-Preferences)
 - `view.shell`: Rahmen des Charakterbogens: Seitenleiste (`CharacterSection`, `SectionGroup`, `SectionNavigator`),
-  Status-Panel (`SlidePanel`, `FloatingButtonPosition`), Fußzeile (`FooterText`)
+  Status-Panel (`StatusPanel`, `StatusPinSetting`, `StatusToggle`, `StatusLabels`), Fußzeile (`FooterText`)
 - `view.tab`: ein Builder je Bereich des Charakterbogens (Rüstung: `ArmorTabBuilder`), dazu
   `StatusOverviewBuilder`/`StatusHints` (`AttributeTabBuilder`, `SkillTabBuilder` mit
   `ActiveSkillSection` und `KnowledgeSkillSection`, `QualityTabBuilder`, `ContactTabBuilder`, `BiographyTabBuilder`, `MagicTabBuilder`,

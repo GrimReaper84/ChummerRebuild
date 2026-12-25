@@ -36,8 +36,6 @@ public class SettingsDialogController {
   @FXML
   private ToggleButton decimalPointBtn;
   @FXML
-  private CheckBox statusStaticBox;
-  @FXML
   private CheckBox costColumnBox;
   @FXML
   private VBox cheatSheetBox;
@@ -110,7 +108,6 @@ public class SettingsDialogController {
     this.ruleOptions = ruleOptions;
     groupThousandsBox.setSelected(display.numberStyle().groupThousands());
     (display.numberStyle().decimalComma() ? decimalCommaBtn : decimalPointBtn).setSelected(true);
-    statusStaticBox.setSelected(display.statusStatic());
     costColumnBox.setSelected(display.costColumnShown());
     cheatSheetBoxes.forEach((item, box) -> box.setSelected(display.cheatSheetItems().contains(item)));
     boolean hasCharacter = ruleOptions != null;
@@ -146,7 +143,7 @@ public class SettingsDialogController {
       }
     });
     result = new SettingsResult(new NumberStyle(groupThousandsBox.isSelected(), decimalCommaBtn.isSelected()),
-        statusStaticBox.isSelected(), items, costColumnBox.isSelected());
+        items, costColumnBox.isSelected());
     if (ruleOptions != null) {
       ruleOptions.setLimbArmorAverage(limbArmorAverageBox.isSelected());
       ruleOptions.setLateAwakening(lateAwakeningBox.isSelected());
