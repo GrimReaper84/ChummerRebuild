@@ -12,6 +12,7 @@ import de.shalorian.chummer.view.component.GridSection;
 import de.shalorian.chummer.view.component.LockedValue;
 import de.shalorian.chummer.view.component.MasterDetail;
 import de.shalorian.chummer.view.component.PageHeaderBar;
+import de.shalorian.chummer.view.component.SectionHeader;
 import de.shalorian.chummer.view.component.SegmentedControl;
 import de.shalorian.chummer.view.component.StatTile;
 import de.shalorian.chummer.view.component.Stepper;
@@ -48,6 +49,8 @@ final class StructureSamples {
             statTile("Heben und Tragen", "STR + KON", 12))),
         GallerySupport.section("Gesperrter Wert", lockedValue()),
         GallerySupport.section("Reiter innerhalb einer Seite", subTabs()),
+        GallerySupport.section("Abschnittskopf mit Aktion", new SectionHeader("Zubehör",
+            AppButton.secondary("Einbauen", GallerySupport::nothing).withIcon(FontAwesomeSolid.PUZZLE_PIECE))),
         GallerySupport.section("Tabelle", grid()),
         GallerySupport.section("Tabelle, aufklappbar", expandableGrid()),
         GallerySupport.section("Liste mit Einzelheiten", masterDetail()),
@@ -131,7 +134,7 @@ final class StructureSamples {
           return stepper;
         }),
         GridColumn.number("Pool", skill -> Numbers.integer(skill.pool())),
-        GridColumn.node("", _ -> AppButton.icon(FontAwesomeSolid.TRASH, "Entfernen", GallerySupport::nothing)
+        GridColumn.action(_ -> AppButton.icon(FontAwesomeSolid.TRASH, "Entfernen", GallerySupport::nothing)
             .compact()));
   }
 }

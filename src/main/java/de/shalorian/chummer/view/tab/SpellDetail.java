@@ -31,11 +31,11 @@ final class SpellDetail {
     AppText title = AppText.headline(spell.name());
     title.setWrapText(true);
     AdaptiveGrid values = new AdaptiveGrid(96, 5,
-        tile("Typ", spell.type(), SpellCodes.type(spell.type())),
-        tile("Reichweite", spell.range(), SpellCodes.range(spell.range())),
-        tile("Schaden", spell.damage(), SpellCodes.damage(spell.damage())),
-        tile("Dauer", spell.duration(), SpellCodes.duration(spell.duration())),
-        tile("Entzug", spell.dv(), "K = Kraftstufe"));
+        StatTile.of("Typ", spell.type(), meaning("Typ", SpellCodes.type(spell.type()))),
+        StatTile.of("Reichweite", spell.range(), meaning("Reichweite", SpellCodes.range(spell.range()))),
+        StatTile.of("Schaden", spell.damage(), meaning("Schaden", SpellCodes.damage(spell.damage()))),
+        StatTile.of("Dauer", spell.duration(), meaning("Dauer", SpellCodes.duration(spell.duration()))),
+        StatTile.of("Entzug", spell.dv(), meaning("Entzug", "K = Kraftstufe")));
     VBox detail = new VBox(16, new VBox(4, AppText.overline(overline), title, pool(character)), values);
     VBox effect = new VBox(4, AppText.overline("Wirkung und Quelle"));
     if (!spell.note().isEmpty()) {
@@ -63,10 +63,8 @@ final class SpellDetail {
     return text;
   }
 
-  /** Kachel mit dem Kürzel; was es bedeutet, steht im Tooltip. */
-  private static @NonNull Node tile(@NonNull String label, @NonNull String code, @NonNull String meaning) {
-    StatTile tile = new StatTile(label, "");
-    tile.show(code, meaning.isEmpty() ? label : label + ": " + meaning);
-    return tile;
+  /** Tooltip einer Kachel: was das Kürzel bedeutet, ohne Erklärung nur die Bezeichnung. */
+  private static @NonNull String meaning(@NonNull String label, @NonNull String meaning) {
+    return meaning.isEmpty() ? label : label + ": " + meaning;
   }
 }

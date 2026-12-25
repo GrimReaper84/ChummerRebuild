@@ -22,8 +22,9 @@ Löschen. Farbe trägt Bedeutung, nicht Dekoration.
 | Kurzer Wert als Etikett (Verfügbarkeit, Seite) | `Badge` mit `Tone` |
 | Übersichtskarte; Abschnitt einer Seite; Gegenstand mit Knöpfen | `Card.flat`, `Card.section`, `Card.detail` |
 | Kopfleiste einer Seite: Einstellungen links, Zusammenfassung rechts, Linie darunter | `PageHeaderBar` |
+| Abschnitt in Karte oder Detail: Überschrift links, Aktion rechts | `SectionHeader` |
 | Felder oder Karten nebeneinander, Spaltenzahl nach Breite | `AdaptiveGrid`, mit `setColumnStep` nur Vielfache (z.B. 6 oder 3) |
-| Berechneter Wert mit Herkunft als kleiner Container | `StatTile` |
+| Berechneter Wert mit Herkunft als kleiner Container | `StatTile`, ohne Herkunft `StatTile.of(…)` |
 | Bild mit Platzhalter | `ImageFrame` |
 | Hinweis, solange sein Anlass besteht | `Banner.info`, `.warning`, `.error` |
 | Kurze Meldung nach einer Aktion | `Notices.inform`, `.warn`, `.error` bzw. `TabServices.warn` |
@@ -35,7 +36,7 @@ Löschen. Farbe trägt Bedeutung, nicht Dekoration.
 | Suche | `SearchField`, Filterregel `SearchText.matches` |
 | Eine von wenigen Möglichkeiten | `SegmentedControl`, als Filter `.asChips()` |
 | Reiter innerhalb einer Seite | `SubTabs` |
-| Tabelle | `DataGrid` mit `GridColumn`, Zwischenüberschriften mit `showSections`, Filter von außen mit `setFilter`, Einzelheiten je Zeile mit `expandable`; sehr lange oder sortierbare Listen weiter `TableView` |
+| Tabelle | `DataGrid` mit `GridColumn`, Zwischenüberschriften mit `showSections`, Knöpfe am Zeilenende mit `GridColumn.action`, Filter von außen mit `setFilter`, Einzelheiten je Zeile mit `expandable`; sehr lange oder sortierbare Listen weiter `TableView` |
 | Liste nach Kategorien, Einzelheiten des gewählten Eintrags daneben (ADR-035) | `MasterDetail` mit `showSections`, `setFilter`, `selectedProperty`, Unterzeilen je Eintrag mit `withSubLines` |
 | Meldung, Ja/Nein, Löschfrage, Texteingabe, zwei bis drei Aktionen | `AppDialogs` |
 | Rückfrage mit Auswirkungen oder Häkchen | `ConfirmDialog` |

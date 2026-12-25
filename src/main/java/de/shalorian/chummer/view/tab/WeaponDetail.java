@@ -17,6 +17,7 @@ import de.shalorian.chummer.view.component.Banner;
 import de.shalorian.chummer.view.component.DataGrid;
 import de.shalorian.chummer.view.component.FormField;
 import de.shalorian.chummer.view.component.GridColumn;
+import de.shalorian.chummer.view.component.SectionHeader;
 import de.shalorian.chummer.view.component.StatTile;
 import de.shalorian.chummer.view.component.Stepper;
 import de.shalorian.chummer.view.component.StepperState;
@@ -96,19 +97,19 @@ final class WeaponDetail {
   private static @NonNull Node values(@NonNull Weapon weapon, @NonNull WeaponDetails d) {
     Optional<DicePool> pool = Optional.ofNullable(d.dicePool());
     List<Node> tiles = new ArrayList<>(List.of(
-        tile("Schaden", d.damage(), d.damageFormula().isEmpty() ? "Schaden" : "GRW-Formel: " + d.damageFormula()),
-        tile("PB", d.armorPiercing(), "Panzerungsbrechend"),
-        tile("RK", d.recoil(), "Rückstoßkompensation, mit Zubehör in Klammern"),
-        tile("RW", d.reach(), "Reichweite im Nahkampf"),
-        tile("Modus", d.mode(), "Feuermodi"),
-        tile("Munition", d.ammo(), "Magazin bzw. Ladung"),
-        tile("Verfügb.", d.availability(), "Verfügbarkeit"),
-        tile("Preis", Numbers.nuyen(weapon.getNuyenCost()),
+        StatTile.of("Schaden", d.damage(), d.damageFormula().isEmpty() ? "Schaden" : "GRW-Formel: " + d.damageFormula()),
+        StatTile.of("PB", d.armorPiercing(), "Panzerungsbrechend"),
+        StatTile.of("RK", d.recoil(), "Rückstoßkompensation, mit Zubehör in Klammern"),
+        StatTile.of("RW", d.reach(), "Reichweite im Nahkampf"),
+        StatTile.of("Modus", d.mode(), "Feuermodi"),
+        StatTile.of("Munition", d.ammo(), "Magazin bzw. Ladung"),
+        StatTile.of("Verfügb.", d.availability(), "Verfügbarkeit"),
+        StatTile.of("Preis", Numbers.nuyen(weapon.getNuyenCost()),
             "Gesamt mit Zubehör und Pfeilen: " + Numbers.nuyen(weapon.getTotalNuyenCost())),
-        tile("Würfelpool", DicePoolLabel.text(pool, d.specialization()),
+        StatTile.of("Würfelpool", DicePoolLabel.text(pool, d.specialization()),
             DicePoolLabel.tooltip(pool, d.specialization()))));
     if (!d.armorType().isEmpty()) {
-      tiles.add(tile("Panzerung", d.armorType(), "Panzerung gegen die geladene Munition (GRW S. 369)"));
+      tiles.add(StatTile.of("Panzerung", d.armorType(), "Panzerung gegen die geladene Munition (GRW S. 369)"));
     }
     return new AdaptiveGrid(TILE_WIDTH, 5, tiles.toArray(Node[]::new));
   }
@@ -121,7 +122,7 @@ final class WeaponDetail {
     }
     List<Node> tiles = new ArrayList<>();
     for (int i = 0; i < RANGE_LABELS.size() && i < d.rangeBands().size(); i++) {
-      tiles.add(tile(RANGE_LABELS.get(i), d.rangeBands().get(i), RANGE_LABELS.get(i) + " (GRW S. 179)"));
+      tiles.add(StatTile.of(RANGE_LABELS.get(i), d.rangeBands().get(i), RANGE_LABELS.get(i) + " (GRW S. 179)"));
     }
     AppText note = AppText.small(d.rangeNote());
     note.setWrapText(true);
@@ -178,7 +179,7 @@ final class WeaponDetail {
     for (WeaponAccessory accessory : weapon.getAccessories()) {
       lines.add(accessoryLine(weapon, accessory, actions));
     }
-    VBox box = new VBox(8, sectionHead("Zubehör", install));
+    VBox box = new VBox(8, new SectionHeader("Zubehör", install));
     if (lines.isEmpty()) {
       box.getChildren().add(AppText.small("Kein Zubehör eingebaut"));
       return box;
@@ -188,7 +189,7 @@ final class WeaponDetail {
         GridColumn.text("Halterung", AccessoryLine::mount),
         GridColumn.number("RK", AccessoryLine::recoil),
         GridColumn.number("Preis", AccessoryLine::price),
-        GridColumn.node("", line -> actionBox(line.action()))));
+        GridColumn.action(AccessoryLine::action)));
     grid.show(lines);
     box.getChildren().add(grid);
     return box;
@@ -229,7 +230,7 @@ final class WeaponDetail {
   private static @NonNull Node arrows(@NonNull Weapon bow, @NonNull WeaponActions actions) {
     AppButton buy = AppButton.secondary("Pfeile kaufen", () -> actions.buyArrows(bow))
         .withIcon(FontAwesomeSolid.BULLSEYE);
-    VBox box = new VBox(8, sectionHead("Pfeile", buy));
+    VBox box = new VBox(8, new SectionHeader("Pfeile", buy));
     if (bow.getArrows().isEmpty()) {
       box.getChildren().add(AppText.small("Noch keine Pfeile"));
       return box;
@@ -239,8 +240,8 @@ final class WeaponDetail {
         GridColumn.number("Schaden", bow::getArrowDamageText),
         GridColumn.node("Menge", arrows -> quantity(arrows, actions)),
         GridColumn.number("Preis", arrows -> Numbers.nuyen(arrows.getNuyenCost())),
-        GridColumn.node("", arrows -> actionBox(AppButton.icon(FontAwesomeSolid.TRASH,
-            arrows.getDisplayName() + " entfernen", () -> actions.removeArrows(bow, arrows)).compact()))));
+        GridColumn.action(arrows -> AppButton.icon(FontAwesomeSolid.TRASH,
+            arrows.getDisplayName() + " entfernen", () -> actions.removeArrows(bow, arrows)).compact())));
     grid.show(bow.getArrows());
     AppText note = AppText.small("Schaden nach der niedrigeren Stufe von Pfeil und Bogen (GRW S. 361)");
     note.setWrapText(true);
@@ -276,28 +277,5 @@ final class WeaponDetail {
     }
     box.getChildren().add(AppText.small(d.source()));
     return box;
-  }
-
-  private static @NonNull Node sectionHead(@NonNull String title, @NonNull Node action) {
-    Region gap = new Region();
-    HBox.setHgrow(gap, Priority.ALWAYS);
-    HBox head = new HBox(8, AppText.overline(title), gap, action);
-    head.setAlignment(Pos.CENTER_LEFT);
-    return head;
-  }
-
-  /** Knopf rechtsbündig in der Zeile, ohne dass die Spalte ihn zusammendrückt. */
-  private static @NonNull Node actionBox(@NonNull Node action) {
-    HBox box = new HBox(action);
-    box.setAlignment(Pos.CENTER_RIGHT);
-    box.setMinWidth(Region.USE_PREF_SIZE);
-    return box;
-  }
-
-  /** Kachel mit dem Wert; was er bedeutet, steht im Tooltip. */
-  private static @NonNull Node tile(@NonNull String label, @NonNull String value, @NonNull String meaning) {
-    StatTile tile = new StatTile(label, "");
-    tile.show(value, meaning);
-    return tile;
   }
 }

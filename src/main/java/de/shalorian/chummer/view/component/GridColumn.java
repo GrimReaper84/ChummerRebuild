@@ -2,7 +2,10 @@ package de.shalorian.chummer.view.component;
 
 import java.util.function.Function;
 import javafx.geometry.HPos;
+import javafx.geometry.Pos;
 import javafx.scene.Node;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Region;
 import org.jspecify.annotations.NonNull;
 
 /**
@@ -30,6 +33,19 @@ public record GridColumn<T>(@NonNull String header, @NonNull Function<T, Node> c
   /** Spalte mit eigenem Inhalt, z.B. {@link Stepper} oder {@link AppButton}. */
   public static <T> @NonNull GridColumn<T> node(@NonNull String header, @NonNull Function<T, Node> cell) {
     return new GridColumn<>(header, cell, HPos.LEFT, false);
+  }
+
+  /**
+   * Aktionsspalte ohne Überschrift am Zeilenende, z.B. ein {@link AppButton#icon}: rechtsbündig, und die Tabelle drückt
+   * den Inhalt nie zusammen.
+   */
+  public static <T> @NonNull GridColumn<T> action(@NonNull Function<T, Node> action) {
+    return new GridColumn<>("", row -> {
+      HBox box = new HBox(action.apply(row));
+      box.setAlignment(Pos.CENTER_RIGHT);
+      box.setMinWidth(Region.USE_PREF_SIZE);
+      return box;
+    }, HPos.RIGHT, false);
   }
 
   /** Diese Spalte nimmt den übrigen Platz; mehrere solche Spalten teilen ihn gleichmäßig. */

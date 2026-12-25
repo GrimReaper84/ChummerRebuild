@@ -35,6 +35,13 @@ public class StatTile extends VBox {
     Tooltip.install(this, tooltip);
   }
 
+  /** Kachel ohne Herkunft, nur mit Wert; was er bedeutet, steht in {@code details} als Tooltip. */
+  public static @NonNull StatTile of(@NonNull String label, @NonNull String number, @NonNull String details) {
+    StatTile tile = new StatTile(label, "");
+    tile.show(number, details);
+    return tile;
+  }
+
   /** Ändert die Herkunft, z.B. „WIL + Echo“, wenn ein weiterer Anteil dazukommt. */
   public void setOrigin(@NonNull String origin) {
     originText.setText(origin);

@@ -11,6 +11,7 @@ import de.shalorian.chummer.view.component.AppText;
 import de.shalorian.chummer.view.component.Banner;
 import de.shalorian.chummer.view.component.DataGrid;
 import de.shalorian.chummer.view.component.GridColumn;
+import de.shalorian.chummer.view.component.SectionHeader;
 import de.shalorian.chummer.view.component.StatTile;
 import java.util.ArrayList;
 import java.util.List;
@@ -76,12 +77,12 @@ final class ArmorDetail {
     String price = chosen == null ? "Preis samt Einbauten"
         : "Samt Einbauten; gewählter Kleidungspreis " + Numbers.nuyen(chosen);
     List<Node> tiles = new ArrayList<>(List.of(
-        tile("Ballistik", d.ballistic(), "Ballistik samt Zubehör. " + rule),
-        tile("Stoß", d.impact(), "Stoß samt Zubehör. " + rule),
-        tile("Verfügb.", d.availability(), "Verfügbarkeit"),
-        tile("Preis", d.price(), price)));
+        StatTile.of("Ballistik", d.ballistic(), "Ballistik samt Zubehör. " + rule),
+        StatTile.of("Stoß", d.impact(), "Stoß samt Zubehör. " + rule),
+        StatTile.of("Verfügb.", d.availability(), "Verfügbarkeit"),
+        StatTile.of("Preis", d.price(), price)));
     for (SpecialProtection special : d.special()) {
-      tiles.add(tile(special.label(), special.value(), "Sonderschutz durch Modifikation (GRW S. 372)"));
+      tiles.add(StatTile.of(special.label(), special.value(), "Sonderschutz durch Modifikation (GRW S. 372)"));
     }
     return new AdaptiveGrid(TILE_WIDTH, 4, tiles.toArray(Node[]::new));
   }
@@ -104,7 +105,7 @@ final class ArmorDetail {
     AppButton install = AppButton.secondary("Einbauen", () -> actions.install(piece))
         .withIcon(FontAwesomeSolid.PUZZLE_PIECE);
     String problem = piece.installProblem();
-    VBox box = new VBox(8, sectionHead("Einbauten", install));
+    VBox box = new VBox(8, new SectionHeader("Einbauten", install));
     if (problem != null) {
       install.block(problem);
       return box;
@@ -117,7 +118,7 @@ final class ArmorDetail {
         GridColumn.node("Einbau", ArmorDetail::modName).growing(),
         GridColumn.text("Verfügb.", mod -> piece.availabilityText(mod.getData(), mod.getRating())),
         GridColumn.number("Preis", mod -> Numbers.nuyen(mod.getNuyenCost())),
-        GridColumn.node("", mod -> actionBox(uninstallButton(piece, mod, actions)))));
+        GridColumn.action(mod -> uninstallButton(piece, mod, actions))));
     grid.show(piece.getMods());
     box.getChildren().add(grid);
     return box;
@@ -144,28 +145,5 @@ final class ArmorDetail {
     AppText effect = AppText.small(data.kind().getDisplayName() + " · " + data.effectText(mod.getRating()));
     effect.setWrapText(true);
     return new VBox(name, effect);
-  }
-
-  private static @NonNull Node sectionHead(@NonNull String title, @NonNull Node action) {
-    Region gap = new Region();
-    HBox.setHgrow(gap, Priority.ALWAYS);
-    HBox head = new HBox(8, AppText.overline(title), gap, action);
-    head.setAlignment(Pos.CENTER_LEFT);
-    return head;
-  }
-
-  /** Knopf rechtsbündig in der Zeile, ohne dass die Spalte ihn zusammendrückt. */
-  private static @NonNull Node actionBox(@NonNull Node action) {
-    HBox box = new HBox(action);
-    box.setAlignment(Pos.CENTER_RIGHT);
-    box.setMinWidth(Region.USE_PREF_SIZE);
-    return box;
-  }
-
-  /** Kachel mit dem Wert; was er bedeutet, steht im Tooltip. */
-  private static @NonNull Node tile(@NonNull String label, @NonNull String value, @NonNull String meaning) {
-    StatTile tile = new StatTile(label, "");
-    tile.show(value, meaning);
-    return tile;
   }
 }

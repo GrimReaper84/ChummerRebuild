@@ -520,6 +520,11 @@
     -fx-spacing: 8;
 }
 
+/* Kopf eines Abschnitts mit Aktion (SectionHeader) */
+.app-section-header {
+    -fx-spacing: 8;
+}
+
 /* Kopfleiste einer Seite (PageHeaderBar) */
 .app-page-header-bar {
     -fx-spacing: 16;
