@@ -114,7 +114,8 @@ final class WeaponDetail {
     return new AdaptiveGrid(TILE_WIDTH, 5, tiles.toArray(Node[]::new));
   }
 
-  private static @NonNull Node ranges(@NonNull WeaponDetails d) {
+  /** Reichweitenstufen als Kacheln mit den GRW-Modifikatoren (S. 179); auch für Fahrzeugwaffen. */
+  static @NonNull Node ranges(@NonNull WeaponDetails d) {
     VBox box = new VBox(8, AppText.overline("Reichweiten"));
     if (d.rangeBands().isEmpty()) {
       box.getChildren().add(AppText.small("Nahkampfwaffe, Reichweite siehe RW"));

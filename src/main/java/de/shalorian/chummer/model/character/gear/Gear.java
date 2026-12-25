@@ -189,8 +189,12 @@ public class Gear {
 
   /** Preis der aktuellen Menge samt Einbauten (Betriebssystem, Verstärkungen, Sensoren, Zusätze). */
   public int getNuyenCost() {
-    return getPackPrice() * quantity / data.packSize()
-        + installed.stream().mapToInt(Gear::getNuyenCost).sum();
+    return getOwnNuyenCost() + installed.stream().mapToInt(Gear::getNuyenCost).sum();
+  }
+
+  /** Preis der aktuellen Menge ohne Einbauten, z.B. für Tabellen, in denen die Einbauten eigene Zeilen haben. */
+  public int getOwnNuyenCost() {
+    return getPackPrice() * quantity / data.packSize();
   }
 
   // --- Einbauten ---

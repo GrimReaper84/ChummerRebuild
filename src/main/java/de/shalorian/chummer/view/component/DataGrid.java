@@ -74,7 +74,7 @@ public class DataGrid<T> extends VBox {
   /** Baut die Einzelheiten einer aufgeklappten Zeile; {@code null}, solange die Tabelle nicht aufklappbar ist. */
   private @Nullable Function<T, Node> details;
   /** Aufgeklappte Zeilen (Identität); bleiben bei {@link #show}, solange die Zeile noch da ist. */
-  private final @NonNull Set<T> expanded = Collections.newSetFromMap(new IdentityHashMap<>());
+  private @NonNull Set<T> expanded = Collections.newSetFromMap(new IdentityHashMap<>());
   /** Knoten der Einzelheiten je Zeile, in der Reihenfolge von {@link #rows}; leer, wenn zugeklappt. */
   private final @NonNull List<List<Node>> detailNodes = new ArrayList<>();
 
@@ -120,6 +120,21 @@ public class DataGrid<T> extends VBox {
     }
     details = rowDetails;
     showSections(sections);
+    return this;
+  }
+
+  /**
+   * Wie {@link #expandable(Function)}, aber der Aufklapp-Zustand gehört dem Aufrufer: Baut er die Tabelle nach einer
+   * Änderung neu, bleiben dieselben Zeilen aufgeklappt. {@code keepExpanded} vergleicht nach Identität (z.B.
+   * {@code Collections.newSetFromMap(new IdentityHashMap<>())}); Zeilen, die nicht mehr gezeigt werden, fallen heraus.
+   */
+  public @NonNull DataGrid<T> expandable(@NonNull Function<T, Node> rowDetails, @NonNull Set<T> keepExpanded) {
+    expandable(rowDetails);
+    // erst danach übernehmen: der Neuaufbau einer noch leeren Tabelle würde den Zustand sonst leeren
+    expanded = keepExpanded;
+    if (!rows.isEmpty()) {
+      showSections(sections);
+    }
     return this;
   }
 

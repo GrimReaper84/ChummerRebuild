@@ -9,6 +9,7 @@ import de.shalorian.chummer.model.character.option.RuleOptions;
 import de.shalorian.chummer.utils.Numbers;
 import de.shalorian.chummer.view.component.ChangeRow;
 import de.shalorian.chummer.view.component.Notices;
+import de.shalorian.chummer.view.component.dialog.AppDialogs;
 import de.shalorian.chummer.view.component.dialog.ConfirmDialog;
 import de.shalorian.chummer.view.dialog.CatalogSelectDialogController;
 import de.shalorian.chummer.view.dialog.DialogButtons;
@@ -334,6 +335,30 @@ public final class TabServices {
    */
   public boolean nuyenChargeFailed(@NonNull Character c, @NonNull String label, int nuyenCost) {
     return nuyenChargeFailed(c, LogCategory.PURCHASE, label, nuyenCost);
+  }
+
+  /**
+   * Kauf auf einer Ausrüstungsseite (Cyberware, Waffen, Rüstung, Ausrüstung, Fahrzeuge): bei der Erschaffung zählt
+   * der Preis nur gegen das Ressourcengeld, im Karrieremodus wird er nach Bestätigung als „Kauf: {@code label}“
+   * abgebucht.
+   *
+   * @return true, wenn der Kauf abgebrochen wurde
+   */
+  public boolean purchaseFailed(@NonNull Character c, @NonNull String label, int nuyenCost) {
+    return c.isCreated() && nuyenChargeFailed(c, "Kauf: " + label, nuyenCost);
+  }
+
+  /**
+   * Rückfrage vor dem Entfernen von Gekauftem; im Karrieremodus mit dem Hinweis, dass bezahlte Nuyen verloren sind
+   * (Verkaufen ist der Weg mit Erlös).
+   *
+   * @param text  was entfernt wird, als Satz mit Punkt
+   * @param label Beschriftung des Bestätigungsknopfs, z.B. „Entfernen“
+   */
+  public boolean confirmRemoval(@NonNull Character c, @NonNull String title, @NonNull String text,
+      @NonNull String label) {
+    return AppDialogs.confirmDanger(owner(), title,
+        c.isCreated() ? text + " Bezahlte Nuyen werden nicht erstattet." : text, label);
   }
 
   /** Wie {@link #nuyenChargeFailed(Character, String, int)}, mit eigener Art (z.B. Lebensstil). */

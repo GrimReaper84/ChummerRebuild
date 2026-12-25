@@ -180,11 +180,13 @@
       </ScrollPane>
 
 
-      <VBox styleClass="attr-container" fx:id="vehicleContainer">
-        <padding>
-          <Insets bottom="20" left="36" right="36" top="8"/>
-        </padding>
-      </VBox>
+      <ScrollPane fitToWidth="true" styleClass="attr-scroll" fx:id="vehiclePage">
+        <VBox styleClass="attr-container" fx:id="vehicleContainer">
+          <padding>
+            <Insets bottom="20" left="36" right="36" top="8"/>
+          </padding>
+        </VBox>
+      </ScrollPane>
 
 
       <ScrollPane fitToWidth="true" styleClass="attr-scroll" fx:id="contactsPage">

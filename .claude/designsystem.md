@@ -36,7 +36,7 @@ Löschen. Farbe trägt Bedeutung, nicht Dekoration.
 | Suche | `SearchField`, Filterregel `SearchText.matches` |
 | Eine von wenigen Möglichkeiten | `SegmentedControl`, als Filter `.asChips()` |
 | Reiter innerhalb einer Seite | `SubTabs` |
-| Tabelle | `DataGrid` mit `GridColumn`, Zwischenüberschriften mit `showSections`, Knöpfe am Zeilenende mit `GridColumn.action`, Filter von außen mit `setFilter`, Einzelheiten je Zeile mit `expandable`; sehr lange oder sortierbare Listen weiter `TableView` |
+| Tabelle | `DataGrid` mit `GridColumn`, Zwischenüberschriften mit `showSections`, Knöpfe am Zeilenende mit `GridColumn.action`, Filter von außen mit `setFilter`, Einzelheiten je Zeile mit `expandable` (Aufklapp-Zustand über Neuaufbauten hinweg mit `expandable(details, keepExpanded)`); sehr lange oder sortierbare Listen weiter `TableView` |
 | Liste nach Kategorien, Einzelheiten des gewählten Eintrags daneben (ADR-035) | `MasterDetail` mit `showSections`, `setFilter`, `selectedProperty`, Unterzeilen je Eintrag mit `withSubLines` |
 | Meldung, Ja/Nein, Löschfrage, Texteingabe, zwei bis drei Aktionen | `AppDialogs` |
 | Rückfrage mit Auswirkungen oder Häkchen | `ConfirmDialog` |

@@ -3,7 +3,6 @@ package de.shalorian.chummer.view.tab;
 import de.shalorian.chummer.model.character.Character;
 import de.shalorian.chummer.model.character.armor.Armor;
 import de.shalorian.chummer.model.character.armor.ArmorMod;
-import de.shalorian.chummer.view.component.dialog.AppDialogs;
 import de.shalorian.chummer.view.dialog.ArmorModSelectDialogController;
 import de.shalorian.chummer.view.dialog.ArmorSelectDialogController;
 import de.shalorian.chummer.view.dialog.DialogHandle;
@@ -14,12 +13,10 @@ import org.jspecify.annotations.NonNull;
 /**
  * Aktionen der Seite Rüstung (ADR-098): Kauf von Teilen und Einbauten über die Auswahldialoge, Anlegen und Ablegen,
  * Verkauf, Ausbauen und Entfernen. Bei der Erschaffung zählt ein Kauf gegen das Ressourcengeld, im Karrieremodus wird
- * er nach Bestätigung abgebucht ({@link TabServices#nuyenChargeFailed}). Entfernen und Ausbauen fragen nach, in der
+ * er nach Bestätigung abgebucht ({@link TabServices#purchaseFailed}). Entfernen und Ausbauen fragen nach, in der
  * Karriere mit dem Hinweis, dass bezahlte Nuyen verloren sind. Nach jeder Änderung läuft {@code onChanged}.
  */
 final class ArmorActions {
-
-  private static final String NO_REFUND = " Bezahlte Nuyen werden nicht erstattet.";
 
   private final @NonNull CharacterTabHost host;
   private final @NonNull Character character;
@@ -47,7 +44,7 @@ final class ArmorActions {
       ctrl.setCharacter(character);
       dialog.stage().showAndWait();
       ctrl.getResult().ifPresent(piece -> {
-        if (chargeFailed(piece.getName(), piece.getNuyenCost())) {
+        if (host.services().purchaseFailed(character, piece.getName(), piece.getNuyenCost())) {
           return;
         }
         change(() -> character.getEquipment().addArmor(piece));
@@ -72,7 +69,8 @@ final class ArmorActions {
       ctrl.setTarget(character, piece);
       dialog.stage().showAndWait();
       ctrl.getResult().ifPresent(mod -> {
-        if (chargeFailed(mod.getDisplayName() + " in " + piece.getName(), mod.getNuyenCost())) {
+        if (host.services().purchaseFailed(character, mod.getDisplayName() + " in " + piece.getName(),
+            mod.getNuyenCost())) {
           return;
         }
         change(() -> piece.install(mod));
@@ -100,7 +98,7 @@ final class ArmorActions {
   void remove(@NonNull Armor piece) {
     String text = "„%s“ wird %sentfernt.".formatted(piece.getName(),
         piece.getMods().isEmpty() ? "" : "mit allen Einbauten ");
-    if (confirm("Rüstung entfernen?", text, "Entfernen")) {
+    if (host.services().confirmRemoval(character, "Rüstung entfernen?", text, "Entfernen")) {
       change(() -> character.getEquipment().removeArmor(piece));
     }
   }
@@ -109,20 +107,10 @@ final class ArmorActions {
     if (piece.uninstallProblem(mod) != null) {
       return;
     }
-    if (confirm("Einbau ausbauen?", "„%s“ wird aus „%s“ ausgebaut.".formatted(mod.getDisplayName(), piece.getName()),
+    if (host.services().confirmRemoval(character, "Einbau ausbauen?",
+        "„%s“ wird aus „%s“ ausgebaut.".formatted(mod.getDisplayName(), piece.getName()),
         "Ausbauen")) {
       change(() -> piece.uninstall(mod));
     }
-  }
-
-  /** Rückfrage vor dem Entfernen; im Karrieremodus mit dem Hinweis, dass nichts erstattet wird. */
-  private boolean confirm(@NonNull String title, @NonNull String text, @NonNull String label) {
-    return AppDialogs.confirmDanger(host.services().owner(), title, character.isCreated() ? text + NO_REFUND : text,
-        label);
-  }
-
-  /** Im Karrieremodus wird der Preis nach Bestätigung abgebucht; {@code true}, wenn der Kauf abgebrochen wurde. */
-  private boolean chargeFailed(@NonNull String label, int nuyenCost) {
-    return character.isCreated() && host.services().nuyenChargeFailed(character, "Kauf: " + label, nuyenCost);
   }
 }

@@ -189,6 +189,9 @@ public class Vehicle {
     riggerAdapterPurchased = true;
   }
 
+  /** Grund, aus dem mitgelieferte Teile nicht ausgebaut werden können: Sie gehören zum Fahrzeug und seinem Preis. */
+  public static final String INCLUDED = "Mitgeliefert, im Preis enthalten";
+
   /** Baut einen nachgerüsteten Riggeradapter aus (ein mitgelieferter bleibt). */
   public void removeRiggerAdapter() {
     riggerAdapterPurchased = false;
@@ -269,6 +272,11 @@ public class Vehicle {
     WeaponMount mount = new WeaponMount(false);
     mounts.add(mount);
     return mount;
+  }
+
+  /** Warum {@code mount} nicht ausgebaut werden kann (mitgeliefert), oder {@code null}; die Waffe darin stört nicht. */
+  public @Nullable String mountRemovalProblem(@NonNull WeaponMount mount) {
+    return mount.isIncluded() ? INCLUDED : null;
   }
 
   /**
@@ -352,6 +360,14 @@ public class Vehicle {
    */
   public @NonNull Gear addGear(@NonNull Gear item) {
     return Gear.addOrMerge(gear, item);
+  }
+
+  /**
+   * Warum {@code item} nicht entfernt werden kann, oder {@code null}: mitgelieferte Ausrüstung bleibt, Einbauten darin
+   * (z.B. Sensoren im mitgelieferten Sensorpaket) sind gekauft und lassen sich ausbauen.
+   */
+  public @Nullable String gearRemovalProblem(@NonNull Gear item) {
+    return isIncluded(item) ? INCLUDED : null;
   }
 
   /**

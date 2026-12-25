@@ -17,13 +17,11 @@ import org.jspecify.annotations.NonNull;
  * Aktionen der Seite Ausrüstung (ADR-099): Kauf von Gegenständen und Einbauten über den Auswahldialog, Menge,
  * Verkauf, Ausbauen und Entfernen, Programme laufen lassen, Talentsofts laden, Foki binden, lösen und aktivieren.
  * Bei der Erschaffung zählt ein Kauf gegen das Ressourcengeld, im Karrieremodus wird er nach Bestätigung abgebucht
- * ({@link TabServices#nuyenChargeFailed}); weniger Menge ist Verbrauch ohne Erstattung. Entfernen und Ausbauen fragen
+ * ({@link TabServices#purchaseFailed}); weniger Menge ist Verbrauch ohne Erstattung. Entfernen und Ausbauen fragen
  * nach, in der Karriere mit dem Hinweis, dass bezahlte Nuyen verloren sind. Nach jeder Änderung läuft
  * {@code onChanged}.
  */
 final class GearActions {
-
-  private static final String NO_REFUND = " Bezahlte Nuyen werden nicht erstattet.";
 
   private final @NonNull CharacterTabHost host;
   private final @NonNull Character character;
@@ -54,7 +52,7 @@ final class GearActions {
       ctrl.setCharacter(character);
       dialog.stage().showAndWait();
       ctrl.getResult().ifPresent(gear -> {
-        if (chargeFailed(gear.getDisplayName(), gear.getNuyenCost())) {
+        if (host.services().purchaseFailed(character, gear.getDisplayName(), gear.getNuyenCost())) {
           return;
         }
         Gear stack = character.getEquipment().addGear(gear);
@@ -80,7 +78,8 @@ final class GearActions {
       ctrl.setInstallTarget(character, device);
       dialog.stage().showAndWait();
       ctrl.getResult().ifPresent(child -> {
-        if (chargeFailed(child.getDisplayName() + " für " + device.getDisplayName(), child.getNuyenCost())) {
+        if (host.services().purchaseFailed(character, child.getDisplayName() + " für " + device.getDisplayName(),
+            child.getNuyenCost())) {
           return;
         }
         change(() -> device.install(child));
@@ -93,7 +92,8 @@ final class GearActions {
   /** Eine Packung mehr; kostet im Karrieremodus den Packungspreis. */
   void addPack(@NonNull Gear gear) {
     GearData data = gear.getData();
-    if (chargeFailed(data.name() + " +" + data.unit().format(data.packSize()), gear.getPackPrice())) {
+    if (host.services().purchaseFailed(character, data.name() + " +" + data.unit().format(data.packSize()),
+        gear.getPackPrice())) {
       return;
     }
     change(gear::addPack);
@@ -185,7 +185,7 @@ final class GearActions {
   void remove(@NonNull Gear gear) {
     String text = "„%s“ wird %sentfernt.".formatted(gear.getDisplayName(),
         gear.getInstalled().isEmpty() ? "" : "mit allen Einbauten ");
-    if (confirm("Gegenstand entfernen?", text, "Entfernen")) {
+    if (host.services().confirmRemoval(character, "Gegenstand entfernen?", text, "Entfernen")) {
       change(() -> character.getEquipment().removeGear(gear));
     }
   }
@@ -196,19 +196,8 @@ final class GearActions {
     if (child.getData().category() == GearCategory.OPERATING_SYSTEMS) {
       text += " Die Softwarepakete gehen mit.";
     }
-    if (confirm("Einbau ausbauen?", text, "Ausbauen")) {
+    if (host.services().confirmRemoval(character, "Einbau ausbauen?", text, "Ausbauen")) {
       change(() -> device.uninstall(child));
     }
-  }
-
-  /** Rückfrage vor dem Entfernen; im Karrieremodus mit dem Hinweis, dass nichts erstattet wird. */
-  private boolean confirm(@NonNull String title, @NonNull String text, @NonNull String label) {
-    return AppDialogs.confirmDanger(host.services().owner(), title, character.isCreated() ? text + NO_REFUND : text,
-        label);
-  }
-
-  /** Im Karrieremodus wird der Preis nach Bestätigung abgebucht; {@code true}, wenn der Kauf abgebrochen wurde. */
-  private boolean chargeFailed(@NonNull String label, int nuyenCost) {
-    return character.isCreated() && host.services().nuyenChargeFailed(character, "Kauf: " + label, nuyenCost);
   }
 }

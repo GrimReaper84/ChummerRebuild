@@ -5,7 +5,6 @@ import de.shalorian.chummer.model.character.cyberware.Cyberware;
 import de.shalorian.chummer.model.character.cyberware.EquipmentKind;
 import de.shalorian.chummer.model.character.gear.Gear;
 import de.shalorian.chummer.utils.Numbers;
-import de.shalorian.chummer.view.component.dialog.AppDialogs;
 import de.shalorian.chummer.view.dialog.CyberwareSelectDialogController;
 import de.shalorian.chummer.view.dialog.DialogHandle;
 import de.shalorian.chummer.view.dialog.GearSelectDialogController;
@@ -15,7 +14,7 @@ import org.jspecify.annotations.NonNull;
 /**
  * Aktionen der Seite Cyber- &amp; Bioware (ADR-095): Kauf über die Auswahldialoge, Einbau von Zubehör und Kommlink,
  * An- und Abnehmen von Gliedern, Ausbau. Bei der Erschaffung zählt ein Kauf gegen das Ressourcengeld, im
- * Karrieremodus wird er nach Bestätigung abgebucht ({@link TabServices#nuyenChargeFailed}). Entfernen eines Implantats
+ * Karrieremodus wird er nach Bestätigung abgebucht ({@link TabServices#purchaseFailed}). Entfernen eines Implantats
  * oder Glieds fragt nach, weil Zubehör, Einbauten und Kommlink mit wegfallen; einzelnes Zubehör, Kommlink und
  * Programme baut ein Klick aus. Nach jeder Änderung läuft {@code onChanged}.
  */
@@ -75,7 +74,7 @@ final class ImplantActions {
   }
 
   private void buy(@NonNull Cyberware implant) {
-    if (chargeFailed(label(implant), implant.getNuyenCost())) {
+    if (host.services().purchaseFailed(character, label(implant), implant.getNuyenCost())) {
       return;
     }
     change(() -> character.getImplants().add(implant));
@@ -94,7 +93,8 @@ final class ImplantActions {
       ctrl.setInstallTarget(base);
       dialog.stage().showAndWait();
       ctrl.getResult().ifPresent(accessory -> {
-        if (chargeFailed(label(accessory) + " in " + base.getName(), accessory.getNuyenCost())) {
+        if (host.services().purchaseFailed(character, label(accessory) + " in " + base.getName(),
+            accessory.getNuyenCost())) {
           return;
         }
         change(() -> {
@@ -119,7 +119,8 @@ final class ImplantActions {
       ctrl.setCommlinkTarget(character, headware);
       dialog.stage().showAndWait();
       ctrl.getResult().ifPresent(commlink -> {
-        if (chargeFailed(commlink.getName() + " in " + headware.getName(), commlink.getNuyenCost())) {
+        if (host.services().purchaseFailed(character, commlink.getName() + " in " + headware.getName(),
+            commlink.getNuyenCost())) {
           return;
         }
         change(() -> headware.setCommlink(commlink));
@@ -138,7 +139,8 @@ final class ImplantActions {
       ctrl.setInstallTarget(character, commlink);
       dialog.stage().showAndWait();
       ctrl.getResult().ifPresent(part -> {
-        if (chargeFailed(part.getName() + " in " + commlink.getName(), part.getNuyenCost())) {
+        if (host.services().purchaseFailed(character, part.getName() + " in " + commlink.getName(),
+            part.getNuyenCost())) {
           return;
         }
         change(() -> commlink.install(part));
@@ -158,18 +160,10 @@ final class ImplantActions {
     boolean hasContent = !implant.getInstalled().isEmpty() || implant.getCommlink() != null;
     String text = "„%s“ wird %sentfernt.".formatted(implant.getDisplayName(),
         hasContent ? "mit Zubehör, Einbauten und Kommlink " : "");
-    if (character.isCreated()) {
-      text += " Bezahlte Nuyen werden nicht erstattet.";
-    }
     String title = implant.getLocation() != null ? "Glied entfernen?" : "Implantat entfernen?";
-    if (AppDialogs.confirmDanger(host.services().owner(), title, text, "Entfernen")) {
+    if (host.services().confirmRemoval(character, title, text, "Entfernen")) {
       change(() -> character.getImplants().remove(implant));
     }
-  }
-
-  /** Im Karrieremodus wird der Preis nach Bestätigung abgebucht; {@code true}, wenn der Kauf abgebrochen wurde. */
-  private boolean chargeFailed(@NonNull String label, int nuyenCost) {
-    return character.isCreated() && host.services().nuyenChargeFailed(character, "Kauf: " + label, nuyenCost);
   }
 
   /** Bezeichnung eines Implantats für Log-Einträge, z.B. „Dermalpanzerung (Stufe 2, Alphaware)“. */

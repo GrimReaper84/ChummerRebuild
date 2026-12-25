@@ -20,13 +20,11 @@ import org.jspecify.annotations.Nullable;
 /**
  * Aktionen der Seite Waffen (ADR-096): Kauf von Waffen, Zubehör und Pfeilen über die Auswahldialoge, Verkauf,
  * Munition laden, Pfeilmenge ändern und Entfernen. Bei der Erschaffung zählt ein Kauf gegen das Ressourcengeld, im
- * Karrieremodus wird er nach Bestätigung abgebucht ({@link TabServices#nuyenChargeFailed}). Jedes Entfernen fragt
+ * Karrieremodus wird er nach Bestätigung abgebucht ({@link TabServices#purchaseFailed}). Jedes Entfernen fragt
  * nach, in der Karriere mit dem Hinweis, dass bezahlte Nuyen verloren sind. Nach jeder Änderung läuft
  * {@code onChanged}.
  */
 final class WeaponActions {
-
-  private static final String NO_REFUND = " Bezahlte Nuyen werden nicht erstattet.";
 
   private final @NonNull CharacterTabHost host;
   private final @NonNull Character character;
@@ -54,7 +52,7 @@ final class WeaponActions {
       ctrl.setCharacter(character);
       dialog.stage().showAndWait();
       ctrl.getResult().ifPresent(weapon -> {
-        if (chargeFailed(weapon.getDisplayName(), weapon.getNuyenCost())) {
+        if (host.services().purchaseFailed(character, weapon.getDisplayName(), weapon.getNuyenCost())) {
           return;
         }
         change(() -> character.getEquipment().addWeapon(weapon));
@@ -81,7 +79,7 @@ final class WeaponActions {
       dialog.stage().showAndWait();
       ctrl.getResult().ifPresent(accessory -> {
         if (!confirmIncludedConflict(weapon, accessory.data())
-            || chargeFailed(accessory.getName() + " für " + weapon.getDisplayName(),
+            || host.services().purchaseFailed(character, accessory.getName() + " für " + weapon.getDisplayName(),
             weapon.getAccessoryNuyenCost(accessory.data()))) {
           return;
         }
@@ -113,7 +111,8 @@ final class WeaponActions {
       ctrl.setArrowsOnly(character);
       dialog.stage().showAndWait();
       ctrl.getResult().ifPresent(arrows -> {
-        if (chargeFailed(arrows.getDisplayName() + " für " + bow.getDisplayName(), arrows.getNuyenCost())) {
+        if (host.services().purchaseFailed(character, arrows.getDisplayName() + " für " + bow.getDisplayName(),
+            arrows.getNuyenCost())) {
           return;
         }
         change(() -> bow.addArrows(arrows));
@@ -126,7 +125,8 @@ final class WeaponActions {
   /** Eine Packung Pfeile mehr; kostet im Karrieremodus den Packungspreis. */
   void addArrowPack(@NonNull Gear arrows) {
     GearData data = arrows.getData();
-    if (chargeFailed(data.name() + " +" + data.unit().format(data.packSize()), arrows.getPackPrice())) {
+    if (host.services().purchaseFailed(character, data.name() + " +" + data.unit().format(data.packSize()),
+        arrows.getPackPrice())) {
       return;
     }
     change(arrows::addPack);
@@ -159,7 +159,7 @@ final class WeaponActions {
     boolean withParts = !weapon.getAccessories().isEmpty() || !weapon.getArrows().isEmpty();
     String text = "„%s“ wird %sentfernt.".formatted(weapon.getDisplayName(),
         withParts ? "mit Zubehör und Pfeilen " : "");
-    if (confirm("Waffe entfernen?", text, "Entfernen")) {
+    if (host.services().confirmRemoval(character, "Waffe entfernen?", text, "Entfernen")) {
       change(() -> character.getEquipment().removeWeapon(weapon));
     }
   }
@@ -168,8 +168,8 @@ final class WeaponActions {
     if (Weapon.accessoryRemovalProblem(accessory) != null) {
       return;
     }
-    if (confirm("Zubehör ausbauen?", "„%s“ wird aus „%s“ ausgebaut.".formatted(accessory.getName(),
-        weapon.getDisplayName()), "Ausbauen")) {
+    if (host.services().confirmRemoval(character, "Zubehör ausbauen?",
+        "„%s“ wird aus „%s“ ausgebaut.".formatted(accessory.getName(), weapon.getDisplayName()), "Ausbauen")) {
       change(() -> weapon.removeAccessory(accessory));
     }
   }
@@ -187,19 +187,9 @@ final class WeaponActions {
   }
 
   void removeArrows(@NonNull Weapon bow, @NonNull Gear arrows) {
-    if (confirm("Pfeile entfernen?", "„%s“ werden entfernt.".formatted(arrows.getDisplayName()), "Entfernen")) {
+    if (host.services().confirmRemoval(character, "Pfeile entfernen?",
+        "„%s“ werden entfernt.".formatted(arrows.getDisplayName()), "Entfernen")) {
       change(() -> bow.removeArrows(arrows));
     }
-  }
-
-  /** Rückfrage vor dem Entfernen; im Karrieremodus mit dem Hinweis, dass nichts erstattet wird. */
-  private boolean confirm(@NonNull String title, @NonNull String text, @NonNull String label) {
-    return AppDialogs.confirmDanger(host.services().owner(), title, character.isCreated() ? text + NO_REFUND : text,
-        label);
-  }
-
-  /** Im Karrieremodus wird der Preis nach Bestätigung abgebucht; {@code true}, wenn der Kauf abgebrochen wurde. */
-  private boolean chargeFailed(@NonNull String label, int nuyenCost) {
-    return character.isCreated() && host.services().nuyenChargeFailed(character, "Kauf: " + label, nuyenCost);
   }
 }

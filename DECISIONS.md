@@ -1244,3 +1244,28 @@ statt Verkauf mit Verlust), `docs/plaene/archiv/lebensstil_ausbau_plan.md`.
   zum Plan der Fahrzeugseite.
 
 **Warum:** Nutzerentscheidungen 2026-12-25, `docs/plaene/archiv/ausruestung_seite_plan.md`.
+
+### ADR-100: Seite „Fahrzeuge & Drohnen“ aus Kopfleiste, Karte und Master-Detail (2026-12-25)
+- **Aufbau:** Kopfleiste mit Zahl und Kosten der Fahrzeuge; Karte „Fahrzeuge & Drohnen“ mit „Fahrzeug hinzufügen“,
+  „Verkaufen“ (nur Karriere) und „Entfernen“ im Kopf, darunter `MasterDetail` statt Baum und Werkzeugleiste: links die
+  Fahrzeuge nach den Kategorien der GRW-Fahrzeugtabelle mit dem Gesamtpreis rechts, eingesetzte Waffen als graue
+  „↳“-Zeilen; rechts Kopf mit Fahrerprobe (GRW S. 198), Werte als Kacheln, Würfelpools (S. 287), Halterungen & Waffen
+  als Tabelle mit aufklappbaren Zeilen (Werte und Reichweiten der Waffe), Riggeradapter, Ausrüstung als Tabelle mit
+  Einbauten als „↳“-Zeilen (aufgeklappt Mengen-Stepper und Werte), Matrix mit Upgrades, Zustandsmonitor. Die Seite
+  liegt im `ScrollPane` (ADR-097).
+- **Abweichung von der Vorlage:** keine Werkzeugleiste, die Knöpfe stehen in den Abschnitten; Teile sind nicht einzeln
+  wählbar, sondern werden in Tabellen im Detail bedient wie bei Waffen, Rüstung und Ausrüstung; der Fahrzeug- und
+  Drohnenzustand im Status-Panel kommt später mit eigenem Plan.
+- **Gesperrt mit Grund statt Warnung nach dem Klick:** mitgelieferte Halterungen, Ausrüstung und der Riggeradapter
+  der Drohnen („Mitgeliefert, im Preis enthalten“, `Vehicle.mountRemovalProblem`/`gearRemovalProblem`; der
+  mitgelieferte Riggeradapter hat gar keinen Knopf); „Halterung einbauen“ über Rumpf ÷ 3;
+  „Einbauen“ bei voller Kapazität; Riggeradapter, wenn schon vorhanden.
+- **Rückfragen:** Entfernen und Ausbauen fragen jetzt bei allen Teilen nach (`TabServices.confirmRemoval`), bisher nur
+  beim Fahrzeug. „Waffe einsetzen“ steht an jeder Halterung statt „erste freie Halterung“.
+- **Ausrüstung im Fahrzeug:** keine eigene Kachelansicht mehr; Menge steht in der Zeile, der Stepper in der
+  aufgeklappten Zeile, weil die Tabelle bei 580 px sonst zu eng wird; der Preis steht ohne Einbauten
+  (`Gear.getOwnNuyenCost`), die ihre eigenen Zeilen haben.
+- **Aufgeklappte Zeilen bleiben:** Die Karte hält den Aufklapp-Zustand der Tabellen (`DataGrid.expandable(details,
+  keepExpanded)`), weil jede Änderung das Detail neu baut.
+
+**Warum:** Nutzerentscheidungen 2026-12-25, `docs/plaene/archiv/fahrzeuge_seite_plan.md`.
