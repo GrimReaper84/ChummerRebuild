@@ -262,7 +262,8 @@ final class WeaponDetail {
   /** Menge in Packungsschritten; „−“ verbraucht eine Packung, die letzte geht nur über Entfernen. */
   private static @NonNull Node quantity(@NonNull Gear arrows, @NonNull WeaponActions actions) {
     Stepper stepper = new Stepper();
-    stepper.show(new StepperState(arrows.getQuantity(), arrows.getData().packSize(), Integer.MAX_VALUE, null));
+    stepper.show(new StepperState(arrows.getQuantity(), arrows.getData().packSize(), Integer.MAX_VALUE, null,
+        "Mindestens eine Packung bleibt; ganz weg über Entfernen"));
     stepper.setOnIncrease(() -> actions.addArrowPack(arrows));
     stepper.setOnDecrease(() -> actions.removeArrowPack(arrows));
     return stepper;

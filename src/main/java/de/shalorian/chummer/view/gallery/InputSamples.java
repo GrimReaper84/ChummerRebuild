@@ -29,9 +29,10 @@ final class InputSamples {
 
   static @NonNull List<Node> sections() {
     return List.of(
-        GallerySupport.section("Stepper (bedienbar, aktiv, gesperrt mit Grund, ungültig)", GallerySupport.row(
-            liveStepper(), stepper(StepperState.of(5, 0, 6)),
+        GallerySupport.section("Stepper (bedienbar, aktiv, gesperrt mit Grund, „−“ mit eigenem Grund, ungültig)",
+            GallerySupport.row(liveStepper(), stepper(StepperState.of(5, 0, 6)),
             stepper(new StepperState(3, 0, 6, "Nicht genug Karma (8 nötig, 5 vorhanden)")),
+            stepper(new StepperState(10, 10, Integer.MAX_VALUE, null, "Mindestens eine Packung bleibt")),
             stepper(StepperState.of(8, 0, 6)))),
         GallerySupport.section("Stepper mit Kosten (IncrementWiring)", wiredStepper()),
         GallerySupport.section("Felder", GallerySupport.row(fields())),

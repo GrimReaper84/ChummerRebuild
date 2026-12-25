@@ -15,6 +15,7 @@ import static de.shalorian.chummer.view.grid.StyleClasses.STYLE_SECTION_TITLE;
 
 import de.shalorian.chummer.model.character.Character;
 import de.shalorian.chummer.model.character.gear.Gear;
+import de.shalorian.chummer.model.character.gear.GearCombatStats;
 import de.shalorian.chummer.model.character.gear.GearDataLoader;
 import de.shalorian.chummer.model.character.vehicle.Vehicle;
 import de.shalorian.chummer.model.character.vehicle.VehicleCategory;
@@ -344,8 +345,7 @@ public final class VehicleTabBuilder {
               : "Nachgerüstet (" + Numbers.nuyen(VehicleModification.RIGGER_ADAPTER.cost()) + "). Damit kann ein"
                   + " Charakter mit Riggerkontrolle das Fahrzeug riggen (GRW S. 395).");
     } else if (gear != null) {
-      GearTabBuilder.showGearDetails(details, gear, character, host,
-          () -> onChanged(character, gear));
+      showGearDetails(details, gear, character, host, () -> onChanged(character, gear));
       if (vehicle.isIncluded(gear)) {
         details.getChildren().add(detailHint("Mit dem Fahrzeug geliefert, im Preis enthalten."));
       }
@@ -394,6 +394,64 @@ public final class VehicleTabBuilder {
         buildRangeSection(d),
         detailHint("Fahrzeugwaffe: nur Tabellenwerte, Würfelpools für Rigger und Drohnen folgen später"
             + " (GRW S. 203, 287)."));
+    if (!d.note().isEmpty()) {
+      Label note = detailHint(d.note());
+      note.setWrapText(true);
+      details.getChildren().add(note);
+    }
+  }
+
+  /**
+   * Werte eines Gegenstands im Fahrzeug, mit Mengen-Stepper bei teilbaren Gegenständen. Früher teilte sich die Seite
+   * Ausrüstung diese Ansicht; seit ADR-099 hat sie ihr eigenes Detail, diese alte Ansicht bleibt bis zum Plan der
+   * Fahrzeugseite. Foki, Talentsofts und laufende Programme gibt es nur in der eigenen Ausrüstung, daher fehlen sie
+   * hier.
+   *
+   * @param onChanged baut den Bereich nach einer Mengenänderung neu auf
+   */
+  private static void showGearDetails(@NonNull VBox details, @NonNull Gear gear,
+      @NonNull Character character, @NonNull CharacterTabHost host, @NonNull Runnable onChanged) {
+    GearDetails d = GearDetails.of(gear);
+    Label title = new Label(d.name());
+    title.getStyleClass().add(STYLE_SECTION_TITLE);
+
+    MigPane grid = new MigPane("", "[][]24[][]");
+    grid.getStyleClass().add(STYLE_ATTR_GRID);
+    addRowCells(grid, 0, detailKey("Tabelle"), detailValue(d.category()),
+        detailKey("Stufe"), detailValue(d.rating()));
+    addRowCells(grid, 1, detailKey("Gerätestufe"), detailValue(d.deviceRating()),
+        detailKey("Verf."), detailValue(d.availability()));
+    addRowCells(grid, 2, detailKey("Menge"), gear.getData().isSingleItem()
+            ? detailValue(d.quantity())
+            : GearQuantityStepper.create(gear, character, host, onChanged),
+        detailKey("Preis"), detailValue(d.packPrice()));
+    addRowCells(grid, 3, detailKey(gear.getInstalled().isEmpty()
+            ? "Gesamtpreis" : "Gesamtpreis (inkl. Einbauten)"), detailValue(d.totalCost()),
+        detailKey("Quelle"), detailValue(d.source()));
+    int row = 4;
+    if (!d.extraLabel().isEmpty()) {
+      addRowCells(grid, row++, detailKey(d.extraLabel()), detailValue(d.extra()));
+    }
+    GearCombatStats combat = d.combat();
+    if (combat != null) {
+      boolean ammo = d.ammunition();
+      addRowCells(grid, row++, detailKey(ammo ? "Schadensmod." : "Schaden"),
+          detailValue(combat.damage()), detailKey(ammo ? "PB-Mod." : "PB"),
+          detailValue(combat.armorPiercing()));
+      addRowCells(grid, row++, detailKey(ammo ? "Panzerung" : "Sprengwirkung"),
+          detailValue(ammo ? combat.armorType() : combat.blast()));
+    }
+    if (!d.capacity().isEmpty()) {
+      addRowCells(grid, row++, detailKey("Kapazität"), detailValue(d.capacity()));
+    }
+    if (d.commlink()) {
+      addRowCells(grid, row++, detailKey("Prozessor"), detailValue(d.processor()),
+          detailKey("Signal"), detailValue(d.signal()));
+      addRowCells(grid, row++, detailKey("Firewall"), detailValue(d.firewall()),
+          detailKey("System"), detailValue(d.system()));
+      addRowCells(grid, row, detailKey("Programme"), detailValue(d.processorLimit()));
+    }
+    details.getChildren().addAll(title, grid);
     if (!d.note().isEmpty()) {
       Label note = detailHint(d.note());
       note.setWrapText(true);

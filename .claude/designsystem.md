@@ -30,7 +30,7 @@ Löschen. Farbe trägt Bedeutung, nicht Dekoration.
 | Kurze Meldung nach einer Aktion | `Notices.inform`, `.warn`, `.error` bzw. `TabServices.warn` |
 | Leerer Bereich | `EmptyState` |
 | „Vorher → nachher“ | `ChangeRow` |
-| Stufe mit „−“ und „+“ | `Stepper` mit `StepperState`, bei Kosten über `IncrementWiring` |
+| Stufe mit „−“ und „+“ | `Stepper` mit `StepperState` (Sperrgrund für „+“, auf Wunsch eigener Grund für „−“ am Mindestwert), bei Kosten über `IncrementWiring` |
 | Feld mit Beschriftung, Hinweis, Fehler | `FormField` um jedes Eingabe-Control, auch `Stepper` und `SegmentedControl` |
 | Wert, der an dieser Stelle nicht änderbar ist, mit Grund | `LockedValue` |
 | Suche | `SearchField`, Filterregel `SearchText.matches` |

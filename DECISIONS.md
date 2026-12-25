@@ -1222,3 +1222,25 @@ statt Verkauf mit Verlust), `docs/plaene/archiv/lebensstil_ausbau_plan.md`.
 - **Auswahl bleibt:** Die Karte lebt so lange wie der Charakter; Rüstungsteile sind dauerhafte Instanzen.
 
 **Warum:** Nutzerentscheidungen 2026-12-25, `docs/plaene/archiv/ruestung_seite_plan.md`.
+
+### ADR-099: Seite „Allgemeine Ausrüstung“ aus Kopfleiste, Karte und Master-Detail (2026-12-25)
+- **Aufbau:** Kopfleiste mit Zahl und Kosten der gekauften Gegenstände; Karte „Ausrüstung“ mit „Gegenstand
+  hinzufügen“, „Verkaufen“ (nur Karriere) und „Entfernen“ im Kopf, darunter `MasterDetail` statt Baum: links die
+  Gegenstände nach Bereich der GRW-Ausrüstungsliste mit der Stufe rechts, Einbauten als graue „↳“-Zeilen; rechts
+  Tabelle, Name, Quelle und Packungspreis, Mengen-Stepper (weniger ist Verbrauch), Werte als Kacheln (Kapazität,
+  Kampfwerte, Matrixwerte mit den Begrenzungen, GRW S. 260/261, 379/380), Eigenschaften, Abschnitte Fokus (Binden/Lösen,
+  „aktiv“) und Talentsoft („geladen“), Einbauten als Tabelle mit „Einbauen“ und bei Programmen „läuft“ samt
+  wirksamer Stufe. Die Seite liegt im `ScrollPane` (ADR-097).
+- **Abweichung von der Vorlage:** keine Werkzeugleiste; Einbauten sind nicht einzeln wählbar, sondern werden im Detail
+  des Geräts bedient wie bei Waffen und Rüstung; Stufe und Gerätestufe erscheinen nur, wo es sie gibt.
+- **Gesperrt mit Grund:** „Einbauen“, wenn das Gerät nichts aufnimmt oder nichts mehr passt
+  (`Gear.installProblem()`, mit Belegung der Kapazität); „−“ der Menge bei der letzten Packung (dafür nennt
+  `StepperState` jetzt auch für „−“ einen Grund, statt den Knopf stumm zu sperren; gilt ebenso für die Pfeile der
+  Waffen-Seite).
+- **Rückfragen:** Entfernen eines Gegenstands und Ausbauen eines Einbaus fragen nach, in der Karriere mit dem Hinweis,
+  dass bezahlte Nuyen nicht erstattet werden; beim Betriebssystem mit dem Hinweis auf die Softwarepakete. Lösen eines
+  Fokus fragt über `AppDialogs.confirm`.
+- **Fahrzeuge:** Die Ausrüstung im Fahrzeug behält ihre alte Werteansicht (jetzt privat im `VehicleTabBuilder`) bis
+  zum Plan der Fahrzeugseite.
+
+**Warum:** Nutzerentscheidungen 2026-12-25, `docs/plaene/archiv/ausruestung_seite_plan.md`.

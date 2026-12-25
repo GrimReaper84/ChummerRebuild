@@ -168,6 +168,8 @@ public class CharacterViewController implements CharacterTabHost {
   @FXML
   private Node weaponsPage;
   @FXML
+  private Node gearPage;
+  @FXML
   private Node lifestylePage;
   @FXML
   private Node contactsPage;
@@ -360,7 +362,7 @@ public class CharacterViewController implements CharacterTabHost {
     pages.put(CharacterSection.LIFESTYLE, lifestylePage);
     pages.put(CharacterSection.ARMOR, armorPage);
     pages.put(CharacterSection.WEAPONS, weaponsPage);
-    pages.put(CharacterSection.GEAR, gearContainer);
+    pages.put(CharacterSection.GEAR, gearPage);
     pages.put(CharacterSection.VEHICLES, vehicleContainer);
     pages.put(CharacterSection.CONTACTS, contactsPage);
     pages.put(CharacterSection.LOG, logPage);

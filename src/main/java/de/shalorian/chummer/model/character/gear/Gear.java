@@ -407,6 +407,23 @@ public class Gear {
   }
 
   /**
+   * Warum gerade nichts in dieses Gerät eingebaut werden kann, oder {@code null}: Es nimmt gar nichts auf, oder kein
+   * Eintrag des Katalogs passt mehr, meist weil die Kapazität belegt ist (GRW S. 379/380). Sperrt „Einbauen“ auf der
+   * Ausrüstungsseite; ob ein bestimmter Einbau passt und verfügbar ist, prüft der Auswahldialog.
+   */
+  public @Nullable String installProblem() {
+    if (data.accepts().isEmpty()) {
+      return data.name() + " nimmt keine Einbauten auf";
+    }
+    if (canInstallAnyOf(GearDataLoader.getAllGear().values())) {
+      return null;
+    }
+    return data.hasCapacity()
+        ? "Kein weiterer Einbau möglich (" + getUsedCapacity() + " von " + getCapacity() + " belegt)"
+        : "Kein weiterer Einbau möglich";
+  }
+
+  /**
    * Ob noch einer der {@code candidates} in dieses Gerät passt (in seiner niedrigsten Stufe, ohne
    * Verfügbarkeitsprüfung); {@code false} auch bei Gegenständen ohne Einbauten.
    */

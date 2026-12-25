@@ -30,6 +30,14 @@ class StepperStateTest {
   }
 
   @Test
+  void atTheMinimumDecreasingNamesTheMinimumOrTheOwnReason() {
+    assertNull(StepperState.of(3, 0, 6).decreaseProblem());
+    assertEquals("Mindestwert 1 erreicht", StepperState.of(1, 1, 6).decreaseProblem());
+    assertEquals("Mindestens eine Packung bleibt",
+        new StepperState(10, 10, 100, null, "Mindestens eine Packung bleibt").decreaseProblem());
+  }
+
+  @Test
   void problemBlocksOnlyIncreasing() {
     StepperState state = new StepperState(3, 0, 6, "Nicht genug Karma");
 

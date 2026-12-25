@@ -4,16 +4,23 @@ import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Zustand eines {@link Stepper}: Wert, Grenzen und der Grund, aus dem „+“ trotz Luft nach oben gesperrt ist.
+ * Zustand eines {@link Stepper}: Wert, Grenzen, der Grund, aus dem „+“ trotz Luft nach oben gesperrt ist, und auf
+ * Wunsch ein eigener Grund für „−“ am Mindestwert.
  *
- * @param problem Sperrgrund als Stichpunkt, z.B. „Nicht genug Karma“, oder {@code null}
+ * @param problem    Sperrgrund für „+“ als Stichpunkt, z.B. „Nicht genug Karma“, oder {@code null}
+ * @param minimumWhy Grund für „−“ am Mindestwert, z.B. „Mindestens eine Packung bleibt“; {@code null} nennt den
+ *                   Mindestwert
  */
-public record StepperState(int value, int min, int max, @Nullable String problem) {
+public record StepperState(int value, int min, int max, @Nullable String problem, @Nullable String minimumWhy) {
 
   public StepperState {
     if (min > max) {
       throw new IllegalArgumentException("Mindestwert %d über Höchstwert %d".formatted(min, max));
     }
+  }
+
+  public StepperState(int value, int min, int max, @Nullable String problem) {
+    this(value, min, max, problem, null);
   }
 
   public static @NonNull StepperState of(int value, int min, int max) {
@@ -22,6 +29,14 @@ public record StepperState(int value, int min, int max, @Nullable String problem
 
   public boolean canDecrease() {
     return value > min;
+  }
+
+  /** Warum „−“ gesperrt ist, oder {@code null}: am Mindestwert der eigene Grund, sonst der Mindestwert selbst. */
+  public @Nullable String decreaseProblem() {
+    if (canDecrease()) {
+      return null;
+    }
+    return minimumWhy != null ? minimumWhy : "Mindestwert %d erreicht".formatted(min);
   }
 
   /** Warum „+“ gesperrt ist, oder {@code null}; der Höchstwert geht vor, weil ihn kein Guthaben ändert. */

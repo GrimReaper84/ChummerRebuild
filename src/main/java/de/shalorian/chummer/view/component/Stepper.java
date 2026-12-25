@@ -8,6 +8,7 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import org.kordamp.ikonli.fontawesome6.FontAwesomeSolid;
 
 /**
@@ -67,21 +68,24 @@ public class Stepper extends HBox {
     minus.setOnAction(_ -> action.run());
   }
 
-  /** Zeigt {@code state}: Wert, Sperre von „+“ mit Grund und bei ungültigem Wert den Fehler daneben. */
+  /** Zeigt {@code state}: Wert, Sperre von „−“ und „+“ mit Grund (ADR-069) und bei ungültigem Wert den Fehler. */
   public void show(@NonNull StepperState state) {
     value.setText(Numbers.integer(state.value()));
-    minus.setDisable(!state.canDecrease());
-    String problem = state.increaseProblem();
-    if (problem == null) {
-      plus.unblock();
-    } else {
-      plus.block(problem);
-    }
+    showBlock(minus, state.decreaseProblem());
+    showBlock(plus, state.increaseProblem());
     String message = state.error();
     error.setText(message == null ? "" : message);
     error.setVisible(message != null);
     pseudoClassStateChanged(INVALID, state.isInvalid());
     setActive(state.isActive());
+  }
+
+  private static void showBlock(@NonNull AppButton button, @Nullable String problem) {
+    if (problem == null) {
+      button.unblock();
+    } else {
+      button.block(problem);
+    }
   }
 
   /** Hebt einen gesteigerten Wert hervor; {@link #show} setzt das selbst. */
